@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · Jeffrey Duong</title>
+  <meta name="description" content="About Jeffrey Duong: UBC mechanical/mechatronics engineering student. Skills in SolidWorks, Creo, FEA, MATLAB, CNC, Arduino and Python.">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;if(localStorage.getItem("jd-blueprint")==="on")document.documentElement.dataset.blueprint="on";}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="about">
+  <div id="site-header"></div>
+
+  <main id="main">
+
+    <!-- ===== HERO: headshot swap + bio ===== -->
+    <section class="section split-sage">
+      <div class="container about-hero">
+        <div class="headshot reveal from-left" tabindex="0" aria-label="Headshot. Hover or focus to see a second photo.">
+          <!-- ✏️ SWAP IMAGES: headshot-1 = professional, headshot-2 = in the shop / with the AUV -->
+          <img src="assets/images/about/headshot-1.jpg" alt="Jeffrey Duong, headshot">
+          <img class="alt" src="assets/images/about/headshot-2.jpg" alt="Jeffrey Duong working on a project">
+          <span class="headshot-hint" aria-hidden="true">hover me</span>
+        </div>
+        <div class="reveal from-right">
+          <span class="eyebrow">About me</span>
+          <h1 style="font-size:clamp(3rem,8vw,6rem)">Hi, I'm Jeffrey.</h1>
+          <!-- ✏️ PLACEHOLDER BIO: rewrite these three short paragraphs in your own voice -->
+          <p class="lead">I'm a mechanical engineering student at UBC (graduating April 2027) who likes building things that move: underwater robots, production equipment, and the tools that make both easier to design.</p>
+          <p>My background is hands-on. I spent 1,000+ hours as an automotive mechanic's assistant, founded my high school's FTC robotics team, and am assembling a Shelby Cobra replica. At UBC I've led design teams on the Okanagan Marine Robotics AUV, an aluminium tank and the SuperComposter, and spent 16 months at INVISTA turning shop-floor problems into Creo designs and data dashboards.</p>
+          <p>Next, I want to work on robotics and mechatronics: mechanical design that has to work with sensors, motors and controls.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="projects.html">See my projects</a>
+            <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SKILLS GRID =====
+         ✏️ Each .skill: data-skill = filter name on Projects, the .skill-tip = where you used it.
+         Clicking goes to projects.html?skill=NAME (filter is built in Stage 3). -->
+    <section class="section" aria-labelledby="skills-h">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Toolbox</span><h2 id="skills-h">Skills</h2></div>
+          <p class="muted small" style="margin:0">Hover a skill to see where I used it. Click to see those projects.</p>
+        </div>
+        <div class="skills-grid">
+
+          <div class="skill-group reveal">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>Design</h3>
+            <div class="skill-list">
+              <a class="chip skill" href="projects.html?skill=SolidWorks">SolidWorks<span class="skill-tip">AUV frame and shell, dropper system, SuperComposter</span></a>
+              <a class="chip skill" href="projects.html?skill=Creo">Creo<span class="skill-tip">INVISTA deflector plate and drip tray (parametric)</span></a>
+            </div>
+          </div>
+
+          <div class="skill-group reveal" data-delay="1">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Analysis</h3>
+            <div class="skill-list">
+              <a class="chip skill" href="projects.html?skill=FEA">FEA<span class="skill-tip">Dropper flow FEA, AUV frame, FEM course solver</span></a>
+              <a class="chip skill" href="projects.html?skill=Flow%20analysis">Flow analysis<span class="skill-tip">Creo flow analysis on the INVISTA deflector plate</span></a>
+              <a class="chip skill" href="projects.html?skill=MATLAB">MATLAB<span class="skill-tip">Frame and truss FEM solver</span></a>
+            </div>
+          </div>
+
+          <div class="skill-group reveal" data-delay="2">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></svg>Manufacturing</h3>
+            <div class="skill-list">
+              <a class="chip skill" href="projects.html?skill=Lathe">Lathe<span class="skill-tip">Aluminium tank turning</span></a>
+              <a class="chip skill" href="projects.html?skill=CNC">CNC<span class="skill-tip">Aluminium tank milling and drilling</span></a>
+              <a class="chip skill" href="projects.html?skill=CMM">CMM<span class="skill-tip">Aluminium tank tolerance inspection</span></a>
+            </div>
+          </div>
+
+          <div class="skill-group reveal">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>Electronics / Code</h3>
+            <div class="skill-list">
+              <a class="chip skill" href="projects.html?skill=Arduino">Arduino<span class="skill-tip">SuperComposter control</span></a>
+              <a class="chip skill" href="projects.html?skill=Python">Python<span class="skill-tip">SuperComposter data and logic</span></a>
+              <a class="chip skill" href="projects.html?skill=JavaScript">JavaScript<span class="skill-tip">This site and the browser FEM solver</span></a>
+            </div>
+          </div>
+
+          <div class="skill-group reveal" data-delay="1">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Digital</h3>
+            <div class="skill-list">
+              <a class="chip skill" href="projects.html?skill=Blender">Blender<span class="skill-tip">3D modelling and animation gallery</span></a>
+              <a class="chip skill" href="projects.html?skill=Power%20BI">PowerBI / PowerApps<span class="skill-tip">INVISTA runtime and fault dashboards, operator HMIs</span></a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== INTERESTS + WHAT I'M LOOKING FOR ===== -->
+    <section class="section split-alt" aria-labelledby="int-h">
+      <div class="container grid grid-2" style="align-items:start">
+        <div class="reveal from-left">
+          <span class="eyebrow">Outside the lab</span>
+          <h2 id="int-h">Interests</h2>
+          <div class="grid" style="gap:1.3rem">
+            <!-- ✏️ Edit, add or remove interests -->
+            <div class="interest">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+              <div><h3>Making music</h3><p>I write and release my own tracks. <a href="music.html">Listen on the Music page</a>.</p></div>
+            </div>
+            <div class="interest">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14l-1.5-5h-11L5 17Z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M8 12l2-4h4l2 4"/></svg></span>
+              <div><h3>Cars</h3><p>Building a 1965 Shelby Cobra replica, including an added oil-cooling loop.</p></div>
+            </div>
+            <div class="interest">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><circle cx="12" cy="5" r="2"/></svg></span>
+              <div><h3>Water</h3><p>Lifeguard and swim instructor since 2019, which might explain the submarines.</p></div>
+            </div>
+            <div class="interest">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z"/><path d="M8 14h8"/></svg></span>
+              <div><h3>3D art</h3><p>Modelling and animating in Blender.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="looking-box reveal from-right">
+          <span class="eyebrow" style="color:#fff">What I'm looking for</span>
+          <h2>Robotics &amp; mechatronics</h2>
+          <!-- ✏️ PLACEHOLDER: confirm role types, location and start date -->
+          <ul>
+            <li>New-grad roles in robotics, mechatronics or mechanical design</li>
+            <li>Starting after April 2027</li>
+            <li>Teams that design, build and test real hardware</li>
+            <li>Location: open (BC preferred) <!-- ✏️ edit --></li>
+          </ul>
+          <div class="btn-row">
+            <a class="btn" href="contact.html">Get in touch</a>
+            <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn" href="resume.html">Resume</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

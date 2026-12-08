@@ -1,0 +1,672 @@
+/* =====================================================================
+   JEFFREY DUONG · ePORTFOLIO · script.js  (shared by every page)
+   ---------------------------------------------------------------------
+   ✏️  EDIT HERE FIRST: the CONFIG object below holds every external
+   link, your email, nav labels and feature switches. Colors and fonts
+   are in the :root block at the top of style.css.
+   No secrets or API keys ever go in this file (it is public).
+   ===================================================================== */
+
+const CONFIG = {
+  name: "Jeffrey Duong",
+  shortName: "JD",
+  tagline: "Mechanical / Mechatronics Engineering, UBC",
+  status: "Open to robotics and mechanical roles",
+
+  links: {
+    linkedin: "https://www.linkedin.com/in/jeffrey-duong-ubc/",
+    spotify:  "https://open.spotify.com/artist/0BN1T49jfRbf4eMqJtS5R1",
+    github:   "https://github.com/Jeffrey-Duong",            // your GitHub profile
+    matlabSource: "https://github.com/Jeffrey-Duong/fem-solver", // ✏️ TODO: confirm the MATLAB solver repo name
+    email:    "jeffrey.duong49@gmail.com",                          // ✏️ shown on the site (no phone number anywhere)
+    resumePdf: "assets/docs/Jeffrey_Duong_Resume.pdf",              // ✏️ swap in your web resume PDF (same filename)
+  },
+
+  // Feature switches. Set to false to turn a feature off site-wide.
+  features: {
+    bubbleCursor: true,
+    submarine: true,
+    easterEggs: true,
+    realtime: false,   // Stage 6: live cursors, presence, visit counter, guestbook (realtime.js)
+  },
+
+  // Keyboard shortcuts (press "?" on any page to see them)
+  shortcuts: {
+    h: { href: "index.html",          label: "Home" },
+    a: { href: "about.html",          label: "About" },
+    c: { href: "capstone-entry.html", label: "Capstone" },
+    p: { href: "projects.html",       label: "Projects" },
+    g: { href: "playground.html",     label: "Playground" },
+    m: { href: "music.html",          label: "Music" },
+    r: { href: "resume.html",         label: "Resume" },
+  },
+};
+
+/* Navigation structure. `id` must match <body data-page="..."> on each page. */
+const NAV = [
+  { id: "home",       label: "Home",       href: "index.html" },
+  { id: "about",      label: "About",      href: "about.html" },
+  { id: "capstone",   label: "Capstone", children: [
+      { id: "capstone-entry",      label: "Project Entry", href: "capstone-entry.html" },
+      { id: "capstone-reflection", label: "Reflection",    href: "capstone-reflection.html" } ] },
+  { id: "projects-group", label: "Projects", children: [
+      { id: "projects", label: "All Projects", href: "projects.html" },
+      { id: "solver",   label: "FEM Solver",   href: "solver.html" } ] },
+  { id: "playground", label: "Playground", href: "playground.html" },
+  { id: "music",      label: "Music",      href: "music.html" },
+  { id: "resume",     label: "Resume",     href: "resume.html" },
+  { id: "contact",    label: "Contact",    href: "contact.html" },
+];
+
+/* =====================================================================
+   SMALL HELPERS
+   ===================================================================== */
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+// localStorage can throw (private mode, blocked storage), so always wrap it.
+let konamiPos = 0; // shared so the Konami code's final "a" doesn't trigger the About shortcut
+
+const store = {
+  get(key, fallback = null) { try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable: ignore */ } },
+};
+
+const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const prefersReducedMotion = () => motionQuery.matches;
+const isTouch = () => window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+const ICONS = {
+  gear: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>`,
+  chevron: `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+  menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>`,
+  close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
+  doc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4V9.5Z"/></svg>`,
+  spotify: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-8.9-1a.6.6 0 1 1-.3-1.2c3.8-.9 7.1-.5 9.8 1.1.3.2.4.6.3.9Zm1.2-2.7a.8.8 0 0 1-1 .3c-2.7-1.7-6.9-2.2-10.2-1.2a.8.8 0 1 1-.4-1.5c3.7-1.1 8.3-.6 11.4 1.4.3.2.4.7.2 1Zm.1-2.8C14.6 9 9.2 8.8 6.1 9.7a.9.9 0 1 1-.5-1.8c3.6-1.1 9.5-.9 13.2 1.3a.9.9 0 0 1-.9 1.7Z"/></svg>`,
+  mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`,
+  github: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>`,
+  keyboard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>`,
+};
+
+/* =====================================================================
+   HEADER, SUB-TABS, FOOTER, RESUME BUTTON (injected so you edit nav once)
+   ===================================================================== */
+function buildHeader() {
+  const page = document.body.dataset.page || "";
+  const host = $("#site-header");
+  if (!host) return;
+
+  const items = NAV.map((item) => {
+    if (item.children) {
+      const current = item.children.some((c) => c.id === page);
+      return `<li class="has-dd">
+        <button class="dd-toggle ${current ? "is-current" : ""}" aria-expanded="false" aria-haspopup="true">${item.label} ${ICONS.chevron}</button>
+        <ul class="dropdown">${item.children.map((c) =>
+          `<li><a href="${c.href}" ${c.id === page ? 'aria-current="page"' : ""}>${c.label}</a></li>`).join("")}</ul>
+      </li>`;
+    }
+    return `<li><a href="${item.href}" ${item.id === page ? 'aria-current="page"' : ""}>${item.label}</a></li>`;
+  }).join("");
+
+  host.outerHTML = `
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="logo" href="index.html" aria-label="${CONFIG.name}, home">
+        <span class="logo-gear" id="logo-gear">${ICONS.gear}</span>
+        <span class="logo-text">${CONFIG.name.toUpperCase()}</span>
+      </a>
+      <ul class="nav-links" id="nav-links">${items}</ul>
+      <div class="nav-tools">
+        <button class="icon-btn" id="help-btn" aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">${ICONS.keyboard}</button>
+        <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode">${ICONS.moon}</button>
+        <button class="icon-btn menu-toggle" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">${ICONS.menu}</button>
+      </div>
+    </nav>
+  </header>`;
+
+  // Capstone pages share a sub-tab bar (separate pages, separate URLs)
+  if (page.startsWith("capstone")) {
+    const header = $(".site-header");
+    header.insertAdjacentHTML("afterend", `
+      <nav class="subtabs" aria-label="Capstone sections"><div class="container">
+        <a class="chip ${page === "capstone-entry" ? "is-active" : ""}" href="capstone-entry.html" ${page === "capstone-entry" ? 'aria-current="page"' : ""}>Project Entry</a>
+        <a class="chip ${page === "capstone-reflection" ? "is-active" : ""}" href="capstone-reflection.html" ${page === "capstone-reflection" ? 'aria-current="page"' : ""}>Reflection</a>
+      </div></nav>`);
+  }
+
+  // Sticky Resume button (hidden on the Resume page itself)
+  if (page !== "resume") {
+    document.body.insertAdjacentHTML("beforeend",
+      `<a class="btn btn-primary resume-fab" href="resume.html">${ICONS.doc} Resume</a>`);
+  }
+}
+
+function buildFooter() {
+  const host = $("#site-footer");
+  if (!host) return;
+  const year = new Date().getFullYear();
+  host.outerHTML = `
+  <footer class="site-footer">
+    <div class="footer-water" aria-hidden="true">
+      ${CONFIG.features.submarine ? `<div class="footer-sub">${submarineSVG()}</div>` : ""}
+      <svg class="footer-waves" viewBox="0 0 1200 14" preserveAspectRatio="none"><path d="M0 7 Q 25 0 50 7 T 100 7 T 150 7 T 200 7 T 250 7 T 300 7 T 350 7 T 400 7 T 450 7 T 500 7 T 550 7 T 600 7 T 650 7 T 700 7 T 750 7 T 800 7 T 850 7 T 900 7 T 950 7 T 1000 7 T 1050 7 T 1100 7 T 1150 7 T 1200 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </div>
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-name">${CONFIG.name}</div>
+        <div class="muted">${CONFIG.tagline}</div>
+        <p style="margin-top:.6rem"><strong>${CONFIG.status}</strong></p>
+        <div class="footer-icons">
+          <a href="mailto:${CONFIG.links.email}" aria-label="Email">${ICONS.mail}</a>
+          <a href="${CONFIG.links.linkedin}" target="_blank" rel="noopener" aria-label="LinkedIn">${ICONS.linkedin}</a>
+          <a href="${CONFIG.links.spotify}" target="_blank" rel="noopener" aria-label="Spotify">${ICONS.spotify}</a>
+          <a href="${CONFIG.links.github}" target="_blank" rel="noopener" aria-label="GitHub">${ICONS.github}</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="capstone-entry.html">Capstone</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="solver.html">FEM Solver</a></li>
+          <li><a href="resume.html">Resume</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Settings</h4>
+        <ul>
+          <li><label class="toggle"><input type="checkbox" id="blueprint-toggle"> Blueprint mode</label></li>
+          <!-- Stage 6 (realtime.js) un-hides this toggle when live features are on -->
+          <li hidden id="visitors-toggle-row"><label class="toggle"><input type="checkbox" id="visitors-toggle" checked> Show other visitors</label></li>
+          <li><button class="toggle" id="footer-help" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;">Keyboard shortcuts <kbd>?</kbd></button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© ${year} ${CONFIG.name}</span>
+      <span class="footer-live">
+        <!-- Stage 6 fills and un-hides these two -->
+        <span id="online-count" hidden><span class="live-dot"></span><span class="n">0</span> online now</span>
+        <span id="visit-count" hidden><span class="n" data-count="0">0</span> visits</span>
+        <span>Privacy: no tracking cookies; live features store only an anonymous random ID.</span>
+      </span>
+    </div>
+  </footer>`;
+}
+
+function submarineSVG() {
+  return `<svg viewBox="0 0 80 32" fill="none" aria-hidden="true">
+    <rect x="30" y="4" width="14" height="8" rx="3" fill="currentColor"/>
+    <path d="M36 4V0" stroke="currentColor" stroke-width="2"/>
+    <ellipse cx="38" cy="18" rx="30" ry="11" fill="currentColor"/>
+    <circle cx="28" cy="17" r="3" fill="#F9F8F1"/><circle cx="40" cy="17" r="3" fill="#F9F8F1"/><circle cx="52" cy="17" r="3" fill="#F9F8F1"/>
+    <path d="M8 18 L1 11 L1 25 Z" fill="currentColor"/>
+  </svg>`;
+}
+
+/* =====================================================================
+   NAV BEHAVIOUR: dropdowns, mobile menu, scroll progress
+   ===================================================================== */
+function initNav() {
+  $$(".has-dd").forEach((li) => {
+    const btn = $(".dd-toggle", li);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !li.classList.contains("is-open");
+      $$(".has-dd.is-open").forEach((o) => { o.classList.remove("is-open"); $(".dd-toggle", o).setAttribute("aria-expanded", "false"); });
+      li.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+    });
+  });
+  document.addEventListener("click", () => $$(".has-dd.is-open").forEach((o) => { o.classList.remove("is-open"); $(".dd-toggle", o).setAttribute("aria-expanded", "false"); }));
+
+  const menuBtn = $("#menu-btn"), links = $("#nav-links");
+  menuBtn?.addEventListener("click", () => {
+    const open = !links.classList.contains("is-open");
+    links.classList.toggle("is-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.innerHTML = open ? ICONS.close : ICONS.menu;
+  });
+
+  const bar = $(".scroll-progress");
+  const onScroll = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
+/* =====================================================================
+   THEME (dark mode) + BLUEPRINT MODE, remembered in localStorage
+   ===================================================================== */
+function initTheme() {
+  const root = document.documentElement;
+  const btn = $("#theme-btn");
+  const saved = store.get("jd-theme");
+  const initial = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const apply = (t) => {
+    root.dataset.theme = t;
+    if (btn) { btn.innerHTML = t === "dark" ? ICONS.sun : ICONS.moon; btn.setAttribute("aria-pressed", String(t === "dark")); }
+  };
+  apply(initial);
+  btn?.addEventListener("click", () => { const t = root.dataset.theme === "dark" ? "light" : "dark"; apply(t); store.set("jd-theme", t); });
+
+  const bp = $("#blueprint-toggle");
+  const bpOn = store.get("jd-blueprint") === "on";
+  if (bpOn) root.dataset.blueprint = "on";
+  if (bp) {
+    bp.checked = bpOn;
+    bp.addEventListener("change", () => {
+      root.dataset.blueprint = bp.checked ? "on" : "off";
+      store.set("jd-blueprint", bp.checked ? "on" : "off");
+    });
+  }
+}
+
+/* =====================================================================
+   KEYBOARD SHORTCUTS + "?" HELP POPUP
+   ===================================================================== */
+function initShortcuts() {
+  const rows = Object.entries(CONFIG.shortcuts).map(([k, v]) => `<li><span>${v.label}</span><kbd>${k}</kbd></li>`).join("");
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="modal" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="modal-panel">
+        <h2 id="help-title">Keyboard shortcuts</h2>
+        <ul class="kbd-list">${rows}<li><span>This help</span><kbd>?</kbd></li><li><span>Close</span><kbd>Esc</kbd></li></ul>
+        <button class="btn" id="help-close">Close</button>
+      </div>
+    </div>`);
+  const modal = $("#help-modal");
+  let lastFocus = null;
+  const open = () => { lastFocus = document.activeElement; modal.hidden = false; $("#help-close").focus(); };
+  const close = () => { modal.hidden = true; lastFocus?.focus?.(); };
+  $("#help-btn")?.addEventListener("click", open);
+  $("#footer-help")?.addEventListener("click", open);
+  $("#help-close").addEventListener("click", close);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) { close(); return; }
+    // Ignore shortcuts while typing or when a modifier key is held
+    const t = e.target;
+    if (e.ctrlKey || e.metaKey || e.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (e.key === "?") { e.preventDefault(); modal.hidden ? open() : close(); return; }
+    const sc = CONFIG.shortcuts[e.key.toLowerCase()];
+    if (sc && modal.hidden && !e.shiftKey && konamiPos < 8) window.location.href = sc.href;
+  });
+}
+
+/* =====================================================================
+   SCROLL REVEAL + COUNT-UP (Intersection Observer)
+   Add class="reveal" (optionally from-left / from-right, data-delay="1-3")
+   Add data-count="30" (data-prefix, data-suffix, data-decimals) to animate numbers
+   ===================================================================== */
+function initReveal() {
+  const els = $$(".reveal");
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("is-visible")); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  els.forEach((el) => io.observe(el));
+}
+
+function formatCount(el, value) {
+  const d = +(el.dataset.decimals || 0);
+  const n = value.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d });
+  el.innerHTML = `${el.dataset.prefix || ""}${n}${el.dataset.suffix ? `<small>${el.dataset.suffix}</small>` : ""}`;
+}
+function countUp(el) {
+  const target = parseFloat(el.dataset.count) || 0;
+  if (prefersReducedMotion()) { formatCount(el, target); return; }
+  const dur = 1400, start = performance.now();
+  const tick = (now) => {
+    const p = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    formatCount(el, target * eased);
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function initCounters(root = document) {
+  const els = $$("[data-count]", root).filter((el) => !el.closest("#visit-count"));
+  els.forEach((el) => formatCount(el, 0));
+  if (!("IntersectionObserver" in window)) { els.forEach(countUp); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { countUp(en.target); io.unobserve(en.target); } });
+  }, { threshold: 0.5 });
+  els.forEach((el) => io.observe(el));
+}
+
+/* =====================================================================
+   CARD TILT (add class="tilt" to any card)
+   ===================================================================== */
+function initTilt(root = document) {
+  if (prefersReducedMotion() || isTouch()) return;
+  $$(".tilt", root).forEach((card) => {
+    if (card.dataset.tiltReady) return;
+    card.dataset.tiltReady = "1";
+    const max = 5; // degrees
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(900px) rotateX(${-y * max}deg) rotateY(${x * max}deg) translateY(-4px)`;
+      card.classList.add("is-lifted");
+    });
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; card.classList.remove("is-lifted"); });
+  });
+}
+
+/* =====================================================================
+   LIGHTBOX: every <img> opens with its caption (figcaption, else alt).
+   Opt out with data-no-lightbox on the image.
+   ===================================================================== */
+function initLightbox() {
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+      <button class="icon-btn lb-close" aria-label="Close image">${ICONS.close}</button>
+      <figure><img alt=""><figcaption></figcaption></figure>
+    </div>`);
+  const lb = $("#lightbox"), img = $("img", lb), cap = $("figcaption", lb), closeBtn = $(".lb-close", lb);
+  let lastFocus = null;
+  const close = () => { lb.classList.remove("is-open"); lastFocus?.focus?.(); };
+  const eligible = (el) => el.tagName === "IMG" && !el.closest("[data-no-lightbox], .compare, .scrubber, .lightbox, a, button, .headshot");
+
+  $$("img").forEach((el) => { if (eligible(el)) { el.classList.add("zoomable"); el.tabIndex = 0; } });
+
+  const open = (el) => {
+    lastFocus = el;
+    img.src = el.currentSrc || el.src;
+    img.alt = el.alt;
+    const fig = el.closest("figure");
+    cap.textContent = (fig && $("figcaption", fig)?.textContent) || el.alt || "";
+    lb.classList.add("is-open");
+    closeBtn.focus();
+  };
+  document.addEventListener("click", (e) => { if (eligible(e.target)) open(e.target); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lb.classList.contains("is-open")) close();
+    if (e.key === "Enter" && eligible(document.activeElement)) open(document.activeElement);
+  });
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target.closest(".lb-close")) close(); });
+}
+
+/* =====================================================================
+   COMPONENT 1: DRAG-TO-COMPARE SLIDER  (.compare with two <img>)
+   ===================================================================== */
+function initCompare(root = document) {
+  $$(".compare", root).forEach((box) => {
+    if (box.dataset.ready) return;
+    box.dataset.ready = "1";
+    const before = box.dataset.labelBefore || "Before", after = box.dataset.labelAfter || "After";
+    box.insertAdjacentHTML("beforeend", `
+      <span class="cmp-label before">${before}</span><span class="cmp-label after">${after}</span>
+      <div class="cmp-handle" aria-hidden="true"></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Drag to compare ${before} and ${after}">`);
+    const range = $("input", box);
+    range.addEventListener("input", () => box.style.setProperty("--pos", range.value + "%"));
+  });
+}
+
+/* =====================================================================
+   COMPONENT 2: ANNOTATED HOTSPOTS  (.hotspots > .hotspot[data-note])
+   Hover or tap a numbered dot to read the note.
+   ===================================================================== */
+function initHotspots(root = document) {
+  $$(".hotspot", root).forEach((dot) => {
+    if (dot.dataset.ready) return;
+    dot.dataset.ready = "1";
+    dot.setAttribute("aria-label", `Note ${dot.textContent.trim()}: ${dot.dataset.note}`);
+    dot.insertAdjacentHTML("beforeend", `<span class="hotspot-note" role="tooltip">${dot.dataset.note}</span>`);
+    if (parseFloat(getComputedStyle(dot).getPropertyValue("--y")) < 25) dot.classList.add("note-below");
+    dot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !dot.classList.contains("is-open");
+      $$(".hotspot.is-open").forEach((d) => d.classList.remove("is-open"));
+      dot.classList.toggle("is-open", open);
+    });
+  });
+  document.addEventListener("click", () => $$(".hotspot.is-open").forEach((d) => d.classList.remove("is-open")));
+}
+
+/* =====================================================================
+   COMPONENT 3: SCRUBBER  (drag to step through frames or stages)
+   Mode A, stages:  data-frames='[{"src","label","caption","changed"}]'
+   Mode B, image sequence (CAD turntable):
+       data-sequence="assets/images/cad/turntable-###.jpg" data-count="36"
+       (### is replaced by the zero-padded frame number, 001..036)
+   ===================================================================== */
+function initScrubbers(root = document) {
+  $$(".scrubber", root).forEach((box) => {
+    if (box.dataset.ready) return;
+    box.dataset.ready = "1";
+    let frames = [];
+    if (box.dataset.sequence) {
+      const n = +box.dataset.count || 36, pat = box.dataset.sequence;
+      const pad = (pat.match(/#+/) || ["###"])[0].length;
+      for (let i = 1; i <= n; i++) frames.push({ src: pat.replace(/#+/, String(i).padStart(pad, "0")) });
+    } else {
+      try { frames = JSON.parse(box.dataset.frames || "[]"); } catch { frames = []; }
+    }
+    if (!frames.length) return;
+    const isSeq = !!box.dataset.sequence;
+    const alt = box.dataset.alt || "Frame";
+    box.innerHTML = `
+      <div class="scr-stage"><img src="${frames[0].src}" alt="${alt}" draggable="false"></div>
+      <input type="range" min="0" max="${frames.length - 1}" value="0" step="1" aria-label="${isSeq ? "Rotate model" : "Step through stages"}">
+      ${isSeq ? "" : `<div class="scr-ticks">${frames.map((f, i) => `<button type="button" data-i="${i}">${f.label || i + 1}</button>`).join("")}</div>
+      <div class="scr-caption" aria-live="polite"></div>`}`;
+    const img = $("img", box), range = $("input", box), cap = $(".scr-caption", box);
+    // Preload so dragging is smooth
+    frames.forEach((f) => { const p = new Image(); p.src = f.src; });
+    const show = (i) => {
+      i = Math.max(0, Math.min(frames.length - 1, i));
+      range.value = i;
+      const f = frames[i];
+      img.src = f.src;
+      img.alt = f.label ? `${alt}: ${f.label}` : `${alt} ${i + 1} of ${frames.length}`;
+      if (cap) cap.innerHTML = `<strong>${f.label || ""}</strong>${f.caption ? `<p class="muted" style="margin:.2rem 0">${f.caption}</p>` : ""}${f.changed ? `<div class="scr-changed">What changed: ${f.changed}</div>` : ""}`;
+      $$(".scr-ticks button", box).forEach((b) => b.classList.toggle("is-active", +b.dataset.i === i));
+    };
+    range.addEventListener("input", () => show(+range.value));
+    $$(".scr-ticks button", box).forEach((b) => b.addEventListener("click", () => show(+b.dataset.i)));
+    if (isSeq) {
+      // Drag on the image itself to rotate
+      const stage = $(".scr-stage", box);
+      let startX = 0, startI = 0, dragging = false;
+      stage.addEventListener("pointerdown", (e) => { dragging = true; startX = e.clientX; startI = +range.value; stage.setPointerCapture(e.pointerId); });
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const step = stage.clientWidth / frames.length;
+        let i = startI + Math.round((e.clientX - startX) / step);
+        i = ((i % frames.length) + frames.length) % frames.length; // wrap around
+        show(i);
+      });
+      ["pointerup", "pointercancel"].forEach((ev) => stage.addEventListener(ev, () => (dragging = false)));
+    }
+    show(0);
+  });
+}
+
+/* =====================================================================
+   PLAYFUL: bubble cursor, gear easter egg, Konami sonar ping
+   ===================================================================== */
+function initBubbles() {
+  if (!CONFIG.features.bubbleCursor || prefersReducedMotion() || isTouch()) return;
+  let last = 0;
+  document.addEventListener("pointermove", (e) => {
+    const now = performance.now();
+    if (now - last < 70) return; // throttle: ~14 bubbles per second max
+    last = now;
+    const b = document.createElement("span");
+    const s = 6 + Math.random() * 8;
+    b.className = "bubble";
+    b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${s}px;height:${s}px`;
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 1000);
+  }, { passive: true });
+}
+
+function initEasterEggs() {
+  if (!CONFIG.features.easterEggs) return;
+  // 1) Click the logo gear repeatedly: it spins faster each time
+  const gear = $("#logo-gear");
+  if (gear) {
+    let speed = 0, angle = 0, raf = null, lastClick = 0;
+    const spin = () => {
+      angle = (angle + speed) % 360;
+      gear.style.transform = `rotate(${angle}deg)`;
+      speed *= 0.985; // friction
+      if (speed > 0.05) raf = requestAnimationFrame(spin); else { raf = null; speed = 0; }
+    };
+    gear.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation(); // the gear spins, the text still links home
+      const now = Date.now();
+      speed = Math.min((now - lastClick < 800 ? speed : 0) + 4, 40);
+      lastClick = now;
+      if (prefersReducedMotion()) { angle += 30; gear.style.transform = `rotate(${angle}deg)`; return; }
+      if (!raf) raf = requestAnimationFrame(spin);
+    });
+  }
+  // 2) Konami code → sonar ping
+  const code = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    konamiPos = k === code[konamiPos] ? konamiPos + 1 : (k === code[0] ? 1 : 0);
+    if (konamiPos === code.length) {
+      setTimeout(() => (konamiPos = 0), 0); // reset after the shortcut handler has seen it
+      const s = document.createElement("div");
+      s.className = "sonar";
+      s.setAttribute("aria-hidden", "true");
+      s.innerHTML = "<span></span><span></span><span></span><b>PING</b>";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 3200);
+    }
+  });
+}
+
+/* =====================================================================
+   HOME ONLY: persona chooser, hero parallax, journey drag
+   ===================================================================== */
+/* ✏️ Section order per persona. Keys match data-key on each .home-section in index.html.
+   `highlight` adds a sage outline to those elements (by id) for that persona. */
+const PERSONAS = {
+  recruiter: { order: ["stats", "robotics", "resume", "highlights", "more", "code", "journey", "beyond"], highlight: ["stats-grid"] },
+  professor: { order: ["highlights", "journey", "robotics", "stats", "resume", "code", "more", "beyond"], highlight: ["card-capstone"] },
+  engineer:  { order: ["code", "robotics", "highlights", "more", "stats", "journey", "resume", "beyond"], highlight: ["card-fem"] },
+};
+
+function initPersona() {
+  const wrap = $("#home-sections"), chips = $$("[data-persona]");
+  if (!wrap || !chips.length) return;
+  const apply = (p, scroll) => {
+    const cfg = PERSONAS[p] || PERSONAS.recruiter;
+    cfg.order.forEach((key) => { const s = $(`.home-section[data-key="${key}"]`, wrap); if (s) wrap.appendChild(s); });
+    $$(".home-section", wrap).forEach((s) => s.classList.toggle("is-priority", cfg.order.indexOf(s.dataset.key) < 2));
+    $$(".is-highlight").forEach((el) => el.classList.remove("is-highlight"));
+    cfg.highlight.forEach((id) => $("#" + id)?.classList.add("is-highlight"));
+    chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.persona === p)));
+    const note = $("#persona-note");
+    if (note) note.textContent = { recruiter: "Showing stats, robotics and resume first.", professor: "Showing the capstone first.", engineer: "Showing code and technical work first." }[p];
+    if (scroll) wrap.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  };
+  const saved = store.get("jd-persona", "recruiter");
+  apply(PERSONAS[saved] ? saved : "recruiter", false);
+  chips.forEach((c) => c.addEventListener("click", () => { store.set("jd-persona", c.dataset.persona); apply(c.dataset.persona, false); }));
+}
+
+function initParallax() {
+  const el = $("[data-parallax]");
+  if (!el || prefersReducedMotion() || isTouch()) return;
+  const hero = el.closest("section") || document;
+  hero.addEventListener("pointermove", (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 16;
+    const y = (e.clientY / window.innerHeight - 0.5) * 16;
+    el.style.transform = `translate(${-x}px, ${-y}px)`;
+  });
+  hero.addEventListener("pointerleave", () => (el.style.transform = ""));
+}
+
+function initJourney() {
+  const track = $("#journey");
+  if (!track) return;
+  $("#j-prev")?.addEventListener("click", () => track.scrollBy({ left: -320, behavior: "smooth" }));
+  $("#j-next")?.addEventListener("click", () => track.scrollBy({ left: 320, behavior: "smooth" }));
+  // Mouse drag-to-scroll (touch already scrolls natively)
+  let down = false, startX = 0, startLeft = 0, moved = false;
+  track.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft; });
+  window.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 4) { moved = true; track.classList.add("is-dragging"); }
+    track.scrollLeft = startLeft - dx;
+  });
+  window.addEventListener("pointerup", () => { down = false; track.classList.remove("is-dragging"); });
+  track.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+/* Animated truss in the "Try it: FEM Solver" card: a simple Warren truss
+   sagging under a load, members colored by sign (blue tension, red compression). */
+function initTrussAnim() {
+  const svg = $("#truss-anim");
+  if (!svg) return;
+  const base = [[30,130],[100,130],[170,130],[240,130],[65,70],[135,70],[205,70]];
+  const members = [[0,1],[1,2],[2,3],[4,5],[5,6],[0,4],[4,1],[1,5],[5,2],[2,6],[6,3]];
+  // sign: + tension (bottom chord, some diagonals), - compression (top chord)
+  const sign = [1,1,1,-1,-1,-1,1,-1,1,-1,1];
+  const ns = "http://www.w3.org/2000/svg";
+  const ghosts = members.map(([a,b]) => { const l = document.createElementNS(ns, "line"); l.setAttribute("class","ghost"); l.setAttribute("x1",base[a][0]); l.setAttribute("y1",base[a][1]); l.setAttribute("x2",base[b][0]); l.setAttribute("y2",base[b][1]); svg.appendChild(l); return l; });
+  const lines = members.map((_, i) => { const l = document.createElementNS(ns, "line"); l.setAttribute("class","member"); l.setAttribute("stroke", sign[i] > 0 ? "var(--tension)" : "var(--compression)"); svg.appendChild(l); return l; });
+  const nodes = base.map(() => { const c = document.createElementNS(ns, "circle"); c.setAttribute("r","5"); c.setAttribute("class","node"); svg.appendChild(c); return c; });
+  // supports
+  svg.insertAdjacentHTML("beforeend", `<path d="M30 135 l-10 14 h20 Z M240 135 l-10 14 h20 Z" fill="none" stroke="currentColor" stroke-width="2"/><g id="truss-load"><path d="M135 18 v40" stroke="var(--accent-strong)" stroke-width="3"/><path d="M128 50 l7 10 l7 -10" fill="var(--accent-strong)"/></g>`);
+  void ghosts;
+  const draw = (amp) => {
+    const pts = base.map(([x,y]) => { const s = Math.sin(Math.PI * (x - 30) / 210); return [x, y + amp * s]; });
+    members.forEach(([a,b], i) => { const l = lines[i]; l.setAttribute("x1",pts[a][0]); l.setAttribute("y1",pts[a][1]); l.setAttribute("x2",pts[b][0]); l.setAttribute("y2",pts[b][1]); l.style.opacity = 0.35 + Math.min(1, amp / 14) * 0.65; });
+    nodes.forEach((c, i) => { c.setAttribute("cx", pts[i][0]); c.setAttribute("cy", pts[i][1]); });
+    $("#truss-load").setAttribute("transform", `translate(0 ${amp})`);
+  };
+  if (prefersReducedMotion()) { draw(12); return; }
+  const t0 = performance.now();
+  const loop = (now) => { const t = ((now - t0) / 2600) % 1; draw(14 * (0.5 - 0.5 * Math.cos(2 * Math.PI * t))); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+document.documentElement.classList.remove("no-js");
+function boot() {
+  buildHeader();
+  buildFooter();
+  initNav();
+  initTheme();
+  initShortcuts();
+  initReveal();
+  initCounters();
+  initTilt();
+  initCompare();
+  initHotspots();
+  initScrubbers();
+  initLightbox();
+  initBubbles();
+  initEasterEggs();
+  initPersona();
+  initParallax();
+  initJourney();
+  initTrussAnim();
+  if (prefersReducedMotion()) document.documentElement.classList.add("reduce-motion");
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+
+// Shared helpers for page scripts (solver.js, music.js, playground.js, realtime.js)
+window.JD = { CONFIG, store, $, $$, prefersReducedMotion, isTouch, initTilt, initCompare, initHotspots, initScrubbers, initCounters, initReveal };
