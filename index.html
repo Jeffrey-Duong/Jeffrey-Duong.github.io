@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jeffrey Duong · Mechanical / Mechatronics Engineering, UBC</title>
+  <meta name="description" content="Jeffrey Duong, UBC mechanical/mechatronics engineering student (April 2027). Marine robotics AUV, INVISTA co-op, Kal Tire capstone, and an interactive FEM solver.">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <!-- Apply saved theme before paint (prevents a flash of the wrong theme) -->
+  <script>try{var t=localStorage.getItem("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;if(localStorage.getItem("jd-blueprint")==="on")document.documentElement.dataset.blueprint="on";}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="home" data-live-cursors="on">
+  <div id="site-header"></div>
+
+  <main id="main">
+
+    <!-- ===== "I'm a..." chooser: reorders the sections below (order set in PERSONAS in script.js) ===== -->
+    <div class="persona-bar">
+      <div class="container" role="group" aria-label="Choose who you are to reorder this page">
+        <span class="label">I'm a…</span>
+        <button class="chip" data-persona="recruiter" aria-pressed="true">Recruiter</button>
+        <button class="chip" data-persona="professor" aria-pressed="false">Professor</button>
+        <button class="chip" data-persona="engineer" aria-pressed="false">Engineer</button>
+        <span class="muted small" id="persona-note" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal from-left">
+          <span class="eyebrow">Portfolio · Class of 2027</span>
+          <h1><span>Jeffrey</span><span class="outline">Duong</span></h1>
+          <p class="tagline">Mechanical / Mechatronics Engineering, UBC</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="capstone-entry.html">View Capstone</a>
+            <a class="btn" href="assets/docs/Jeffrey_Duong_Resume.pdf" download>Download Resume</a>
+          </div>
+        </div>
+        <div class="hero-photo reveal from-right">
+          <!-- ✏️ SWAP IMAGE: AUV in the pool (portrait-ish, ~1200×1500) -->
+          <figure class="photo-card" data-parallax>
+            <img src="assets/images/home/hero-auv-pool.jpg" alt="Okanagan Marine Robotics AUV underwater in the test pool">
+            <figcaption class="visually-hidden">The team's AUV during pool testing. I designed its frame and shell in SolidWorks.</figcaption>
+          </figure>
+          <div class="hero-badge"><strong>3rd</strong><span>in Canada at<br>RoboSub</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STATUS BAND (always right under the hero) ===== -->
+    <div class="status-band">
+      <div class="container">
+        <span>Looking for robotics and mechatronics roles</span><span class="sep" aria-hidden="true">|</span>
+        <span>Graduating April 2027</span><span class="sep" aria-hidden="true">|</span>
+        <span>Open to mechanical roles</span>
+      </div>
+    </div>
+
+    <!-- ===== REORDERABLE SECTIONS (data-key must match PERSONAS in script.js) ===== -->
+    <div id="home-sections">
+
+      <!-- STATS -->
+      <section class="home-section section" data-key="stats" aria-labelledby="stats-h">
+        <div class="container">
+          <div class="section-head"><div><span class="eyebrow">At a glance</span><h2 id="stats-h">Results so far</h2></div></div>
+          <div class="stats" id="stats-grid">
+            <div class="stat reveal">
+              <div class="stat-num" data-count="3" data-suffix="rd">3rd</div>
+              <div class="stat-label">in Canada at RoboSub</div>
+              <div class="stat-sub"><span data-count="15" data-suffix="th">15th</span> internationally · AUV frame &amp; shell</div>
+            </div>
+            <div class="stat reveal" data-delay="1">
+              <div class="stat-num" data-count="16">16</div>
+              <div class="stat-label">month co-op at INVISTA</div>
+              <div class="stat-sub">Mechanical process engineering, Kingston ON</div>
+            </div>
+            <div class="stat reveal" data-delay="2">
+              <div class="stat-num" data-count="30" data-prefix="~" data-suffix="%">~30%</div>
+              <div class="stat-label">fewer filament breaks</div>
+              <div class="stat-sub">Estimated, from my quench air deflector plate</div>
+            </div>
+            <div class="stat reveal" data-delay="3">
+              <div class="stat-num" data-count="3">3</div>
+              <div class="stat-label">person subteam I lead</div>
+              <div class="stat-sub">Dropper system, Okanagan Marine Robotics</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROBOTICS (featured, always leads for recruiters) -->
+      <section class="home-section section split-sage" data-key="robotics" aria-labelledby="robo-h">
+        <div class="container featured">
+          <div class="featured-media reveal from-left">
+            <!-- ✏️ Hotspots: move dots with --x / --y (percent of the image), edit notes in data-note -->
+            <div class="hotspots">
+              <img src="assets/images/home/auv-pool-wide.jpg" alt="AUV in the pool with numbered callouts">
+              <button class="hotspot" style="--x:34%;--y:46%" data-note="Frame: SolidWorks design, sized for strength and low weight.">1</button>
+              <button class="hotspot" style="--x:62%;--y:38%" data-note="Shell: shaped to protect electronics and reduce drag.">2</button>
+              <button class="hotspot" style="--x:78%;--y:64%" data-note="Thruster placement: tuned for maneuverability and structural strength.">3</button>
+              <button class="hotspot" style="--x:48%;--y:74%" data-note="Dropper mount: where my subteam's payload dropper integrates.">4</button>
+            </div>
+            <div class="compare" data-label-before="CAD" data-label-after="In the water">
+              <!-- ✏️ SWAP IMAGES: same framing works best -->
+              <img src="assets/images/home/auv-cad-render.jpg" alt="SolidWorks CAD render of the AUV">
+              <img src="assets/images/home/auv-pool-wide.jpg" alt="The built AUV in the pool">
+            </div>
+          </div>
+          <div class="reveal from-right">
+            <span class="eyebrow">Featured · Robotics</span>
+            <h2 id="robo-h">Marine Robotics AUV</h2>
+            <p class="lead">Okanagan Marine Robotics, UBC · Sept 2024 to present</p>
+            <ul class="role-list">
+              <li><strong>Design Team Lead, Dropper System (2026 to present)</strong>Lead a 3-person subteam in a 50-member club. 3D-printed prototypes and flow FEA for a light, compact, jam-resistant dropper with a straight vertical drop.</li>
+              <li><strong>Lead Mechanical Engineer (2024 to 2025)</strong>Designed the frame and shell in SolidWorks and optimized thruster placement.</li>
+              <li><strong>Result</strong>3rd in Canada, 15th internationally at RoboSub.</li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn btn-primary" href="projects.html?project=auv">AUV details</a>
+              <a class="btn" href="projects.html?project=dropper">Dropper system</a>
+              <a class="btn" href="playground.html#dropper">Try the dropper demo</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESUME SNAPSHOT -->
+      <section class="home-section section-tight" data-key="resume" aria-labelledby="resume-h">
+        <div class="container">
+          <div class="resume-snap reveal">
+            <div>
+              <span class="eyebrow">Resume snapshot</span>
+              <h2 id="resume-h">One-minute version</h2>
+              <ul>
+                <li>BASc Mechanical Engineering, UBC, expected April 2027 (FEM, modern control, industrial automation, mechatronics)</li>
+                <li>16 months at INVISTA: Creo design, fabrication with vendors, Power BI and PI System</li>
+                <li>SolidWorks, Creo, MATLAB, Arduino, Python, lathe, CNC, CMM</li>
+              </ul>
+            </div>
+            <div class="btn-row" style="flex-direction:column">
+              <a class="btn btn-primary" href="assets/docs/Jeffrey_Duong_Resume.pdf" download>Download PDF</a>
+              <a class="btn" href="resume.html">Interactive resume</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HIGHLIGHT CARDS: capstone, INVISTA, FEM solver -->
+      <section class="home-section section" data-key="highlights" aria-labelledby="hl-h">
+        <div class="container">
+          <div class="section-head"><div><span class="eyebrow">Highlights</span><h2 id="hl-h">Selected work</h2></div><a class="arrow-link" href="projects.html">All projects</a></div>
+          <div class="grid grid-3">
+
+            <article class="card tilt reveal-card reveal" id="card-capstone">
+              <div class="card-media"><img src="assets/images/home/card-capstone-kaltire.jpg" alt="Capstone prototype of the tire cutting tool" data-no-lightbox></div>
+              <div class="card-body">
+                <div class="meta"><span class="tag">Capstone</span><span class="tag">2026 to now</span></div>
+                <h3>Mining truck tire cutting tool</h3>
+                <p class="muted">For Kal Tire. Faster, safer cutting of end-of-life mining tires.</p>
+                <a class="arrow-link" href="capstone-entry.html" style="position:relative;z-index:3">Project entry</a>
+                &nbsp; <a class="arrow-link" href="capstone-reflection.html" style="position:relative;z-index:3">Reflection</a>
+              </div>
+              <div class="reveal-panel"><ul><li>Criteria: cut time and % improvement over the current method</li><li>Site visits, prototypes, risk matrix and Gantt chart</li></ul></div>
+            </article>
+
+            <article class="card tilt reveal-card reveal" data-delay="1">
+              <div class="card-media"><img src="assets/images/home/card-invista-deflector.jpg" alt="Quench air deflector plate designed at INVISTA" data-no-lightbox></div>
+              <div class="card-body">
+                <div class="meta"><span class="tag">Co-op</span><span class="tag">Creo</span></div>
+                <h3>INVISTA deflector plate</h3>
+                <p class="muted">Quench-chamber airflow plate for nylon spinning machines.</p>
+                <span class="arrow-link">Read more</span>
+              </div>
+              <div class="reveal-panel"><ul><li>Creo design and flow analysis</li><li>Fabricated with BGM Metalworks</li><li>Estimated ~30% fewer filament breaks</li></ul></div>
+              <a class="card-link" href="projects.html?project=invista"><span>INVISTA deflector plate details</span></a>
+            </article>
+
+            <article class="card tilt reveal-card reveal" data-delay="2" id="card-fem">
+              <div class="card-media">
+                <svg id="truss-anim" class="truss-anim" viewBox="0 0 270 170" role="img" aria-label="Animated truss deforming under a load"></svg>
+              </div>
+              <div class="card-body">
+                <div class="meta"><span class="tag">Try it</span><span class="tag">MATLAB → JS</span></div>
+                <h3>Interactive FEM solver</h3>
+                <p class="muted">Draw a structure, apply loads and watch it deform, in your browser.</p>
+                <span class="arrow-link">Open the solver</span>
+              </div>
+              <div class="reveal-panel"><ul><li>2D frame and truss elements, 3 DOF per node</li><li>Verified against my MATLAB solver</li></ul></div>
+              <a class="card-link" href="solver.html"><span>Open the FEM solver</span></a>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- MORE PROJECTS STRIP -->
+      <section class="home-section section-tight" data-key="more" aria-labelledby="more-h">
+        <div class="container">
+          <div class="section-head"><div><span class="eyebrow">More projects</span><h2 id="more-h">Also built</h2></div><a class="arrow-link" href="projects.html">See all</a></div>
+          <div class="more-strip">
+            <a class="card tilt" href="projects.html?project=supercomposter" style="text-decoration:none;color:inherit">
+              <div class="card-media"><img src="assets/images/projects/supercomposter.jpg" alt="SuperComposter prototype" data-no-lightbox></div>
+              <div class="card-body"><h3>SuperComposter</h3><p class="muted small">CEO · SolidWorks, Python, Arduino</p></div>
+            </a>
+            <a class="card tilt" href="projects.html?project=tank" style="text-decoration:none;color:inherit">
+              <div class="card-media"><img src="assets/images/projects/aluminium-tank.jpg" alt="Machined aluminium tank" data-no-lightbox></div>
+              <div class="card-body"><h3>Aluminium Tank</h3><p class="muted small">Team lead · Lathe, CNC, CMM</p></div>
+            </a>
+            <a class="card tilt" href="projects.html?project=floatplane" style="text-decoration:none;color:inherit">
+              <div class="card-media"><img src="assets/images/projects/float-plane.jpg" alt="Float plane concept with extendable floats" data-no-lightbox></div>
+              <div class="card-body"><h3>Float Plane</h3><p class="muted small">Extendable floats with wheels</p></div>
+            </a>
+            <a class="card tilt" href="projects.html?project=blender" style="text-decoration:none;color:inherit">
+              <div class="card-media"><img src="assets/images/projects/blender.jpg" alt="Blender 3D render" data-no-lightbox></div>
+              <div class="card-body"><h3>Blender</h3><p class="muted small">3D modelling and animation</p></div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- MECHATRONICS + CODE BAND -->
+      <section class="home-section section" data-key="code" aria-labelledby="code-h">
+        <div class="container">
+          <div class="code-band reveal">
+            <div>
+              <span class="eyebrow" style="color:#fff">Mechatronics &amp; code</span>
+              <h2 id="code-h">Hardware that thinks</h2>
+              <p class="muted">I like the point where mechanical design meets sensors, controllers and code.</p>
+            </div>
+            <div>
+              <h3>SuperComposter</h3>
+              <div class="meta" style="display:flex;gap:.4rem;margin-bottom:.4rem"><span class="tag">Arduino</span><span class="tag">Python</span></div>
+              <p class="muted small">Arduino-controlled composter with Python for data. Showcased at a UBC design competition.</p>
+              <!-- ✏️ Replace with a real snippet from your SuperComposter code -->
+              <pre class="code-snippet">// placeholder: swap for your sketch
+if (temp &lt; TARGET_C) heater.on();
+else heater.off();</pre>
+            </div>
+            <div>
+              <h3>Frame / truss solver</h3>
+              <div class="meta" style="display:flex;gap:.4rem;margin-bottom:.4rem"><span class="tag">MATLAB</span><span class="tag">JavaScript</span></div>
+              <p class="muted small">Direct stiffness method, ported from MATLAB to the browser.</p>
+              <pre class="code-snippet">K = assemble(elements);   % global stiffness
+u(free) = K(free,free) \ F(free);
+R = K*u - F;              % reactions</pre>
+              <p style="margin-top:.8rem"><a class="arrow-link" href="solver.html">Try it</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MY JOURNEY (horizontal timeline) -->
+      <section class="home-section section" data-key="journey" aria-labelledby="journey-h">
+        <div class="container">
+          <div class="section-head">
+            <div><span class="eyebrow">My journey</span><h2 id="journey-h">How I got here</h2></div>
+            <div class="journey-nav">
+              <button class="icon-btn" id="j-prev" aria-label="Scroll timeline left">←</button>
+              <button class="icon-btn" id="j-next" aria-label="Scroll timeline right">→</button>
+            </div>
+          </div>
+          <div class="journey-wrap">
+            <ol class="journey" id="journey" style="list-style:none;margin:0" tabindex="0" aria-label="Timeline, scroll sideways">
+              <li class="j-item"><span class="j-date">2022 – 2023</span><h3>UBC design competition</h3><p>CEO of SuperComposter: renewable-energy composter in SolidWorks, Python and Arduino, plus an OpenLCA life cycle analysis.</p></li>
+              <li class="j-item"><span class="j-date">2024 – 2025</span><h3>Manufacturing project</h3><p>Team lead on an aluminium tank: lathe, CNC, milling and drilling, verified with CMM.</p></li>
+              <li class="j-item"><span class="j-date">2024 – 2025</span><h3>Lead Mechanical Engineer</h3><p>Okanagan Marine Robotics AUV frame, shell and thrusters. 3rd in Canada at RoboSub.</p></li>
+              <li class="j-item"><span class="j-date">2025 – 2026</span><h3>INVISTA co-op</h3><p>16 months on the spinning technical team: deflector plate, drip tray, dashboards and risk reviews.</p></li>
+              <li class="j-item is-now"><span class="j-date">2026 – now</span><h3>Dropper Design Lead</h3><p>Leading a 3-person subteam on the AUV payload dropper for next year's RoboSub.</p></li>
+              <li class="j-item is-now"><span class="j-date">2026 – now</span><h3>Capstone · Kal Tire</h3><p>Mining truck tire cutting tool: site visits, prototypes, evaluation against the current method.</p></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEYOND ENGINEERING (music, low-key, never autoplays) -->
+      <section class="home-section section-tight" data-key="beyond" aria-label="Beyond engineering">
+        <div class="container">
+          <a class="card beyond reveal" href="music.html">
+            <svg class="record" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="48" fill="#1E1F1E"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#3a3c3a" stroke-width="1"/>
+              <circle cx="50" cy="50" r="30" fill="none" stroke="#3a3c3a" stroke-width="1"/>
+              <circle cx="50" cy="50" r="16" fill="var(--sage)"/>
+              <circle cx="50" cy="50" r="3" fill="#F9F8F1"/>
+              <path d="M22 28 A34 34 0 0 1 44 16" stroke="#555" stroke-width="2" fill="none"/>
+            </svg>
+            <div>
+              <span class="eyebrow">Beyond engineering</span>
+              <h3 style="margin-bottom:.2rem">I also make music</h3>
+              <p class="muted" style="margin:0">Original tracks on Spotify. <span class="arrow-link">Have a listen</span></p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+    </div><!-- /#home-sections -->
+
+    <!-- ===== CLOSING CTA ===== -->
+    <section class="cta-final split-alt">
+      <div class="container reveal">
+        <span class="eyebrow">Let's talk</span>
+        <h2>Building robots?<br>I'd like to help.</h2>
+        <p class="lead" style="margin-inline:auto">Open to robotics, mechatronics and mechanical roles from 2027.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="contact.html">Contact me</a>
+          <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

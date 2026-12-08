@@ -1,3 +1,92 @@
 # Jeffrey Duong · ePortfolio
 
-Live at https://jeffrey-duong.github.io
+Personal portfolio site for recruiters (robotics / mechatronics roles) and my UBC capstone ePortfolio.
+Plain HTML, CSS and JavaScript. No frameworks, no build step.
+
+> **Build status:** Stage 1 of 6 is done (shared design, navigation, Home, About).
+> The other pages are placeholder pages, so every nav link already works.
+
+## Run locally
+
+1. Open this folder in **VS Code**.
+2. Install the **Live Server** extension (Ritwick Dey).
+3. Right-click `index.html` and choose **Open with Live Server**.
+
+Use Live Server rather than double-clicking the file. Later stages load JSON files, and browsers
+block that from `file://`.
+
+## Where to edit things
+
+| What | Where |
+|---|---|
+| Colors, fonts, spacing, corner radius | `:root` block at the top of `style.css` |
+| Links (LinkedIn, Spotify, GitHub, email, resume PDF), feature switches, keyboard shortcuts | `CONFIG` at the top of `script.js` |
+| Nav menu items | `NAV` in `script.js` (the header and footer are built from it on every page) |
+| Home section order for Recruiter / Professor / Engineer | `PERSONAS` in `script.js` (keys match `data-key` in `index.html`) |
+| Home and About text | `index.html`, `about.html` (look for `✏️` comments) |
+| Skills and "where I used it" tooltips | `about.html`, skills grid |
+| Resume PDF | Replace `assets/docs/Jeffrey_Duong_Resume.pdf`, keeping the same filename |
+
+### Swapping images
+Every placeholder image is labelled with its filename and size. To replace one, save your photo
+**with the same filename** in the same folder and it shows up automatically (JPG, ~1600px wide max, under 400 KB).
+
+```
+assets/images/home/hero-auv-pool.jpg        Home hero (portrait, 1200×1500)
+assets/images/home/auv-pool-wide.jpg        Robotics hotspots + compare "after"
+assets/images/home/auv-cad-render.jpg       Compare "before" (match the pool photo's framing)
+assets/images/home/card-capstone-kaltire.jpg
+assets/images/home/card-invista-deflector.jpg
+assets/images/projects/*.jpg                More-projects strip
+assets/images/about/headshot-1.jpg / -2.jpg About (second one shows on hover)
+```
+
+## Reusable components (use them on any page)
+
+```html
+<!-- Drag-to-compare -->
+<div class="compare" data-label-before="CAD" data-label-after="Built">
+  <img src="before.jpg" alt="..."><img src="after.jpg" alt="...">
+</div>
+
+<!-- Photo hotspots: --x / --y are percentages of the image -->
+<div class="hotspots">
+  <img src="photo.jpg" alt="...">
+  <button class="hotspot" style="--x:30%;--y:40%" data-note="What this shows">1</button>
+</div>
+
+<!-- Scrubber through stages -->
+<div class="scrubber" data-alt="Design evolution"
+     data-frames='[{"src":"a.jpg","label":"Sketch","caption":"...","changed":"..."}]'></div>
+
+<!-- Scrubber through an image sequence (CAD turntable): ### = 001, 002, ... -->
+<div class="scrubber" data-alt="CAD model" data-sequence="assets/images/cad/turn-###.jpg" data-count="36"></div>
+```
+
+Other helpers: add `class="reveal"` to fade in on scroll, `class="tilt"` to tilt a card,
+`data-count="30" data-suffix="%"` to count up a number. Every `<img>` opens in the lightbox
+(caption comes from its `<figcaption>`, otherwise its `alt`). Add `data-no-lightbox` to opt out.
+
+## Keyboard shortcuts
+`h` Home · `a` About · `c` Capstone · `p` Projects · `g` Playground · `m` Music · `r` Resume · `?` help
+
+Easter eggs: click the logo gear several times quickly, or type the Konami code (↑ ↑ ↓ ↓ ← → ← → B A).
+
+## Deploy on GitHub Pages
+
+1. Create a repo (for a site at `https://USERNAME.github.io`, name the repo `USERNAME.github.io`).
+2. Push this folder to the `main` branch.
+3. Repo **Settings → Pages → Build and deployment → Deploy from a branch → main / (root)**.
+4. After a minute the site is live. Update `CONFIG.links.github` in `script.js` to your profile.
+
+## Coming in later stages
+- Stage 2: Capstone Project Entry and Reflection
+- Stage 3: Projects (from `assets/data/projects.json`), Resume and Contact
+- Stage 4: FEM Solver (`solver.js`) and Playground (`playground.js`)
+- Stage 5: Music (`music.js`) and the Spotify Cloudflare Worker (`worker/spotify-worker.js`)
+- Stage 6: Live features (`realtime.js`, Firebase), with security rules documented here
+
+## Collaboration
+- Work on a branch (`git checkout -b stage-2-capstone`), open a pull request, merge into `main`.
+- **Never commit secrets** (Spotify client secret, refresh token, Firebase admin keys). Front-end files are public.
+  Secrets live only as Cloudflare Worker environment secrets.
