@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Capstone · Project Entry · Jeffrey Duong</title>
-  <meta name="description" content="Kal Tire · UBC capstone · Sept 2026 to present">
+  <title>Capstone: Mining Truck Tire Cutting Tool · Jeffrey Duong</title>
+  <meta name="description" content="UBC ENGR 499 capstone for Kal Tire: a portable, power-assisted tool with depth control for removing separated tread rubber from mining haul truck tires.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;if(localStorage.getItem("jd-blueprint")==="on")document.documentElement.dataset.blueprint="on";}catch(e){}</script>
+  <script>try{var d=document.documentElement,t=localStorage.getItem("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");d.dataset.theme=t;if(localStorage.getItem("jd-blueprint")==="on")d.dataset.blueprint="on";d.dataset.mode=localStorage.getItem("jd-cap-mode")||"plain";}catch(e){document.documentElement.dataset.mode="plain";}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -15,20 +15,423 @@
 </head>
 <body data-page="capstone-entry">
   <div id="site-header"></div>
+
+  <!-- Plain English / Engineer switch. Text marked data-mode="plain" or data-mode="eng" swaps; visuals stay. -->
+  <div class="mode-bar">
+    <div class="mode-switch" role="group" aria-label="Explanation style">
+      <button type="button" data-set-mode="plain" aria-pressed="true">Plain English</button>
+      <button type="button" data-set-mode="eng" aria-pressed="false">Engineer</button>
+    </div>
+  </div>
+
   <main id="main">
-    <!-- STUB: this page is built in Stage 2. -->
-    <section class="section stub">
-      <div class="container reveal">
-        <span class="eyebrow">Coming soon</span>
-        <h1 style="font-size:clamp(3rem,9vw,6.5rem)">Mining Truck Tire Cutting Tool</h1>
-        <p class="lead" style="margin-inline:auto">Kal Tire · UBC capstone · Sept 2026 to present</p>
-        <div class="btn-row" style="justify-content:center">
-          <a class="btn btn-primary" href="index.html">Back to home</a>
-          <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+
+    <!-- ================= HERO ================= -->
+    <section class="cap-hero">
+      <div class="container cap-hero-grid">
+        <div class="reveal from-left">
+          <span class="eyebrow">Capstone · ENGR 499 · UBC Okanagan</span>
+          <h1>Mining Truck Tire Cutting Tool</h1>
+          <ul class="cap-meta">
+            <li><b>Client</b>Kal Tire, Mining Tire Group</li>
+            <li><b>Timeline</b>Sept 2026 to Apr 2027</li>
+            <li><b>Team</b>5 mechanical students</li>
+            <li><b>Status</b><span>Term 1 complete <span class="pill-status pill-done">Done</span></span></li>
+          </ul>
+          <p class="lead" data-mode="plain">Giant mining-truck tires get cut by rocks, and their tread starts peeling away. We're designing a portable tool that lets technicians cut the loose rubber off safely, at a controlled depth, right at the mine.</p>
+          <p class="lead" data-mode="eng">Portable, power-assisted prototype for removing separated tread rubber on haul-truck tires, with adjustable cut-depth control (2–8 in tread, 95% accuracy before steel belting), safety as a pass/fail gate, and weighted operational, portability, efficiency and environmental criteria.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#story">See how we got here</a>
+            <a class="btn" href="capstone-reflection.html">Read my reflection</a>
+          </div>
+        </div>
+        <figure class="photo-card reveal from-right">
+          <img src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Kal Tire technicians repairing a mining haul truck tire that stands taller than them in the shop">
+          <figcaption class="visually-hidden">Kamloops site visit, Dec 2026: Kal Tire technicians repairing a mining haul truck tire. The tire is roughly twice the height of the technicians.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= 30-SECOND SUMMARY ================= -->
+    <section class="section-tight" aria-labelledby="sum-h">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">30-second summary</span><h2 id="sum-h">The short version</h2></div></div>
+        <div class="summary-grid">
+          <article class="summary-card reveal">
+            <h3>Problem</h3>
+            <p data-mode="plain">Rocks cut the tread. Over time the rubber separates from the tire's body, traps heat and can even start tire fires. Today the loose rubber is cut off freehand with a reciprocating saw, which is hard to control and can damage the steel inside.</p>
+            <p data-mode="eng">Cut propagation under cyclic load and heat build-up causes tread separation. Field fix: freehand Sawzall with no depth control (risk to steel belts). Alternative: ship the tire to a repair facility, taking the haul truck out of service.</p>
+          </article>
+          <article class="summary-card reveal" data-delay="1">
+            <h3>Objective</h3>
+            <p data-mode="plain">A portable, powered tool that removes only the loose rubber, stops before the steel, keeps the technician safe, and works at remote mine sites.</p>
+            <p data-mode="eng">Safety: pass/fail gate (Kal Tire mine-site standards). Weighted: operational 40% (2–8 in tread, 95% depth accuracy), portability 25% (power type, service-truck need, mass/volume), efficiency 25% (time vs current method), environmental 10% (debris capture %).</p>
+          </article>
+          <article class="summary-card reveal" data-delay="2">
+            <h3>Outcome so far</h3>
+            <p data-mode="plain">Term 1 is done: we scoped the problem with Kal Tire, agreed how to judge designs, visited their shop and sketched first concepts. We build and test the prototype from January to April 2027.</p>
+            <p data-mode="eng">Delivered the Design Brief: scope, constraints, stakeholders, regulations (BC Mines Code, WorkSafeBC Part 4, ISO 12100), client-confirmed criteria and weights, risk register and a 32-item schedule. Next: concept selection (Jan 21), v1 build (Mar).</p>
+          </article>
         </div>
       </div>
     </section>
+
+    <!-- ================= CLIENT & PROBLEM (with interactive depth demo) ================= -->
+    <section class="section split-alt" aria-labelledby="prob-h">
+      <div class="container two-col">
+        <div class="reveal from-left">
+          <span class="eyebrow">Client &amp; problem</span>
+          <h2 id="prob-h">Cut the rubber, not the steel</h2>
+          <p data-mode="plain">Kal Tire services the tires on mining haul trucks. When tread starts to separate, technicians have three options today, and none is good:</p>
+          <p data-mode="eng">Current solutions and their limitations (Design Brief, Table 2):</p>
+          <div class="option-cards">
+            <div class="option-card"><span class="num">1</span><div><h4>Freehand reciprocating saw</h4><p>Fast, but hard to control. The blade can reach the steel belts.</p></div></div>
+            <div class="option-card"><span class="num">2</span><div><h4>Ship the tire to a repair shop</h4><p>Controlled, but the truck is out of service and the tire may be replaced.</p></div></div>
+            <div class="option-card"><span class="num">3</span><div><h4>Leave it untreated</h4><p>The separation keeps growing and heat risk rises.</p></div></div>
+          </div>
+        </div>
+        <div class="depth-demo reveal from-right" id="depth-demo">
+          <span class="eyebrow">Try it · the core requirement</span>
+          <svg viewBox="0 0 520 300" role="img" aria-labelledby="dd-title">
+            <title id="dd-title">Cross-section of tire tread with a blade cutting to a set depth above the steel belts</title>
+            <rect x="0" y="0" width="520" height="300" fill="none"/>
+            <!-- tread rubber (height set by JS) -->
+            <rect id="dd-tread" x="20" y="40" width="480" height="180" rx="6" fill="#4A4F4C"/>
+            <g id="dd-lugs" fill="#4A4F4C"></g>
+            <!-- steel belts -->
+            <g id="dd-belts" stroke="#9FB4C9" stroke-width="5" stroke-dasharray="18 8"></g>
+            <rect x="20" y="246" width="480" height="40" fill="#5B605D"/>
+            <!-- tolerance band and blade -->
+            <rect id="dd-band" x="230" y="0" width="60" height="0" fill="rgba(170,215,180,.75)"/>
+            <rect id="dd-blade" x="252" y="10" width="16" height="0" rx="3" fill="#D8DEDA" stroke="#2B2D2C" stroke-width="2"/>
+            <rect x="215" y="0" width="90" height="16" rx="5" fill="var(--accent)"/>
+            <text id="dd-label" x="276" y="0" font-size="15" font-weight="600" font-family="Outfit, sans-serif" fill="#FFFFFF"></text>
+            <text x="30" y="275" font-size="13" font-family="Outfit, sans-serif" fill="#E8ECE9">tire casing</text>
+          </svg>
+          <div class="depth-controls">
+            <label><span>Tread thickness</span><input type="range" id="dd-t" min="2" max="8" step="0.5" value="6"><output id="dd-t-out">6.0 in</output></label>
+            <label><span>Set cut depth</span><input type="range" id="dd-d" min="0.5" max="8" step="0.1" value="4"><output id="dd-d-out">4.0 in</output></label>
+          </div>
+          <div class="depth-status" id="dd-status" aria-live="polite"></div>
+          <p class="small muted" style="margin:.7rem 0 0" data-mode="plain">Slide the depth. The shaded band is how far off the blade could land. Keep the whole band out of the steel.</p>
+          <p class="small muted" style="margin:.7rem 0 0" data-mode="eng">Band = ±5% of set depth (95% accuracy spec). Pass if 1.05·d &lt; tread thickness. Illustration of the requirement, not our design.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= THE STORY: designing with the client (scroll-driven timeline) ================= -->
+    <section class="section" id="story" aria-labelledby="story-h">
+      <div class="container" style="max-width:900px">
+        <div class="section-head"><div><span class="eyebrow">Process · iterations with the client</span><h2 id="story-h">How we got here</h2></div></div>
+        <p class="lead" data-mode="plain">The biggest lesson so far: you don't know what the client wants until you keep asking. Every meeting changed something.</p>
+        <p class="lead" data-mode="eng">Five client milestones drive the schedule. Each one fed a design decision back into scope, specs or concepts.</p>
+
+        <ol class="itl" id="itl">
+          <li class="itl-item reveal">
+            <div class="itl-card">
+              <span class="itl-date">Oct 17 · Kickoff call</span>
+              <h3>Listen first</h3>
+              <dl class="itl-rows">
+                <div><dt>Tried</dt><dd>Understand the problem from Kal Tire's side before proposing anything.</dd></div>
+                <div><dt>Learned</dt><dd>The issue is separated tread lugs. Spotting them already has solutions; removing them safely doesn't.</dd></div>
+              </dl>
+            </div>
+          </li>
+          <li class="itl-item reveal">
+            <div class="itl-card has-quote">
+              <span class="itl-date">Oct 19 · Client Meeting 1</span>
+              <p class="quote-callout">"Generate new options"</p>
+              <dl class="itl-rows">
+                <div><dt>Tried</dt><dd>Instead of pitching one scope, we brought four candidate scopes for the client to compare.</dd></div>
+                <div><dt>Changed</dt><dd>Kal Tire chose the integrated prototype scope, with safety and environmental impact built in.</dd></div>
+              </dl>
+            </div>
+          </li>
+          <li class="itl-item reveal">
+            <div class="itl-card">
+              <span class="itl-date">Nov · Client Meeting 2 + peer review</span>
+              <h3>Make "good" measurable</h3>
+              <dl class="itl-rows">
+                <div><dt>Tried</dt><dd>Weighted design specs and evaluation criteria.</dd></div>
+                <div><dt>Failed</dt><dd>Reviewers caught weights summing to 200%, with safety weighted like everything else, and "portable" had no limit.</dd></div>
+                <div><dt>Changed</dt><dd data-mode="plain">Safety became a yes/no gate nothing can outscore. Portability got real limits: power type, weight and size. Weights were confirmed with Kal Tire.</dd><dd data-mode="eng">Safety → mandatory pass/fail gate; remaining weights normalized to 100% (40/25/25/10) and reviewed with the client; portability split into power type (battery / pneumatic / 240 V 3-phase), service-truck need and mass/volume.</dd></div>
+              </dl>
+            </div>
+          </li>
+          <li class="itl-item reveal">
+            <div class="itl-card">
+              <span class="itl-date">Dec 3 · Kamloops site visit</span>
+              <h3>See the real job</h3>
+              <dl class="itl-rows">
+                <div><dt>Learned</dt><dd>The tools technicians use now and their current draw, how tires are retreaded, and what a cut looks like on video. And the tires are huge.</dd></div>
+                <div><dt>So what</dt><dd>Power and reach became concrete design inputs, and protecting the casing (needed for retreading) confirmed depth control as the top priority.</dd></div>
+              </dl>
+            </div>
+          </li>
+          <li class="itl-item reveal">
+            <div class="itl-card">
+              <span class="itl-date">Dec · Concept generation</span>
+              <h3>One guard, two cutters</h3>
+              <dl class="itl-rows">
+                <div><dt>Tried</dt><dd>A linear depth stop that extends to a set length, paired with either a heated blade or a reciprocating (Sawzall-type) blade.</dd></div>
+                <div><dt>Next</dt><dd>Score both against the weighted matrix, after the safety gate.</dd></div>
+              </dl>
+            </div>
+          </li>
+          <li class="itl-item is-planned reveal">
+            <div class="itl-card">
+              <span class="itl-date">Jan 21 · Client Meeting 3 <span class="pill-status pill-next">Planned</span></span>
+              <h3>Choose a concept</h3>
+              <dl class="itl-rows"><div><dt>Plan</dt><dd>Baseline the current Sawzall method (time, force), estimate cutting forces, then select a concept with Kal Tire.</dd></div></dl>
+            </div>
+          </li>
+          <li class="itl-item is-planned reveal">
+            <div class="itl-card">
+              <span class="itl-date">Feb 19 · Client Meeting 4 <span class="pill-status pill-next">Planned</span></span>
+              <h3>Review before we build</h3>
+              <dl class="itl-rows"><div><dt>Plan</dt><dd>Detailed CAD, safety review and FEA on the guard and frame; bench cut tests on rubber samples.</dd></div></dl>
+            </div>
+          </li>
+          <li class="itl-item is-planned reveal">
+            <div class="itl-card">
+              <span class="itl-date">Mar · Prototype 1 → test → Prototype 2 <span class="pill-status pill-next">Planned</span></span>
+              <h3>Build, break, fix</h3>
+              <dl class="itl-rows"><div><dt>Plan</dt><dd>Test round 1 on depth accuracy, cut time and ergonomics; fix what fails in v2; environmental assessment of debris and energy.</dd></div></dl>
+            </div>
+          </li>
+          <li class="itl-item is-planned reveal">
+            <div class="itl-card">
+              <span class="itl-date">Apr 1 · Client Meeting 5 <span class="pill-status pill-next">Planned</span></span>
+              <h3>Hand over</h3>
+              <dl class="itl-rows"><div><dt>Plan</dt><dd>Validate against every spec, then hand the prototype and documentation to Kal Tire.</dd></div></dl>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= SITE VISIT ================= -->
+    <section class="section split-sage" aria-labelledby="site-h">
+      <div class="container site-grid">
+        <div class="hotspots reveal from-left">
+          <!-- ✏️ Move dots with --x / --y (percent of the photo) -->
+          <img src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Mining haul truck tire on a shop stand with repair areas, dust extraction arms and two technicians">
+          <button class="hotspot" style="--x:63%;--y:30%" data-note="Scale: the tire is about twice a technician's height. Any tool has to reach a huge, curved surface.">1</button>
+          <button class="hotspot" style="--x:37%;--y:47%" data-note="Repair area: damaged rubber is cut out and the spot is prepared and filled. Cutting that rubber out cleanly is the step our tool targets.">2</button>
+          <button class="hotspot" style="--x:15%;--y:36%" data-note="Dust extraction arms: cutting rubber makes debris, which is why debris capture is one of our criteria.">3</button>
+          <button class="hotspot" style="--x:52%;--y:84%" data-note="In the shop the tire sits on a stand with full power. At a mine it may still be on the truck, far from power, so portability carries 25% of the score.">4</button>
+        </div>
+        <div class="reveal from-right">
+          <span class="eyebrow">Site visit · Kamloops · Dec 3, 2026</span>
+          <h2 id="site-h">What the shop taught us</h2>
+          <ul class="learned-list">
+            <li><span class="ico">A</span><div><strong>Current draw of today's tools.</strong> <span data-mode="plain">Tells us how much power a portable tool can realistically get.</span><span data-mode="eng">Sets the power budget behind the battery / pneumatic / 240 V portability criterion.</span></div></li>
+            <li><span class="ico">⚙</span><div><strong>The tools they use now.</strong> Our baseline to beat on time and safety.</div></li>
+            <li><span class="ico">↻</span><div><strong>How tires are retreaded.</strong> The casing has to survive, so the cut has to stop before the steel.</div></li>
+            <li><span class="ico">▶</span><div><strong>A real cut, on video.</strong> We saw how hard the current method is to control.</div></li>
+          </ul>
+          <!-- ✏️ VIDEO: save your site-visit clip as assets/videos/site-visit-cutting.mp4 (H.264, under ~15 MB) -->
+          <figure>
+            <div class="video-frame">
+              <video controls preload="none" playsinline poster="assets/images/capstone/video-site-visit-poster.jpg">
+                <source src="assets/videos/site-visit-cutting.mp4" type="video/mp4">
+              </video>
+            </div>
+            <figcaption>Technician cutting separated tread with the current method at the Kamloops shop.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EVALUATION CRITERIA ================= -->
+    <section class="section" aria-labelledby="crit-h">
+      <div class="container two-col" style="align-items:start">
+        <div class="reveal from-left">
+          <span class="eyebrow">How we judge designs</span>
+          <h2 id="crit-h">Evaluation criteria</h2>
+          <div class="gate"><span class="badge">Pass / fail</span><div><strong>Safety first.</strong> <span data-mode="plain">A design that isn't safe is out, no matter how fast it cuts.</span><span data-mode="eng">Must meet Kal Tire mine-site safety standards. Screened before scoring so no criterion can offset a safety deficiency.</span></div></div>
+          <div class="bars" id="crit-bars">
+            <div class="bar-row"><span class="label">Operational<small>2–8 in tread, 95% depth accuracy</small></span><div class="bar-track"><div class="bar-fill" style="--w:40%"></div></div><span class="pct">40%</span></div>
+            <div class="bar-row"><span class="label">Portability<small>power type, service truck, kg and m³</small></span><div class="bar-track"><div class="bar-fill" style="--w:25%"></div></div><span class="pct">25%</span></div>
+            <div class="bar-row"><span class="label">Efficiency<small>time per lug vs current method</small></span><div class="bar-track"><div class="bar-fill" style="--w:25%"></div></div><span class="pct">25%</span></div>
+            <div class="bar-row"><span class="label">Environmental<small>% of debris captured</small></span><div class="bar-track"><div class="bar-fill" style="--w:10%"></div></div><span class="pct">10%</span></div>
+          </div>
+        </div>
+        <!-- Cut-time comparison: values live in assets/data/capstone.json (cutTime). Shown only once approved. -->
+        <div class="cut-card reveal from-right" id="cut-card">
+          <span class="eyebrow">Cut time · current vs new</span>
+          <h3>Is it faster?</h3>
+          <div class="cut-bars" id="cut-bars"></div>
+          <p class="muted small" id="cut-note">Waiting for client-approved numbers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONCEPTS: SKETCHBOOK WALL ================= -->
+    <section class="section split-alt" aria-labelledby="sk-h">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Generating options · Dec 2026</span><h2 id="sk-h">Sketchbook</h2></div>
+          <p class="muted small" style="margin:0;max-width:40ch" data-mode="plain">One way to control depth, two ways to cut. Click a sketch to enlarge it.</p>
+          <p class="muted small" style="margin:0;max-width:40ch" data-mode="eng">Morphological split: depth control × cutting method. Screened by the safety gate, then the weighted matrix (Jan).</p>
+        </div>
+        <div class="sketch-wall">
+          <figure class="sketch reveal" style="--r:-2deg">
+            <img src="assets/images/capstone/sketch-1-linear-depth-stop.svg" alt="Sketch of a linear depth stop riding on the tread">
+            <figcaption>1 · Linear depth stop: a guard extends to a set length so the blade can only go that deep.</figcaption>
+          </figure>
+          <figure class="sketch reveal" data-delay="1" style="--r:1.5deg">
+            <img src="assets/images/capstone/sketch-2-heated-blade.svg" alt="Sketch of a heated blade cutting rubber">
+            <figcaption>2 · Heated blade: heat softens rubber for a lower-force cut; fumes and power need managing.</figcaption>
+          </figure>
+          <figure class="sketch reveal" data-delay="2" style="--r:-1deg">
+            <img src="assets/images/capstone/sketch-3-reciprocating-blade.svg" alt="Sketch of a reciprocating blade cutting rubber">
+            <figcaption>3 · Reciprocating blade: proven and battery-friendly, but vibration and debris need control.</figcaption>
+          </figure>
+        </div>
+        <p class="ip-note"><span aria-hidden="true">🔒</span><span>Our actual concept drawings and client photos are covered by an IP agreement with Kal Tire. These are simplified illustrations of the same ideas.</span></p>
+      </div>
+    </section>
+
+    <!-- ================= CONCEPT TO PROTOTYPE (Term 2) ================= -->
+    <section class="section" aria-labelledby="evo-h">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Concept to prototype</span><h2 id="evo-h">Design evolution</h2></div>
+          <span class="planned-tag">Updates through Term 2</span>
+        </div>
+        <div class="two-col" style="align-items:start">
+          <!-- ✏️ Each frame: src, label, caption, changed. Replace placeholder images as stages finish. -->
+          <div class="scrubber reveal" data-alt="Design evolution" data-frames='[
+            {"src":"assets/images/capstone/sketch-1-linear-depth-stop.svg","label":"Sketch","caption":"Dec 2026: linear depth stop with two cutter options.","changed":"Started from the client&#39;s problem, not a tool."},
+            {"src":"assets/images/capstone/evo-2-concept-cad.jpg","label":"Concept","caption":"Jan 2027 (planned): selected concept in CAD.","changed":"Cutter chosen with Kal Tire using the weighted matrix."},
+            {"src":"assets/images/capstone/evo-3-prototype-1.jpg","label":"Proto 1","caption":"Mar 2027 (planned): first build.","changed":"From CAD to a tool we can cut rubber with."},
+            {"src":"assets/images/capstone/evo-4-prototype-2.jpg","label":"Proto 2","caption":"Mar 2027 (planned): fixes from test round 1.","changed":"To be filled after testing."},
+            {"src":"assets/images/capstone/evo-5-final.jpg","label":"Final","caption":"Apr 2027 (planned): validated and handed over.","changed":"To be filled at handover."}]'></div>
+          <div class="grid" style="gap:var(--space-3)">
+            <div class="reveal">
+              <h3 style="font-size:1.6rem">Sketch vs prototype</h3>
+              <div class="compare" data-label-before="Sketch" data-label-after="Prototype 1">
+                <img src="assets/images/capstone/sketch-1-linear-depth-stop.svg" alt="Concept sketch of the depth stop">
+                <img src="assets/images/capstone/evo-3-prototype-1.jpg" alt="Prototype 1 (placeholder)">
+              </div>
+            </div>
+            <div class="reveal">
+              <h3 style="font-size:1.6rem">CAD turntable <span class="planned-tag">Placeholder model</span></h3>
+              <div class="scrubber" data-alt="CAD model, drag to rotate" data-sequence="assets/images/capstone/turntable/frame-###.jpg" data-frame-count="36"></div>
+              <p class="small muted" style="margin:.4rem 0 0">Drag the image or the slider to rotate.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col" style="align-items:start;margin-top:var(--space-4)">
+          <!-- FEA viewer: images named fea-case{1..3}-{displacement|stress}.jpg -->
+          <div class="fea-viewer reveal" id="fea-viewer">
+            <h3 style="font-size:1.6rem">FEA: guard and frame <span class="planned-tag">Feb 2027</span></h3>
+            <div class="layer-toggle" role="group" aria-label="Result layer">
+              <button class="chip" type="button" data-layer="displacement" aria-pressed="true">Displacement</button>
+              <button class="chip" type="button" data-layer="stress" aria-pressed="false">Stress</button>
+            </div>
+            <div class="scr-stage" style="border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:16/10;background:var(--bg-alt)"><img id="fea-img" src="assets/images/capstone/fea-case1-displacement.jpg" alt="FEA result" style="width:100%;height:100%;object-fit:cover"></div>
+            <label style="display:grid;gap:.3rem;margin-top:.8rem"><span class="small"><strong>Load case <span id="fea-case-n">1</span></strong> · <span id="fea-case-name">Cutting force at full depth</span></span><input type="range" id="fea-case" min="1" max="3" value="1" style="accent-color:var(--accent)"></label>
+          </div>
+          <figure class="reveal">
+            <h3 style="font-size:1.6rem">Test video <span class="planned-tag">Feb 2027</span></h3>
+            <!-- ✏️ VIDEO: assets/videos/test-1-bench-cut.mp4 -->
+            <div class="video-frame"><video controls preload="none" playsinline poster="assets/images/capstone/video-test-1-poster.jpg"><source src="assets/videos/test-1-bench-cut.mp4" type="video/mp4"></video></div>
+            <figcaption>Bench rig cut test on rubber samples: depth accuracy and cut time.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROJECT MANAGEMENT: GANTT + RISK ================= -->
+    <section class="section split-alt" aria-labelledby="pm-h">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Project management</span><h2 id="pm-h">Schedule</h2></div>
+          <p class="muted small" style="margin:0;max-width:42ch">Hover a bar for dates. Solid = done, striped = planned. Filter to follow one thread.</p></div>
+        <div class="gantt-tools" id="gantt-tools" role="group" aria-label="Filter schedule"></div>
+        <div class="gantt-scroll reveal"><div class="gantt" id="gantt"><p class="muted" style="padding:1rem">Loading schedule…</p></div></div>
+        <div class="g-legend" id="gantt-legend"></div>
+
+        <div class="section-head" style="margin-top:var(--space-5)"><div><span class="eyebrow">Risk</span><h2>Risk matrix</h2></div>
+          <div class="btn-row" role="group" aria-label="Risk set">
+            <button class="chip" type="button" data-risk-set="project" aria-pressed="true">Project risks</button>
+            <button class="chip" type="button" data-risk-set="doNothing" aria-pressed="false">Risk of doing nothing</button>
+          </div>
+        </div>
+        <div class="risk-layout reveal">
+          <div>
+            <div class="risk-matrix" id="risk-matrix" aria-label="Five by five risk matrix, likelihood against severity"></div>
+            <p class="small muted" style="margin:.5rem 0 0 2rem">↑ Likelihood (rows) · Severity (columns) → · Score = likelihood × severity</p>
+          </div>
+          <div>
+            <ul class="risk-list" id="risk-list"></ul>
+            <div class="risk-detail" id="risk-detail" aria-live="polite"><p class="muted">Hover or tap a risk to see its mitigation.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RESULTS, CONTRIBUTIONS, LESSONS, NEXT ================= -->
+    <section class="section" aria-labelledby="wrap-h">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Wrap-up</span><h2 id="wrap-h">Where it stands</h2></div></div>
+        <div class="wrap-grid">
+          <article class="wrap-card reveal">
+            <h3>Results so far</h3>
+            <ul>
+              <li>Scope chosen by Kal Tire from four options</li>
+              <li>Specs, weights and safety gate confirmed with the client</li>
+              <li>Site visit completed; baseline tools and power understood</li>
+              <li>Three concept directions generated</li>
+            </ul>
+          </article>
+          <article class="wrap-card reveal" data-delay="1">
+            <h3>My contributions</h3>
+            <ul>
+              <li><strong>Deliverable Lead (Term 1):</strong> coordinated submissions and documentation</li>
+              <li><strong>Schedule:</strong> built the Gantt chart and milestone plan</li>
+              <li><strong>Design specs:</strong> requirements, measurable criteria and weights</li>
+              <li><strong>Risk:</strong> risk register, scoring matrix and do-nothing analysis</li>
+            </ul>
+          </article>
+          <article class="wrap-card reveal">
+            <h3>Lessons learned</h3>
+            <ul>
+              <li>Bring options, not answers: clients decide better when they can compare</li>
+              <li>Ask early and often; assumptions surface in meetings, not in reports</li>
+              <li>Seeing the job in person beats a week of research</li>
+              <li>Make safety a gate, not a weight</li>
+            </ul>
+          </article>
+          <article class="wrap-card reveal" data-delay="1">
+            <h3>Next steps</h3>
+            <ul>
+              <li>Jan: baseline the current method; select the concept with Kal Tire</li>
+              <li>Feb: detailed CAD, FEA and bench tests; design review</li>
+              <li>Mar: build v1, test, iterate to v2</li>
+              <li>Apr: validate against every spec and hand over</li>
+            </ul>
+          </article>
+        </div>
+        <p class="team-line" style="margin-top:var(--space-3)">Team: Ryan Shaw, Aayush Tomar, Max Ivans, Jeffrey Duong, Arjun Berry · Client: Kal Tire Mining Tire Group · UBC Okanagan School of Engineering</p>
+      </div>
+    </section>
+
+    <section class="cta-final split-alt">
+      <div class="container reveal">
+        <span class="eyebrow">Keep reading</span>
+        <h2>What this taught me</h2>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="capstone-reflection.html">Read my reflection</a>
+          <a class="btn" href="contact.html">Get in touch</a>
+        </div>
+      </div>
+    </section>
+
   </main>
+
   <div id="site-footer"></div>
 </body>
 </html>

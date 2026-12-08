@@ -1,0 +1,75 @@
+{
+  "_readme": "Data for capstone-entry.html. Edit dates (YYYY-MM-DD) as the schedule changes; tasks before today show as done, after today as planned. cutTime stays hidden until approved is true and both numbers are filled with values Kal Tire has approved.",
+
+  "cutTime": {
+    "approved": false,
+    "unit": "min per tread lug",
+    "currentMethod": null,
+    "newMethod": null,
+    "note": "Baseline test of the current Sawzall method is scheduled for January 2027."
+  },
+
+  "gantt": {
+    "start": "2026-10-01",
+    "end": "2027-04-14",
+    "breaks": [{ "start": "2026-12-21", "end": "2027-01-04", "label": "Winter break" }],
+    "categories": {
+      "setup":  { "label": "Team setup", "color": "#8A9590" },
+      "client": { "label": "Client",     "color": "#3D85C6" },
+      "scope":  { "label": "Scope",      "color": "#3FA66A" },
+      "admin":  { "label": "Admin",      "color": "#8E5BB5" },
+      "design": { "label": "Design",     "color": "#E08A2E" },
+      "report": { "label": "Report",     "color": "#C9473E" },
+      "test":   { "label": "Testing",    "color": "#3FA79A" },
+      "build":  { "label": "Build",      "color": "#56677A" }
+    },
+    "tasks": [
+      { "name": "Team roles, contract, instrument of commitment", "cat": "setup",  "start": "2026-10-02", "end": "2026-10-04" },
+      { "name": "Email client, arrange first meeting",            "cat": "client", "start": "2026-10-02", "end": "2026-10-17" },
+      { "name": "Define scope and generate options",              "cat": "scope",  "start": "2026-10-03", "end": "2026-10-18" },
+      { "name": "NDA preparation and signing",                    "cat": "admin",  "start": "2026-10-10", "end": "2026-10-23" },
+      { "name": "Kickoff call (problem overview)",                "cat": "client", "start": "2026-10-17", "milestone": true },
+      { "name": "Develop 4 candidate scopes",                     "cat": "scope",  "start": "2026-10-17", "end": "2026-10-21" },
+      { "name": "Client Meeting 1: scope review",                 "cat": "client", "start": "2026-10-19", "milestone": true },
+      { "name": "Refine scope, IP agreement, advisor meeting",    "cat": "scope",  "start": "2026-10-19", "end": "2026-10-31" },
+      { "name": "Design specs and evaluation criteria",           "cat": "design", "start": "2026-11-03", "end": "2026-11-27" },
+      { "name": "Client Meeting 2: design specs",                 "cat": "client", "start": "2026-11-07", "milestone": true },
+      { "name": "Term 1 presentation prep",                       "cat": "report", "start": "2026-11-20", "end": "2026-11-27" },
+      { "name": "Term 1 Design Brief (report, risk, Gantt)",      "cat": "report", "start": "2026-11-26", "end": "2026-12-07" },
+      { "name": "Kamloops site visit",                            "cat": "client", "start": "2026-12-03", "milestone": true },
+      { "name": "Concept generation (brainstorm, morph chart)",   "cat": "design", "start": "2026-12-07", "end": "2026-12-16" },
+      { "name": "Concept selection (weighted decision matrix)",   "cat": "design", "start": "2026-12-14", "end": "2026-12-20" },
+      { "name": "Request tire samples",                           "cat": "test",   "start": "2026-12-07", "end": "2026-12-20" },
+      { "name": "Baseline test: current Sawzall method",          "cat": "test",   "start": "2027-01-04", "end": "2027-01-23" },
+      { "name": "Cutting-force estimates, cutter and depth-guard sizing", "cat": "design", "start": "2027-01-04", "end": "2027-01-23" },
+      { "name": "Client Meeting 3: concept review and selection", "cat": "client", "start": "2027-01-21", "milestone": true },
+      { "name": "Detailed CAD, safety review, FEA on guard/frame","cat": "design", "start": "2027-01-22", "end": "2027-02-19" },
+      { "name": "Bench rig: cut test on rubber samples",          "cat": "test",   "start": "2027-02-02", "end": "2027-02-22" },
+      { "name": "Client Meeting 4: design review (pre-build)",    "cat": "client", "start": "2027-02-19", "milestone": true },
+      { "name": "BOM, order parts (long-lead first)",             "cat": "build",  "start": "2027-02-19", "end": "2027-03-01" },
+      { "name": "Prototype v1 build and assembly",                "cat": "build",  "start": "2027-02-26", "end": "2027-03-16" },
+      { "name": "Test round 1: depth accuracy, time, ergonomics", "cat": "test",   "start": "2027-03-08", "end": "2027-03-18" },
+      { "name": "Environmental assessment (debris, energy, waste)","cat": "test",  "start": "2027-03-08", "end": "2027-03-29" },
+      { "name": "Iteration: prototype v2 fixes",                  "cat": "build",  "start": "2027-03-16", "end": "2027-03-28" },
+      { "name": "Final validation vs spec",                       "cat": "test",   "start": "2027-03-24", "end": "2027-04-04" },
+      { "name": "Client Meeting 5: final results and handover",   "cat": "client", "start": "2027-04-01", "milestone": true },
+      { "name": "Final report and handover docs",                 "cat": "report", "start": "2027-03-07", "end": "2027-04-10" },
+      { "name": "Poster and demo prep",                           "cat": "report", "start": "2027-03-29", "end": "2027-04-10" },
+      { "name": "Capstone showcase",                              "cat": "report", "start": "2027-04-11", "milestone": true }
+    ]
+  },
+
+  "risks": {
+    "project": [
+      { "name": "Failure to meet specification", "p": 1, "s": 5, "desc": "Miscommunication, so specifications are missed.", "mitigation": "Clear communication with the client; site visit to understand the workflow and requirements." },
+      { "name": "Timeline", "p": 3, "s": 4, "desc": "Material delivery and design iterations cause delays.", "mitigation": "Set milestones and order long-lead materials early." },
+      { "name": "Budget", "p": 4, "s": 1, "desc": "Prototype materials and manufacturing exceed budget.", "mitigation": "Prioritize essential components and track expenses." },
+      { "name": "Personal injury", "p": 1, "s": 5, "desc": "Cutting tools and sharp components cause injury.", "mitigation": "PPE, safety guards and controlled testing procedures." }
+    ],
+    "doNothing": [
+      { "name": "Operator safety", "p": 2, "s": 5, "desc": "Kal Tire keeps relying on a hazardous, inefficient process.", "mitigation": "Investigate improved cutting mechanisms and engineering controls." },
+      { "name": "Business", "p": 5, "s": 3, "desc": "Lengthy truck downtime and financial losses.", "mitigation": "Portable on-site removal, compared against existing methods." },
+      { "name": "Environmental", "p": 3, "s": 3, "desc": "Premature tire replacement increases material use and waste.", "mitigation": "Assess tire service-life and waste-management benefits." }
+    ]
+  }
+}
