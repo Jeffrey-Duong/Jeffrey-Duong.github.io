@@ -60,7 +60,7 @@ assets/images/about/headshot-1.jpg / -2.jpg About (second one shows on hover)
      data-frames='[{"src":"a.jpg","label":"Sketch","caption":"...","changed":"..."}]'></div>
 
 <!-- Scrubber through an image sequence (CAD turntable): ### = 001, 002, ... -->
-<div class="scrubber" data-alt="CAD model" data-sequence="assets/images/cad/turn-###.jpg" data-count="36"></div>
+<div class="scrubber" data-alt="CAD model" data-sequence="assets/images/cad/turn-###.jpg" data-frame-count="36"></div>
 ```
 
 Other helpers: add `class="reveal"` to fade in on scroll, `class="tilt"` to tilt a card,

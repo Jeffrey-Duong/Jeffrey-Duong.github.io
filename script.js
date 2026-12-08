@@ -441,7 +441,7 @@ function initHotspots(root = document) {
    COMPONENT 3: SCRUBBER  (drag to step through frames or stages)
    Mode A, stages:  data-frames='[{"src","label","caption","changed"}]'
    Mode B, image sequence (CAD turntable):
-       data-sequence="assets/images/cad/turntable-###.jpg" data-count="36"
+       data-sequence="assets/images/cad/turntable-###.jpg" data-frame-count="36"
        (### is replaced by the zero-padded frame number, 001..036)
    ===================================================================== */
 function initScrubbers(root = document) {
@@ -450,7 +450,7 @@ function initScrubbers(root = document) {
     box.dataset.ready = "1";
     let frames = [];
     if (box.dataset.sequence) {
-      const n = +box.dataset.count || 36, pat = box.dataset.sequence;
+      const n = +box.dataset.frameCount || 36, pat = box.dataset.sequence;
       const pad = (pat.match(/#+/) || ["###"])[0].length;
       for (let i = 1; i <= n; i++) frames.push({ src: pat.replace(/#+/, String(i).padStart(pad, "0")) });
     } else {
@@ -641,6 +641,271 @@ function initTrussAnim() {
   requestAnimationFrame(loop);
 }
 
+
+/* =====================================================================
+   CAPSTONE ENTRY (Stage 2). Everything below only runs on pages that
+   contain the matching elements. Data: assets/data/capstone.json
+   ===================================================================== */
+function initModeSwitch() {
+  const btns = $$("[data-set-mode]");
+  if (!btns.length) return;
+  const root = document.documentElement;
+  const apply = (m) => {
+    root.dataset.mode = m;
+    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setMode === m)));
+  };
+  apply(root.dataset.mode === "eng" ? "eng" : "plain");
+  btns.forEach((b) => b.addEventListener("click", () => { apply(b.dataset.setMode); store.set("jd-cap-mode", b.dataset.setMode); }));
+}
+
+/* Interactive tread cross-section: blade depth vs steel belts, with ±5% band */
+function initDepthDemo() {
+  const box = $("#depth-demo");
+  if (!box) return;
+  const tIn = $("#dd-t"), dIn = $("#dd-d");
+  const top = 40, bottom = 240, px = (bottom - top) / 8; // 8 in max tread → px per inch
+  const draw = () => {
+    const T = +tIn.value;
+    let d = +dIn.value;
+    dIn.max = 8;
+    const treadTop = bottom - T * px;
+    $("#dd-tread").setAttribute("y", treadTop);
+    $("#dd-tread").setAttribute("height", bottom - treadTop + 6);
+    // lugs on top of tread
+    $("#dd-lugs").innerHTML = [20, 140, 260, 380].map((x, i) => `<rect x="${x + 8}" y="${treadTop - 14}" width="${100}" height="16" rx="4" opacity="${i === 2 ? 0 : 1}"/>`).join("");
+    $("#dd-belts").innerHTML = [0, 1, 2].map((i) => `<line x1="24" x2="496" y1="${bottom + 4 + i * 7}" y2="${bottom + 4 + i * 7}"/>`).join("");
+    const bladeTip = treadTop + d * px;
+    $("#dd-blade").setAttribute("y", 12);
+    $("#dd-blade").setAttribute("height", Math.max(0, bladeTip - 12));
+    const lo = treadTop + 0.95 * d * px, hi = treadTop + 1.05 * d * px;
+    $("#dd-band").setAttribute("y", lo);
+    $("#dd-band").setAttribute("height", Math.max(2, hi - lo));
+    const lab = $("#dd-label");
+    lab.setAttribute("y", Math.min(bladeTip + 5, 236));
+    lab.textContent = `${d.toFixed(1)} in`;
+    $("#dd-t-out").textContent = T.toFixed(1) + " in";
+    $("#dd-d-out").textContent = d.toFixed(1) + " in";
+    const st = $("#dd-status");
+    if (d >= T) { st.className = "depth-status bad"; st.textContent = "✕ Blade reaches the steel belts. This is the failure we're designing out."; }
+    else if (1.05 * d >= T) { st.className = "depth-status warn"; st.textContent = "! Set depth is above the steel, but the ±5% band could touch it."; }
+    else { st.className = "depth-status ok"; st.textContent = `✓ Safe: worst case ${(1.05 * d).toFixed(2)} in, still ${(T - 1.05 * d).toFixed(2)} in above the steel.`; }
+  };
+  tIn.addEventListener("input", draw);
+  dIn.addEventListener("input", draw);
+  draw();
+}
+
+/* Scroll-driven progress line for the iteration timeline */
+function initIterationTimeline() {
+  const list = $("#itl");
+  if (!list) return;
+  const items = $$(".itl-item", list);
+  const update = () => {
+    const r = list.getBoundingClientRect();
+    const mid = window.innerHeight * 0.55;
+    const p = Math.max(0, Math.min(1, (mid - r.top) / r.height));
+    list.style.setProperty("--progress", p.toFixed(3));
+    items.forEach((it) => it.classList.toggle("is-reached", !it.classList.contains("is-planned") && it.getBoundingClientRect().top < mid));
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+}
+
+/* Animated criteria bars */
+function initBars() {
+  const bars = $$(".bars");
+  if (!bars.length) return;
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) { bars.forEach((b) => b.classList.add("is-visible")); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); } }), { threshold: 0.4 });
+  bars.forEach((b) => io.observe(b));
+}
+
+/* FEA viewer: load case slider + displacement/stress layer */
+function initFeaViewer() {
+  const v = $("#fea-viewer");
+  if (!v) return;
+  const names = { 1: "Cutting force at full depth", 2: "Operator push on the handle", 3: "Drop onto the tread (handling)" }; // ✏️ edit load cases
+  let layer = "displacement";
+  const range = $("#fea-case"), img = $("#fea-img");
+  const show = () => {
+    const n = range.value;
+    img.src = `assets/images/capstone/fea-case${n}-${layer}.jpg`;
+    img.alt = `FEA load case ${n}, ${layer}: ${names[n]}`;
+    $("#fea-case-n").textContent = n;
+    $("#fea-case-name").textContent = names[n];
+  };
+  $$("[data-layer]", v).forEach((b) => b.addEventListener("click", () => {
+    layer = b.dataset.layer;
+    $$("[data-layer]", v).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    show();
+  }));
+  range.addEventListener("input", show);
+}
+
+const parseDay = (s) => new Date(s + "T12:00:00");
+const fmtDay = (s) => parseDay(s).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+
+function renderCutTime(cfg) {
+  const card = $("#cut-card");
+  if (!card || !cfg) return;
+  const bars = $("#cut-bars"), note = $("#cut-note");
+  const ok = cfg.approved && cfg.currentMethod > 0 && cfg.newMethod > 0;
+  if (!ok) {
+    bars.innerHTML = ["Current method", "Our tool"].map((l) => `<div class="bar-row"><span class="label">${l}</span><div class="bar-track" style="border-style:dashed"></div><span class="pct">–</span></div>`).join("");
+    note.textContent = `Waiting for client-approved numbers. ${cfg.note || ""}`;
+    return;
+  }
+  const max = Math.max(cfg.currentMethod, cfg.newMethod);
+  const pct = Math.round((1 - cfg.newMethod / cfg.currentMethod) * 100);
+  card.classList.add("is-live");
+  bars.classList.add("bars");
+  bars.innerHTML = [["Current method", cfg.currentMethod], ["Our tool", cfg.newMethod]].map(([l, v]) =>
+    `<div class="bar-row"><span class="label">${l}<small>${v} ${cfg.unit}</small></span><div class="bar-track"><div class="bar-fill" style="--w:${(v / max) * 100}%"></div></div><span class="pct">${v}</span></div>`).join("");
+  note.innerHTML = `<strong>${pct}% faster</strong> per lug (client-approved).`;
+  initBars();
+}
+
+function renderGantt(g) {
+  const host = $("#gantt");
+  if (!host || !g) return;
+  const t0 = parseDay(g.start).getTime(), t1 = parseDay(g.end).getTime();
+  const pos = (s) => ((parseDay(s).getTime() - t0) / (t1 - t0)) * 100;
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const todayPos = ((today.getTime() - t0) / (t1 - t0)) * 100;
+  const isPlanned = (t) => parseDay(t.end || t.start).getTime() > today.getTime();
+
+  // month labels
+  const months = [];
+  const m = parseDay(g.start); m.setDate(1);
+  while (m.getTime() < t1) {
+    const s = m.toISOString().slice(0, 10);
+    if (m.getTime() >= t0) months.push(`<span style="left:${pos(s)}%">${m.toLocaleDateString("en-CA", { month: "short" })}${m.getMonth() === 0 ? " ’" + String(m.getFullYear()).slice(2) : ""}</span>`);
+    m.setMonth(m.getMonth() + 1);
+  }
+  const rows = g.tasks.map((t, i) => {
+    const c = g.categories[t.cat]?.color || "#888";
+    const planned = isPlanned(t);
+    const dates = t.milestone ? fmtDay(t.start) : `${fmtDay(t.start)} → ${fmtDay(t.end)}`;
+    const tip = `${t.name}|${dates}|${g.categories[t.cat]?.label}${planned ? " · planned" : " · done"}`;
+    const mark = t.milestone
+      ? `<span class="g-ms ${planned ? "is-planned" : ""}" style="left:${pos(t.start)}%;--c:${c}" tabindex="0" data-tip="${tip}" aria-label="${t.name}, ${dates}"></span>`
+      : `<span class="g-bar ${planned ? "is-planned" : ""}" style="left:${pos(t.start)}%;width:${Math.max(0.6, pos(t.end) - pos(t.start))}%;--c:${c}" tabindex="0" data-tip="${tip}" aria-label="${t.name}, ${dates}"></span>`;
+    return `<div class="g-row" data-cat="${t.cat}" data-i="${i}"><div class="g-label" title="${t.name}">${t.milestone ? "◆ " : ""}${t.name}</div><div class="g-track">${mark}</div></div>`;
+  }).join("");
+  const breaks = (g.breaks || []).map((b) => `<div class="g-break" style="left:${pos(b.start)}%;width:${pos(b.end) - pos(b.start)}%" title="${b.label}"></div>`).join("");
+  host.innerHTML = `
+    <div class="g-head"><div class="g-label">Task</div><div class="g-track"><div class="g-months">${months.join("")}</div></div></div>
+    ${rows}
+    <div class="g-overlay">${breaks}${todayPos > 0 && todayPos < 100 ? `<div class="g-today" style="left:${todayPos}%"></div>` : ""}</div>`;
+
+  // tooltip
+  let tipEl = $(".g-tip");
+  if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "g-tip"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl); }
+  const showTip = (el, x, y) => {
+    const [n, d, c] = el.dataset.tip.split("|");
+    tipEl.innerHTML = `<strong>${n}</strong><br>${d}<br><span style="opacity:.75">${c}</span>`;
+    tipEl.style.left = Math.min(x + 14, window.innerWidth - 270) + "px";
+    tipEl.style.top = y + 14 + "px";
+    tipEl.classList.add("is-on");
+  };
+  $$("[data-tip]", host).forEach((el) => {
+    el.addEventListener("pointermove", (e) => showTip(el, e.clientX, e.clientY));
+    el.addEventListener("pointerleave", () => tipEl.classList.remove("is-on"));
+    el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); showTip(el, r.left, r.bottom); });
+    el.addEventListener("blur", () => tipEl.classList.remove("is-on"));
+  });
+
+  // filters + legend
+  const tools = $("#gantt-tools");
+  const cats = Object.entries(g.categories).filter(([k]) => g.tasks.some((t) => t.cat === k));
+  tools.innerHTML = `<button class="chip" data-f="all" aria-pressed="true">All</button>` +
+    cats.map(([k, v]) => `<button class="chip" data-f="${k}" aria-pressed="false">${k === "client" ? "Client meetings" : v.label}</button>`).join("");
+  $$("button", tools).forEach((b) => b.addEventListener("click", () => {
+    const f = b.dataset.f;
+    $$("button", tools).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $$(".g-row", host).forEach((r) => r.classList.toggle("is-dim", f !== "all" && r.dataset.cat !== f));
+  }));
+  $("#gantt-legend").innerHTML = cats.map(([, v]) => `<span><i style="background:${v.color}"></i>${v.label}</span>`).join("") +
+    `<span><i style="background:repeating-linear-gradient(135deg,#888 0 3px,#ddd 3px 6px)"></i>Planned</span><span>◆ Milestone</span>`;
+}
+
+function renderRisks(risks) {
+  const mx = $("#risk-matrix");
+  if (!mx || !risks) return;
+  const color = (sc) => sc >= 15 ? "#E07A6F" : sc >= 10 ? "#F0B067" : sc >= 5 ? "#F3DD7A" : "#A9D4A2";
+  const scColor = (sc) => color(sc);
+  let set = "project", active = -1;
+  const detail = $("#risk-detail"), list = $("#risk-list");
+  const select = (i) => {
+    active = i;
+    const r = risks[set][i];
+    $$(".rm-dot", mx).forEach((d) => d.classList.toggle("is-active", +d.dataset.i === i));
+    $$("button", list).forEach((b) => b.classList.toggle("is-active", +b.dataset.i === i));
+    detail.innerHTML = `<h4>${i + 1}. ${r.name} · score ${r.p * r.s}</h4><p class="muted small">Likelihood ${r.p} × severity ${r.s}</p><p>${r.desc}</p><p><strong>Mitigation:</strong> ${r.mitigation}</p>`;
+  };
+  const draw = () => {
+    const rs = risks[set];
+    let cells = "";
+    for (let p = 5; p >= 1; p--) {
+      cells += `<div class="rm-axis">${p}</div>`;
+      for (let s = 1; s <= 5; s++) {
+        const dots = rs.map((r, i) => (r.p === p && r.s === s ? `<button class="rm-dot" data-i="${i}" aria-label="${r.name}">${i + 1}</button>` : "")).join("");
+        cells += `<div class="rm-cell" style="background:${color(p * s)}"><span class="score">${p * s}</span>${dots}</div>`;
+      }
+    }
+    cells += `<div></div>` + [1, 2, 3, 4, 5].map((s) => `<div class="rm-axis">${s}</div>`).join("");
+    mx.innerHTML = cells;
+    list.innerHTML = rs.map((r, i) => `<li><button type="button" data-i="${i}"><span class="n">${i + 1}</span><span>${r.name}</span><span class="sc" style="background:${scColor(r.p * r.s)};color:#2B2D2C">${r.p * r.s}</span></button></li>`).join("");
+    $$(".rm-dot, #risk-list button").forEach((el) => {
+      const i = +el.dataset.i;
+      el.addEventListener("mouseenter", () => select(i));
+      el.addEventListener("focus", () => select(i));
+      el.addEventListener("click", () => select(i));
+    });
+    detail.innerHTML = `<p class="muted">Hover or tap a risk to see its mitigation. Rows: likelihood (1–5). Columns: severity (1–5).</p>`;
+  };
+  $$("[data-risk-set]").forEach((b) => b.addEventListener("click", () => {
+    set = b.dataset.riskSet;
+    $$("[data-risk-set]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    draw();
+  }));
+  draw();
+}
+
+function initCapstone() {
+  initModeSwitch();
+  initDepthDemo();
+  initIterationTimeline();
+  initBars();
+  initFeaViewer();
+  if (!$("#gantt")) return;
+  fetch("assets/data/capstone.json")
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((data) => { renderGantt(data.gantt); renderRisks(data.risks); renderCutTime(data.cutTime); })
+    .catch(() => {
+      $("#gantt").innerHTML = `<p class="muted" style="padding:1rem">Couldn't load assets/data/capstone.json. Open the site with Live Server (not by double-clicking the file).</p>`;
+    });
+}
+
+/* =====================================================================
+   REFLECTION: live word counter (counts .refl-body text only)
+   ===================================================================== */
+function initWordCounter() {
+  const out = $("#wc-n");
+  if (!out) return;
+  const target = +(out.dataset.target || 300);
+  const count = () => $$(".refl-body").reduce((n, el) => n + (el.innerText.trim().match(/[A-Za-z0-9’'-]+/g) || []).length, 0);
+  const n = count();
+  const fill = $(".wc-fill");
+  // count up as the page loads, then stay live if text is edited in the browser
+  if (prefersReducedMotion()) out.textContent = n;
+  else { let i = 0; const step = () => { i = Math.min(n, i + Math.ceil(n / 40)); out.textContent = i; if (fill) fill.style.width = Math.min(100, (i / target) * 100) + "%"; if (i < n) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  if (fill) fill.style.width = Math.min(100, (n / target) * 100) + "%";
+  const mo = new MutationObserver(() => { const m = count(); out.textContent = m; if (fill) fill.style.width = Math.min(100, (m / target) * 100) + "%"; });
+  $$(".refl-body").forEach((el) => mo.observe(el, { characterData: true, subtree: true, childList: true }));
+}
+
 /* =====================================================================
    BOOT
    ===================================================================== */
@@ -664,6 +929,8 @@ function boot() {
   initParallax();
   initJourney();
   initTrussAnim();
+  initCapstone();
+  initWordCounter();
   if (prefersReducedMotion()) document.documentElement.classList.add("reduce-motion");
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
