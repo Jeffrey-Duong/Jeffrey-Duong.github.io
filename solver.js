@@ -281,7 +281,7 @@ if (typeof document !== "undefined") (function () {
   const view = { k: 40, x0: -2, y0: 6, W: 800, H: 500 };
   const opts = { deformed: true, wiggle: false, numbers: true, reactions: true, color: "force", exag: 1, loadMult: 1 };
   const defaults = { type: "truss", mat: "steel", sec: "M" };
-  let drag = null, hover = null, undoStack = [], redoStack = [], anim = null, test = null;
+  let drag = null, hover = null, snapHover = null, undoStack = [], redoStack = [], anim = null, test = null;
 
   const root = $("#fem-app"); if (!root) return;
   const svg = $("#fem-svg"), layer = $("#fem-layer"), stage = $("#fem-stage");
@@ -291,7 +291,9 @@ if (typeof document !== "undefined") (function () {
   const nodeIndex = (id) => model.nodes.findIndex(n => n.id === id);
   const fmt = (v, dp = 1) => { if (!isFinite(v)) return "—"; const r = Math.abs(v) < 0.5 * 10 ** -dp ? 0 : v; return r.toLocaleString("en-CA", { minimumFractionDigits: dp, maximumFractionDigits: dp }); };
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const snap = (v) => Math.round(v / SNAP) * SNAP;
+  // Snap to whatever grid is drawn, so points always land on visible grid crossings
+  const gridStep = () => (view.k >= 40 ? SNAP : view.k >= 20 ? 1 : view.k >= 9 ? 2 : 5);
+  const snap = (v) => { const g = gridStep(); return Math.round(v / g) * g; };
   const say = (msg) => { live.textContent = ""; requestAnimationFrame(() => { live.textContent = msg; }); };
 
   function props(m) {
@@ -418,7 +420,7 @@ if (typeof document !== "undefined") (function () {
     return { px: (e.clientX - r.left) * view.W / r.width, py: (e.clientY - r.top) * view.H / r.height };
   }
   function hitTest(px, py) {
-    let best = null, bd = 14;
+    let best = null, bd = drag && drag.type === "member" ? 20 : 14;   // easier to land on a node when connecting
     for (const n of model.nodes) { const d = Math.hypot(sx(n.x) - px, sy(n.y) - py); if (d < bd) { bd = d; best = { kind: "node", id: n.id }; } }
     if (best) return best;
     bd = 9;
@@ -458,15 +460,18 @@ if (typeof document !== "undefined") (function () {
     if (!layer) return;
     const out = [];
     // grid
-    const step = view.k < 14 ? 5 : view.k < 30 ? 2 : 1;
+    const step = gridStep(), major = step < 1 ? 1 : step * 5;
     const wx0 = Math.floor(view.x0 / step) * step, wx1 = view.x0 + view.W / view.k;
     const wy1 = Math.ceil(view.y0 / step) * step, wy0 = view.y0 - view.H / view.k;
-    let g = "";
-    for (let x = wx0; x <= wx1; x += step) g += `M${sx(x).toFixed(1)} 0V${view.H}`;
-    for (let y = wy1; y >= wy0; y -= step) g += `M0 ${sy(y).toFixed(1)}H${view.W}`;
-    out.push(`<path class="fem-grid" d="${g}"/>`);
+    let g = "", gm = "";
+    const isMajor = (v) => Math.abs(v / major - Math.round(v / major)) < 1e-6;
+    for (let x = wx0; x <= wx1; x += step) { const seg = `M${sx(x).toFixed(1)} 0V${view.H}`; isMajor(x) ? gm += seg : g += seg; }
+    for (let y = wy1; y >= wy0; y -= step) { const seg = `M0 ${sy(y).toFixed(1)}H${view.W}`; isMajor(y) ? gm += seg : g += seg; }
+    out.push(`<path class="fem-grid" d="${g}"/><path class="fem-grid fem-grid-major" d="${gm}"/>`);
     out.push(`<path class="fem-axis" d="M${sx(0)} 0V${view.H}M0 ${sy(0)}H${view.W}"/>`);
-    out.push(`<text class="fem-scale" x="12" y="${view.H - 12}">grid ${step} m</text>`);
+    out.push(`<text class="fem-scale" x="12" y="${view.H - 12}">grid ${step} m · points snap to it (hold Alt for free placement)</text>`);
+    // where a click would land
+    if (snapHover && !drag && (tool === "node" || tool === "member")) out.push(`<circle class="fem-ghost-node" cx="${sx(snapHover.x)}" cy="${sy(snapHover.y)}" r="5"/>`);
 
     const ok = result && result.ok;
     let scale = 0, wobble = 0;
@@ -475,7 +480,7 @@ if (typeof document !== "undefined") (function () {
       if (opts.wiggle && !reduced()) scale *= Math.sin(t / 260);
       if (test) scale = deformScale() * 1.5 * test.shown / test.target;   // grows to 1.5× the normal view at failure
     }
-    if (result && !result.ok && result.mode && !reduced()) wobble = Math.sin(t / 220) * 0.12 * spanOf();
+    if (result && !result.ok && result.mode && !reduced()) wobble = Math.sin(t / 520) * 0.035 * spanOf();   // gentle sway, just enough to see the free motion
 
     const nodePos = (i) => {
       const n = model.nodes[i];
@@ -943,7 +948,10 @@ loads = [${lds.join(";\n         ") || ""}];
     const { px, py } = pointer(e);
     if (!drag) {
       const h = hitTest(px, py);
-      if ((h && h.id) !== (hover && hover.id)) { hover = h; render(); }
+      const w = toWorld(px, py), sh = (tool === "node" || tool === "member") && !(h && h.kind === "node") ? { x: snap(w.x), y: snap(w.y) } : null;
+      const moved = (sh && sh.x) !== (snapHover && snapHover.x) || (sh && sh.y) !== (snapHover && snapHover.y);
+      snapHover = sh;
+      if ((h && h.id) !== (hover && hover.id) || moved) { hover = h; render(); }
       showTip(h, e); return;
     }
     if (drag.type === "pan") {
@@ -1005,7 +1013,7 @@ loads = [${lds.join(";\n         ") || ""}];
   };
   svg.addEventListener("pointerup", endDrag);
   svg.addEventListener("pointercancel", () => { drag = null; render(); });
-  svg.addEventListener("pointerleave", () => { if (!drag) { hover = null; hideTip(); render(); } });
+  svg.addEventListener("pointerleave", () => { if (!drag) { hover = null; snapHover = null; hideTip(); render(); } });
   svg.addEventListener("wheel", (e) => {
     if (!(e.ctrlKey || e.metaKey)) return;     // plain wheel scrolls the page
     e.preventDefault(); const { px, py } = pointer(e); zoom(Math.exp(-e.deltaY * 0.0025), px, py);

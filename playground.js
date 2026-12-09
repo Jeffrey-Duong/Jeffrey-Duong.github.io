@@ -1,10 +1,14 @@
 /* =====================================================================
-   JEFFREY DUONG · ePORTFOLIO · playground.js  (playground.html only)
-   Three small demos, all simplified models:
-     1. Gear ratio playground (SVG)
-     2. Dropper drop (SVG, kinematics with optional drag + buoyancy)
-     3. Pilot the AUV (canvas game)
-   ✏️  Tunable numbers are in the CONFIG block at the top of each demo.
+   JEFFREY DUONG · ePORTFOLIO · playground.js  (loaded on every page by script.js)
+   The playground lives inside the site instead of on its own page:
+     • Under the sea mode ON  → "Dropper mission": the AUV follows your cursor
+       (or arrow keys). Follow the sonar ping to the drop zone, dodge the sea
+       creatures, and press Space (or Drop) to release the marker straight down.
+     • Under the sea mode OFF → a little tank drives around the outside of the
+       cards. When it leaves the screen it jumps down to the next one, and near
+       the bottom of the page it suggests trying Under the sea mode.
+   ✏️  Tunable numbers are in SEA and TANK below. Switch either feature off in
+       CONFIG.features (script.js): seaMission, tank.
    ===================================================================== */
 (function () {
   "use strict";
@@ -12,403 +16,394 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const store = JD.store || { get: () => null, set: () => {} };
+  const features = (JD.CONFIG && JD.CONFIG.features) || {};
+  const html = document.documentElement;
   const reduced = () => (JD.prefersReducedMotion ? JD.prefersReducedMotion() : matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const fmt = (v, dp = 1) => (isFinite(v) ? v.toLocaleString("en-CA", { minimumFractionDigits: dp, maximumFractionDigits: dp }) : "—");
-  const NS = "http://www.w3.org/2000/svg";
+  const oceanOn = () => html.dataset.ocean === "on";
+  const navH = () => ($(".site-header")?.getBoundingClientRect().bottom || 68);
+  const fmt = (v, dp = 1) => v.toLocaleString("en-CA", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  const INTERACTIVE = "a, button, input, textarea, select, label, summary, [contenteditable], [role='button'], .fem-stage, canvas";
 
-  // Run a callback every frame only while an element is on screen
-  function onScreenLoop(el, frame) {
-    let visible = false, raf = 0, last = 0;
-    const tick = (t) => { raf = 0; const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t; if (frame(dt, t) !== false && visible) raf = requestAnimationFrame(tick); else last = 0; };
-    const api = { kick() { if (!raf && visible) { last = 0; raf = requestAnimationFrame(tick); } } };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) api.kick(); }, { threshold: 0.05 }).observe(el);
-    return api;
+  // ✏️ Cards and boxes the tank drives around (and the drop zone can sit on)
+  const BOX_SEL = [".card", ".stat", ".summary-card", ".wrap-card", ".skill-group", ".itl-card", ".refl-q", ".depth-demo",
+    ".resume-snap", ".looking-box", ".code-band", ".photo-card", ".compare", ".hotspots", ".option-card", ".reveal-card",
+    ".fem-app", ".fem-details", ".fem-verify", ".fem-eq", ".gantt", ".risk-matrix", ".life-photo", ".clip", ".stub .container"].join(",");
+
+  const layer = document.createElement("div");
+  layer.className = "fun-layer";
+  document.body.appendChild(layer);
+
+  function boxes(filter) {
+    const vw = innerWidth;
+    return $$(BOX_SEL).filter(el => {
+      if (el.closest(".site-header, .modal, [hidden], .is-extra")) return false;
+      const r = el.getBoundingClientRect();
+      return r.width >= 120 && r.height >= 50 && r.width <= vw + 2 && (!filter || filter(r, el));
+    });
   }
-  function bindRange(input, out, format, onChange) {
-    const update = () => { const v = parseFloat(input.value); if (out) out.textContent = format(v); onChange(v); };
-    input.addEventListener("input", update); update();
-  }
 
   /* ===================================================================
-     1 · GEARS
+     DROPPER MISSION (Under the sea mode)
      =================================================================== */
-  (function gears() {
-    const root = $("#gears"); if (!root) return;
-    const CONFIG = { idlerTeeth: 15, maxModule: 9 };
-    const svg = $("#gear-svg", root);
-    const st = { n1: 12, n2: 36, rpm: 20, torque: 10, idler: false, playing: !reduced(), th1: 0, crank: null, turns1: 0, prev1: 0 };
+  const SEA = {
+    subW: 66,             // px, sprite width
+    hitR: 18,             // sub collision radius
+    zoneR: 46,            // a drop counts if the marker lands within this many px of the zone centre
+    maxFall: 340,         // px the marker can fall; deeper than that is a miss
+    maxSpeed: 560, keyAccel: 1500, follow: 9, damping: 5,
+    bestKey: "jd-sea-best", parkedKey: "jd-sea-parked",
+  };
+  const sea = { built: false, active: false, sub: null, el: {}, keys: new Set(), mode: "mouse", target: null, zone: null, t: 0, bumps: 0, lastBump: -9, drops: 0, marker: null, raf: 0, last: 0 };
 
-    function gearPath(N, m) {
-      const rp = m * N / 2, ra = rp + m, rr = rp - 1.25 * m, pitch = 2 * Math.PI / N;
-      let d = "";
-      for (let k = 0; k < N; k++) {
-        const c = k * pitch, a = [c - pitch * 0.30, c - pitch * 0.17, c + pitch * 0.17, c + pitch * 0.30, c + pitch * 0.5];
-        const pts = [[rr, a[0]], [ra, a[1]], [ra, a[2]], [rr, a[3]], [rr, a[4]]];
-        pts.forEach(([r, ang], i) => { d += (k === 0 && i === 0 ? "M" : "L") + (r * Math.cos(ang)).toFixed(2) + " " + (-r * Math.sin(ang)).toFixed(2); });
-      }
-      return d + "Z";
-    }
-    let layout = [];
-    function build() {
-      const chain = st.idler ? [st.n1, CONFIG.idlerTeeth, st.n2] : [st.n1, st.n2];
-      const sum = chain.reduce((a, b) => a + b, 0), nmax = Math.max(...chain);
-      const m = Math.min(CONFIG.maxModule, 540 / (sum + 4), 280 / (nmax + 2.5));
-      let x = 300 - m * sum / 2 + m * chain[0] / 2;
-      layout = chain.map((N, i) => { const g = { N, m, x, y: 170, r: m * N / 2 }; if (i < chain.length - 1) x += m * (N + chain[i + 1]) / 2; return g; });
-      const names = st.idler ? ["Driver", "Idler", "Output"] : ["Driver", "Output"];
-      svg.innerHTML = layout.map((g, i) => `
-        <g transform="translate(${g.x} ${g.y})" class="gear gear-${i === 0 ? "in" : i === layout.length - 1 ? "out" : "idle"}">
-          <g data-rot="${i}">
-            <path d="${gearPath(g.N, m)}"/>
-            <circle r="${Math.max(6, g.r * 0.22)}" class="gear-hub"/>
-            ${g.r > 26 ? [0, 1, 2, 3, 4, 5].map(s => `<circle class="gear-hole" r="${(g.r * 0.12).toFixed(1)}" cx="${(g.r * 0.55 * Math.cos(s * Math.PI / 3)).toFixed(1)}" cy="${(g.r * 0.55 * Math.sin(s * Math.PI / 3)).toFixed(1)}"/>`).join("") : ""}
-            <path class="gear-mark" d="M${(g.r * 0.25).toFixed(1)} 0H${(g.r - 1.25 * m - 2).toFixed(1)}"/>
-          </g>
-          <text y="${g.r + m + 22}" class="gear-label">${names[i]} · ${g.N}T</text>
-        </g>`).join("") + `<text class="gear-hint" x="300" y="22">${reduced() && !st.playing ? "Press play, or drag the driver to turn it" : "Drag the driver to crank it by hand"}</text>`;
-      readouts(); draw();
-    }
-    function angles() {
-      const th = [st.th1];
-      for (let i = 1; i < layout.length; i++) th.push(Math.PI + Math.PI / layout[i].N - th[i - 1] * layout[i - 1].N / layout[i].N);
-      return th;
-    }
-    function draw() { angles().forEach((a, i) => { const g = svg.querySelector(`[data-rot="${i}"]`); if (g) g.setAttribute("transform", `rotate(${(-a * 180 / Math.PI).toFixed(3)})`); }); }
-    function readouts() {
-      const ratio = st.n2 / st.n1, outRpm = st.rpm / ratio, outT = st.torque * ratio;
-      $("#gear-ratio", root).textContent = ratio >= 1 ? `${fmt(ratio, 2)} : 1` : `1 : ${fmt(1 / ratio, 2)}`;
-      $("#gear-out-rpm", root).textContent = `${fmt(outRpm, 1)} rpm`;
-      $("#gear-out-t", root).textContent = `${fmt(outT, 1)} N·m`;
-      $("#gear-dir", root).textContent = st.idler ? "Same as driver" : "Opposite to driver";
-      $("#gear-verdict", root).textContent = Math.abs(ratio - 1) < 1e-9 ? "Same speed, same torque. Just a change of direction." :
-        ratio > 1 ? `Slower by ${fmt(ratio, 2)}×, but ${fmt(ratio, 2)}× the torque. Good for lifting and pushing.` :
-        `${fmt(1 / ratio, 2)}× faster, but only ${fmt(ratio, 2)}× the torque. Good for spinning things fast.`;
-      $("#gear-play", root).textContent = st.playing ? "Pause" : "Play";
-      $("#gear-play", root).setAttribute("aria-pressed", String(st.playing));
-    }
-    const loop = onScreenLoop(root, (dt) => {
-      if (st.playing && !st.crank) st.th1 -= st.rpm / 60 * 2 * Math.PI * dt;   // clockwise
-      countTurns(); draw();
-      return st.playing || !!st.crank;
-    });
-    function countTurns() {
-      const d = st.prev1 - st.th1; st.prev1 = st.th1; st.turns1 += d / (2 * Math.PI);
-      $("#gear-turns", root).textContent = `Driver ${fmt(Math.abs(st.turns1), 1)} turns → output ${fmt(Math.abs(st.turns1) * st.n1 / st.n2, 1)}`;
-    }
-    bindRange($("#gear-n1", root), $("#gear-n1-out", root), v => `${v} teeth`, v => { st.n1 = v; build(); });
-    bindRange($("#gear-n2", root), $("#gear-n2-out", root), v => `${v} teeth`, v => { st.n2 = v; build(); });
-    bindRange($("#gear-rpm", root), $("#gear-rpm-out", root), v => `${v} rpm`, v => { st.rpm = v; readouts(); });
-    bindRange($("#gear-t", root), $("#gear-t-out", root), v => `${v} N·m`, v => { st.torque = v; readouts(); });
-    $("#gear-idler", root).addEventListener("change", (e) => { st.idler = e.target.checked; build(); });
-    $("#gear-play", root).addEventListener("click", () => { st.playing = !st.playing; readouts(); loop.kick(); });
-    $("#gear-reset", root).addEventListener("click", () => { st.turns1 = 0; countTurns(); });
-    $$("[data-gear-preset]", root).forEach(b => b.addEventListener("click", () => {
-      const [a, c] = b.dataset.gearPreset.split(",").map(Number);
-      $("#gear-n1", root).value = a; $("#gear-n2", root).value = c;
-      st.n1 = a; st.n2 = c; $("#gear-n1-out", root).textContent = `${a} teeth`; $("#gear-n2-out", root).textContent = `${c} teeth`; build();
-    }));
-    // Hand crank: drag on the driver gear
-    const toLocal = (e) => { const r = svg.getBoundingClientRect(), s = 600 / r.width; return [(e.clientX - r.left) * s - layout[0].x, (e.clientY - r.top) * s - layout[0].y]; };
-    svg.addEventListener("pointerdown", (e) => {
-      const [x, y] = toLocal(e); if (Math.hypot(x, y) > layout[0].r + layout[0].m) return;
-      svg.setPointerCapture(e.pointerId); st.crank = { a: Math.atan2(-y, x), th: st.th1 }; svg.classList.add("is-cranking"); loop.kick();
-    });
-    svg.addEventListener("pointermove", (e) => {
-      const [x, y] = toLocal(e);
-      if (!st.crank) { svg.classList.toggle("over-driver", layout[0] && Math.hypot(x, y) <= layout[0].r + layout[0].m); return; }
-      st.th1 = st.crank.th + (Math.atan2(-y, x) - st.crank.a);
-    });
-    const end = () => { st.crank = null; svg.classList.remove("is-cranking"); };
-    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
-    build();
-  })();
+  const subSVG = `<svg viewBox="0 0 80 40" aria-hidden="true">
+      <rect x="10" y="10" width="60" height="22" rx="11" fill="#F2C14E" stroke="#2B2D2C" stroke-width="2"/>
+      <rect x="2" y="14" width="10" height="14" rx="3" fill="#2B2D2C"/>
+      <rect x="34" y="3" width="16" height="9" rx="3" fill="#2B2D2C"/>
+      <circle cx="60" cy="20" r="5" fill="#9ED8F0" stroke="#2B2D2C" stroke-width="1.5"/>
+      <rect x="30" y="31" width="12" height="6" rx="2" fill="#2B2D2C"/>
+    </svg>`;
 
-  /* ===================================================================
-     2 · DROPPER
-     =================================================================== */
-  (function dropper() {
-    const root = $("#dropper"); if (!root) return;
-    const CONFIG = { diameter: 0.04, Cd: 0.47, g: 9.81, rho: { water: 1000, air: 1.2 } };   // 4 cm sphere, smooth-sphere Cd
-    const svg = $("#drop-svg", root);
-    const st = { h: 2, m: 0.15, drag: true, medium: "water", slow: false, sim: null, t: 0, running: false };
-    const V = Math.PI * CONFIG.diameter ** 3 / 6, A = Math.PI * CONFIG.diameter ** 2 / 4;
+  function buildSea() {
+    if (sea.built) return;
+    sea.built = true;
+    layer.insertAdjacentHTML("beforeend", `
+      <div class="sea-zone" hidden><span class="sea-sweep"></span><span class="sea-ring"></span><span class="sea-ring"></span><span class="sea-dot"></span><em>DROP ZONE</em></div>
+      <div class="sea-arrow" hidden><svg viewBox="0 0 24 24"><path d="M12 3 20 19 12 15 4 19Z"/></svg><span></span></div>
+      <div class="sea-sub" hidden><div class="sea-sub-inner">${subSVG}</div><span class="sea-say" hidden></span></div>
+      <div class="sea-hud" role="region" aria-label="Dropper mission" hidden>
+        <div class="sea-hud-main">
+          <strong>Dropper mission</strong>
+          <p class="sea-msg" aria-live="polite"></p>
+          <p class="sea-stats"></p>
+          <div class="sea-btns"><button type="button" class="sea-drop">Drop <kbd>Space</kbd></button><button type="button" class="sea-park">Park the sub</button></div>
+        </div>
+        <button type="button" class="sea-launch" hidden>Launch the sub</button>
+      </div>`);
+    sea.el = { zone: $(".sea-zone", layer), arrow: $(".sea-arrow", layer), sub: $(".sea-sub", layer), say: $(".sea-say", layer), hud: $(".sea-hud", layer), msg: $(".sea-msg", layer), stats: $(".sea-stats", layer), launch: $(".sea-launch", layer), main: $(".sea-hud-main", layer) };
+    $(".sea-drop", layer).addEventListener("click", drop);
+    $(".sea-park", layer).addEventListener("click", () => { store.set(SEA.parkedKey, "1"); stopSea(); showLaunch(true); });
+    sea.el.launch.addEventListener("click", () => { store.set(SEA.parkedKey, "0"); startSea(); });
 
-    function simulate() {
-      const rho = CONFIG.rho[st.medium], g = CONFIG.g, m = st.m;
-      const ideal = Math.sqrt(2 * st.h / g);
-      const res = { ideal, idealV: g * ideal, pts: [], floats: false, t: NaN, v: NaN, vt: NaN };
-      if (!st.drag) { res.t = ideal; res.v = res.idealV; for (let i = 0; i <= 60; i++) { const t = ideal * i / 60; res.pts.push([t, 0.5 * g * t * t]); } return res; }
-      const B = rho * V * g, W = m * g, k = 0.5 * rho * CONFIG.Cd * A;
-      if (B >= W) { res.floats = true; res.density = m / V; return res; }
-      res.vt = Math.sqrt((W - B) / k);
-      // RK4 on y'' = (W - B - k v|v|) / m   (y measured downward)
-      let y = 0, v = 0, t = 0; const dt = 0.0005, acc = (vv) => (W - B - k * vv * Math.abs(vv)) / m;
-      res.pts.push([0, 0]);
-      while (y < st.h && t < 30) {
-        const k1v = acc(v), k1y = v, k2v = acc(v + k1v * dt / 2), k2y = v + k1v * dt / 2, k3v = acc(v + k2v * dt / 2), k3y = v + k2v * dt / 2, k4v = acc(v + k3v * dt), k4y = v + k3v * dt;
-        const ny = y + dt / 6 * (k1y + 2 * k2y + 2 * k3y + k4y), nv = v + dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
-        if (ny >= st.h) { const f = (st.h - y) / (ny - y); t += f * dt; v += f * (nv - v); y = st.h; res.pts.push([t, y]); break; }
-        y = ny; v = nv; t += dt;
-        if (Math.round(t / dt) % 40 === 0) res.pts.push([t, y]);
-      }
-      res.t = t; res.v = v;
-      return res;
-    }
-    const yAt = (pts, t) => { if (t <= 0) return 0; for (let i = 1; i < pts.length; i++) if (pts[i][0] >= t) { const [t0, y0] = pts[i - 1], [t1, y1] = pts[i]; return y0 + (y1 - y0) * (t - t0) / (t1 - t0 || 1); } return pts[pts.length - 1][1]; };
-
-    // Scene geometry (viewBox 600 x 420): left = side view, right = height-time chart
-    const top = 104, bottom = 380, sceneX = 150;
-    function render() {
-      const s = st.sim, scale = (bottom - top) / st.h, water = st.medium === "water";
-      const ideal = s.pts.length && !st.drag ? s.pts : null;
-      const yReal = s.floats ? -Math.min(st.t, 1.2) * 0.25 : yAt(s.pts, st.t);
-      const yIdeal = 0.5 * CONFIG.g * Math.min(st.t, s.ideal) ** 2;
-      const ticks = []; const step = st.h <= 1.5 ? 0.25 : st.h <= 3 ? 0.5 : 1;
-      for (let v = 0; v <= st.h + 1e-9; v += step) ticks.push(`<path class="drop-tick" d="M44 ${top + v * scale}h10"/><text class="drop-ticktxt" x="40" y="${top + v * scale + 4}">${fmt(st.h - v, step < 1 ? 2 : 0)}</text>`);
-      // chart
-      const cx0 = 330, cx1 = 585, cy0 = 120, cy1 = 360, tMax = Math.max(s.ideal, isFinite(s.t) ? s.t : 0, 0.1) * 1.05;
-      const px = (t) => cx0 + (cx1 - cx0) * t / tMax, py = (y) => cy0 + (cy1 - cy0) * (y / st.h);
-      const idealPath = Array.from({ length: 41 }, (_, i) => { const t = s.ideal * i / 40; return `${i ? "L" : "M"}${px(t).toFixed(1)} ${py(0.5 * CONFIG.g * t * t).toFixed(1)}`; }).join("");
-      const realPath = st.drag && !s.floats ? s.pts.map((p, i) => `${i ? "L" : "M"}${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join("") : "";
-      const cursorT = Math.min(st.t, tMax / 1.05);
-      svg.innerHTML = `
-        <rect class="${water ? "drop-water" : "drop-air"}" x="60" y="${top - 30}" width="190" height="${bottom - top + 40}" rx="10"/>
-        ${water ? `<path class="drop-surface" d="M60 ${top - 30}q24 -8 48 0t48 0t48 0t46 0"/>` : ""}
-        <path class="drop-axis" d="M54 ${top}V${bottom}"/>${ticks.join("")}<text class="drop-ticktxt" x="40" y="${top - 16}">m</text>
-        <g class="drop-auv" transform="translate(${sceneX} ${top - 22})">
-          <rect x="-62" y="-14" width="124" height="28" rx="14"/><rect class="drop-auv-fin" x="-74" y="-6" width="14" height="12" rx="3"/>
-          <rect class="drop-auv-tube" x="-8" y="10" width="16" height="16" rx="3"/>
-        </g>
-        <g class="drop-bin"><path d="M${sceneX - 34} ${bottom - 6}V${bottom + 14}H${sceneX + 34}V${bottom - 6}"/><text x="${sceneX}" y="${bottom + 30}">bin</text></g>
-        ${st.drag && !s.floats ? `<circle class="drop-ghost" cx="${sceneX - 22}" cy="${top + Math.min(yIdeal, st.h) * scale}" r="9"/>` : ""}
-        <circle class="drop-ball${s.floats ? " is-floating" : ""}" cx="${st.drag && !s.floats ? sceneX + 22 : sceneX}" cy="${top + yReal * scale}" r="10"/>
-        <text class="drop-clock" x="${sceneX}" y="34">${fmt(st.t, 2)} s</text>
-        <g class="drop-chart">
-          <text class="drop-charttitle" x="${cx0}" y="${cy0 - 44}">Distance fallen vs time</text>
-          <path class="drop-line-ideal" d="M${cx0} ${cy0 - 24}h22"/><text class="drop-key" x="${cx0 + 28}" y="${cy0 - 20}">no drag (open circle)</text>
-          ${st.drag && !s.floats ? `<path class="drop-line-real" d="M${cx0 + 150} ${cy0 - 24}h22"/><text class="drop-key is-real" x="${cx0 + 178}" y="${cy0 - 20}">${st.medium === "water" ? "real, in water" : "real, in air"}</text>` : ""}
-          <path class="drop-axis" d="M${cx0} ${cy0}V${cy1}H${cx1}"/>
-          <text class="drop-ticktxt" x="${cx0 - 6}" y="${cy0 + 4}">0</text><text class="drop-ticktxt" x="${cx0 - 6}" y="${cy1 + 4}">${fmt(st.h, 1)} m</text>
-          <text class="drop-ticktxt is-x" x="${cx1}" y="${cy1 + 18}">${fmt(tMax, 2)} s</text><text class="drop-ticktxt is-x" x="${cx0}" y="${cy1 + 18}">0</text>
-          <path class="drop-line-ideal" d="${idealPath}"/>${realPath ? `<path class="drop-line-real" d="${realPath}"/>` : ""}
-          <path class="drop-cursor" d="M${px(cursorT)} ${cy0}V${cy1}"/>
-        </g>`;
-    }
-    function results() {
-      const s = st.sim, out = $("#drop-results", root);
-      if (s.floats) {
-        out.innerHTML = `<div class="pg-callout is-warn"><strong>It floats!</strong> A ${fmt(st.m * 1000, 0)} g, 4 cm marker is ${fmt(s.density, 0)} kg/m³, lighter than water, so buoyancy wins. Make it heavier.</div>`;
-        return;
-      }
-      const rows = [["Drop time (no drag)", `${fmt(s.ideal, 2)} s`], ["Impact speed (no drag)", `${fmt(s.idealV, 2)} m/s`]];
-      if (st.drag) rows.push(["Drop time (with " + (st.medium === "water" ? "drag + buoyancy" : "drag") + ")", `${fmt(s.t, 2)} s`], ["Impact speed", `${fmt(s.v, 2)} m/s`], ["Terminal speed", `${fmt(s.vt, 2)} m/s`], ["Slower by", `${fmt((s.t / s.ideal - 1) * 100, 0)}%`]);
-      out.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-    }
-    const loop = onScreenLoop(root, (dt) => {
-      if (!st.running) return false;
-      st.t += dt * (st.slow ? 0.25 : 1);
-      const end = st.sim.floats ? 1.5 : Math.max(st.sim.ideal, isFinite(st.sim.t) ? st.sim.t : 0);
-      if (st.t >= end) { st.t = end; st.running = false; $("#drop-go", root).textContent = "Drop again"; root.querySelector(".drop-stage").classList.add("is-landed"); setTimeout(() => root.querySelector(".drop-stage").classList.remove("is-landed"), 400); }
-      render(); return st.running;
-    });
-    function recompute() { st.sim = simulate(); st.t = 0; st.running = false; $("#drop-go", root).textContent = "Drop it"; render(); results(); }
-    bindRange($("#drop-h", root), $("#drop-h-out", root), v => `${fmt(v, 1)} m`, v => { st.h = v; recompute(); });
-    bindRange($("#drop-m", root), $("#drop-m-out", root), v => `${fmt(v * 1000, 0)} g`, v => { st.m = v; recompute(); });
-    $("#drop-drag", root).addEventListener("change", (e) => { st.drag = e.target.checked; recompute(); });
-    $$('[name="drop-medium"]', root).forEach(r => r.addEventListener("change", (e) => { st.medium = e.target.value; recompute(); }));
-    $("#drop-slow", root).addEventListener("change", (e) => { st.slow = e.target.checked; });
-    $("#drop-go", root).addEventListener("click", () => { st.t = 0; st.running = true; $("#drop-go", root).textContent = "Dropping…"; loop.kick(); });
-    recompute();
-  })();
-
-  /* ===================================================================
-     3 · PILOT THE AUV
-     =================================================================== */
-  (function auvGame() {
-    const root = $("#auv-game"); if (!root) return;
-    const canvas = $("#auv-canvas", root), ctx = canvas.getContext("2d");
-    const W = 960, H = 540;
-    // ✏️ Course layout (logical 960 x 540 px). Gates: x, centre y, opening height.
-    const CONFIG = {
-      start: { x: 70, y: 270 },
-      gates: [{ x: 230, y: 300, gap: 130 }, { x: 420, y: 170, gap: 120 }, { x: 600, y: 370, gap: 115 }, { x: 790, y: 210, gap: 110 }],
-      buoys: [{ x: 320, y: 250, c: "#E2574C" }, { x: 330, y: 440, c: "#3FAE6A" }, { x: 510, y: 300, c: "#F2C14E" }, { x: 515, y: 95, c: "#E2574C" }, { x: 695, y: 290, c: "#3FAE6A" }, { x: 700, y: 470, c: "#E2574C" }, { x: 880, y: 330, c: "#F2C14E" }],
-      bin: { x: 885, y: 470, r: 34 },
-      penalty: 2, thrust: 700, drag: 1.7, maxSpeed: 280, subR: 15,
-    };
-    const BEST_KEY = "jd-auv-best";
-    let state = "ready", sub, t, penalties, next, keys = new Set(), pointer = null, particles = [], flashes = [], raf = 0, last = 0, lastHit = -9, finishT = 0, dpr = 1, scale = 1, visible = true;
-    const overlay = $("#auv-overlay", root), pauseBtn = $("#auv-pause", root);
-    const best = () => parseFloat(store.get(BEST_KEY) || "") || null;
-
-    function reset() {
-      sub = { x: CONFIG.start.x, y: CONFIG.start.y, vx: 0, vy: 0, a: 0 };
-      t = 0; penalties = 0; next = 0; particles = []; flashes = []; lastHit = -9; finishT = 0;
-    }
-    function resize() {
-      const w = canvas.clientWidth; dpr = Math.min(2, window.devicePixelRatio || 1); scale = w / W;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(w * H / W * dpr);
-      draw();
-    }
-    function show(html) { overlay.innerHTML = html; overlay.hidden = !html; }
-    function setState(s) {
-      state = s;
-      root.classList.toggle("is-playing", s === "playing");
-      pauseBtn.textContent = s === "paused" ? "Resume" : "Pause";
-      pauseBtn.disabled = !(s === "playing" || s === "paused");
-      if (s === "ready") show(`<h3>Pilot the AUV</h3><p>Steer through the 4 gates in order, dodge the buoys (+${CONFIG.penalty} s each bump), then hover over the bin to drop your marker.</p><p class="auv-keys">Mouse or finger: the sub follows your pointer. Keys: arrows or WASD. P to pause.</p><button class="btn btn-primary" type="button" data-auv="start">Start</button>${best() ? `<p class="auv-best">Your best: ${fmt(best(), 2)} s</p>` : ""}`);
-      else if (s === "paused") show(`<h3>Paused</h3><button class="btn btn-primary" type="button" data-auv="resume">Resume</button> <button class="btn" type="button" data-auv="restart">Restart</button>`);
-      else if (s === "playing") show("");
-    }
-    function start() { reset(); setState("playing"); canvas.focus({ preventScroll: true }); loopStart(); }
-    function finish() {
-      const total = t + penalties, prev = best(), isBest = !prev || total < prev;
-      if (isBest) store.set(BEST_KEY, total.toFixed(3));
-      setState("done");
-      show(`<h3>${isBest ? "New best!" : "Marker dropped!"}</h3><p class="auv-time">${fmt(total, 2)} s</p><p>${fmt(t, 2)} s driving${penalties ? ` + ${fmt(penalties, 0)} s in penalties` : ", no bumps. Clean run!"}</p>${!isBest ? `<p class="auv-best">Your best: ${fmt(prev, 2)} s</p>` : ""}<button class="btn btn-primary" type="button" data-auv="restart">Go again</button>`);
-    }
-    overlay.addEventListener("click", (e) => {
-      const a = e.target.closest("[data-auv]")?.dataset.auv;
-      if (a === "start" || a === "restart") start();
-      if (a === "resume") { setState("playing"); loopStart(); }
-    });
-    pauseBtn.addEventListener("click", () => { if (state === "playing") pause(); else if (state === "paused") { setState("playing"); loopStart(); } });
-    $("#auv-restart", root).addEventListener("click", () => { reset(); setState("ready"); draw(); });
-    function pause() { if (state === "playing") { setState("paused"); keys.clear(); } }
-    document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) pause(); }, { threshold: 0.25 }).observe(canvas);
-
-    // Keys: captured on window so the site's one-letter page shortcuts don't fire mid-game
-    const GAME_KEYS = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r", w: "u", s: "d", a: "l", d: "r", W: "u", S: "d", A: "l", D: "r" };
-    window.addEventListener("keydown", (e) => {
-      if (state !== "playing" && state !== "paused") return;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      if (e.key === "p" || e.key === "P" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); state === "playing" ? pause() : (setState("playing"), loopStart()); return; }
-      if (state === "playing" && GAME_KEYS[e.key]) { e.preventDefault(); e.stopPropagation(); keys.add(GAME_KEYS[e.key]); }
+    addEventListener("pointermove", (e) => {
+      if (!sea.active || e.pointerType !== "mouse") return;
+      sea.target = { x: e.clientX, y: e.clientY }; sea.mode = "mouse";
+    }, { passive: true });
+    addEventListener("pointerdown", (e) => {
+      if (!sea.active || e.pointerType === "mouse" || e.target.closest(INTERACTIVE)) return;
+      sea.target = { x: e.clientX, y: e.clientY }; sea.mode = "mouse";
+    }, { passive: true });
+    const DIRS = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r" };
+    addEventListener("keydown", (e) => {
+      if (!sea.active || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t.closest && t.closest("input, textarea, select, [contenteditable], .fem-app")) return;
+      if (e.key === " " && !(t.closest && t.closest("a, button, summary"))) { e.preventDefault(); drop(); return; }
+      if (DIRS[e.key]) { e.preventDefault(); sea.keys.add(DIRS[e.key]); sea.mode = "keys"; }
     }, true);
-    window.addEventListener("keyup", (e) => { if (GAME_KEYS[e.key]) keys.delete(GAME_KEYS[e.key]); }, true);
-    const toWorld = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
-    canvas.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || pointer) pointer = toWorld(e); });
-    canvas.addEventListener("pointerdown", (e) => { if (state !== "playing") return; pointer = toWorld(e); if (e.pointerType !== "mouse") canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") pointer = null; });
-    canvas.addEventListener("pointerleave", () => { pointer = null; });
+    addEventListener("keyup", (e) => { if (DIRS[e.key]) sea.keys.delete(DIRS[e.key]); }, true);
+    addEventListener("blur", () => sea.keys.clear());
+    document.addEventListener("visibilitychange", () => { sea.last = 0; sea.keys.clear(); });
+  }
+  function showLaunch(on) { sea.el.main.hidden = on; sea.el.launch.hidden = !on; }
+  function say(text, ms = 1400) {
+    const s = sea.el.say; s.textContent = text; s.hidden = false;
+    clearTimeout(say.t); say.t = setTimeout(() => { s.hidden = true; }, ms);
+  }
+  function message(text) { sea.el.msg.textContent = text; }
+  function stats() {
+    const best = parseFloat(store.get(SEA.bestKey) || "") || null;
+    sea.el.stats.textContent = `Drops ${sea.drops} · bumps ${sea.bumps}${best ? ` · best ${fmt(best, 1)} s` : ""}`;
+  }
 
-    function loopStart() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
-    function frame(ts) {
-      raf = 0;
-      const dt = last ? Math.min(0.04, (ts - last) / 1000) : 0; last = ts;
-      if (state === "playing") step(dt);
-      draw(ts / 1000);
-      if (state === "playing" || (state === "finishing")) raf = requestAnimationFrame(frame);
-    }
-    function segPush(px, py, x1, y1, x2, y2, R) {
-      const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy, tt = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L2));
-      const cx = x1 + tt * dx, cy = y1 + tt * dy, d = Math.hypot(px - cx, py - cy);
-      return d < R ? { nx: (px - cx) / (d || 1), ny: (py - cy) / (d || 1), depth: R - d } : null;
-    }
-    function bump(n, px, py) {
-      sub.x += n.nx * n.depth; sub.y += n.ny * n.depth;
-      const vn = sub.vx * n.nx + sub.vy * n.ny;
-      if (vn < 0) { sub.vx -= 1.6 * vn * n.nx; sub.vy -= 1.6 * vn * n.ny; }
-      if (t - lastHit > 0.7) { lastHit = t; penalties += CONFIG.penalty; flashes.push({ x: px, y: py, t: 0, txt: `+${CONFIG.penalty} s` }); }
-    }
-    function step(dt) {
-      if (finishT) { finishT += dt; if (finishT > 0.9) { finish(); } return; }
-      t += dt;
-      let ax = 0, ay = 0;
-      if (keys.size) { ax = (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0); ay = (keys.has("d") ? 1 : 0) - (keys.has("u") ? 1 : 0); }
-      else if (pointer) { const dx = pointer.x - sub.x, dy = pointer.y - sub.y, d = Math.hypot(dx, dy); if (d > 12) { const k = Math.min(1, d / 120); ax = dx / d * k; ay = dy / d * k; } }
-      const al = Math.hypot(ax, ay); if (al > 1) { ax /= al; ay /= al; }
-      sub.vx += ax * CONFIG.thrust * dt; sub.vy += ay * CONFIG.thrust * dt;
-      const damp = Math.exp(-CONFIG.drag * dt); sub.vx *= damp; sub.vy *= damp;
-      const sp = Math.hypot(sub.vx, sub.vy); if (sp > CONFIG.maxSpeed) { sub.vx *= CONFIG.maxSpeed / sp; sub.vy *= CONFIG.maxSpeed / sp; }
-      const ox = sub.x;
-      sub.x += sub.vx * dt; sub.y += sub.vy * dt;
-      if (sp > 8) { const target = Math.atan2(sub.vy, sub.vx); let d = target - sub.a; d = Math.atan2(Math.sin(d), Math.cos(d)); sub.a += d * Math.min(1, dt * 8); }
-      // walls (surface at y = 40, seabed at y = H - 24)
-      const R = CONFIG.subR;
-      if (sub.x < R) { sub.x = R; sub.vx = Math.abs(sub.vx) * 0.4; } if (sub.x > W - R) { sub.x = W - R; sub.vx = -Math.abs(sub.vx) * 0.4; }
-      if (sub.y < 40 + R) { sub.y = 40 + R; sub.vy = Math.abs(sub.vy) * 0.4; } if (sub.y > H - 24 - R) { sub.y = H - 24 - R; sub.vy = -Math.abs(sub.vy) * 0.4; }
-      // gates: two pipes above and below the opening; pass = cross the gate line inside the opening
-      CONFIG.gates.forEach((g, i) => {
-        const yTop = g.y - g.gap / 2, yBot = g.y + g.gap / 2;
-        [[yTop - 70, yTop], [yBot, yBot + 70]].forEach(([a, b]) => { const n = segPush(sub.x, sub.y, g.x, a, g.x, b, R + 5); if (n) bump(n, g.x, sub.y); });
-        if (i === next && ox < g.x && sub.x >= g.x && sub.y > yTop && sub.y < yBot) { next++; flashes.push({ x: g.x, y: g.y, t: 0, txt: next === CONFIG.gates.length ? "All gates! Find the bin" : `Gate ${next} ✓`, good: true }); }
-      });
-      const bob = (b) => reduced() ? 0 : Math.sin(t * 1.6 + b.x) * 5;
-      CONFIG.buoys.forEach(b => { const by = b.y + bob(b), d = Math.hypot(sub.x - b.x, sub.y - by), rr = R + 16; if (d < rr) bump({ nx: (sub.x - b.x) / (d || 1), ny: (sub.y - by) / (d || 1), depth: rr - d }, b.x, by); });
-      if (next === CONFIG.gates.length && Math.hypot(sub.x - CONFIG.bin.x, sub.y - (CONFIG.bin.y - 50)) < CONFIG.bin.r + 10) { finishT = 0.0001; sub.vx = sub.vy = 0; }
-      // bubbles
-      if (!reduced() && al > 0.1 && Math.random() < 0.6) particles.push({ x: sub.x - Math.cos(sub.a) * 26, y: sub.y - Math.sin(sub.a) * 26, r: 1.5 + Math.random() * 3, life: 1 });
-      particles.forEach(p => { p.y -= 30 * dt; p.x += (Math.random() - 0.5) * 10 * dt; p.life -= dt * 0.9; });
-      particles = particles.filter(p => p.life > 0).slice(-80);
-      flashes.forEach(f => { f.t += dt; }); flashes = flashes.filter(f => f.t < 1.3);
-    }
+  function startSea() {
+    if (features.seaMission === false) return;
+    buildSea();
+    sea.el.hud.hidden = false;
+    if (store.get(SEA.parkedKey) === "1") { showLaunch(true); return; }
+    showLaunch(false);
+    if (sea.active) return;
+    sea.active = true;
+    const x = innerWidth * 0.5, y = Math.max(navH() + 80, innerHeight * 0.35);
+    sea.sub = { x, y, vx: 0, vy: 0, face: 1, tilt: 0 };
+    sea.target = { x, y }; sea.mode = "mouse"; sea.grace = 1.5;   // no bumps while it's launching
+    sea.el.sub.hidden = false;
+    html.classList.add("sea-playing");
+    placeZone();
+    message("Follow the sonar ping to the drop zone. Get right above it, then press Space (or Drop). Mind the sea life!");
+    say("Let's dive!", 1600);
+    stats();
+    loopSea();
+  }
+  function stopSea() {
+    sea.active = false; sea.keys.clear();
+    if (!sea.built) return;
+    sea.el.sub.hidden = true; sea.el.zone.hidden = true; sea.el.arrow.hidden = true;
+    html.classList.remove("sea-playing");
+    if (sea.marker) { sea.marker.remove(); sea.marker = null; }
+  }
+  function hideSea() { stopSea(); if (sea.built) sea.el.hud.hidden = true; }
 
-    function draw(time = 0) {
-      if (!ctx) return;
-      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-      const grad = ctx.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#2E7FA6"); grad.addColorStop(1, "#0C2F45");
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-      // surface + rays
-      ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(0, 0, W, 40);
-      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath();
-      for (let x = 0; x <= W; x += 20) ctx.lineTo(x, 40 + Math.sin(x / 40 + (reduced() ? 0 : time * 1.5)) * 3); ctx.stroke();
-      ctx.fillStyle = "#C9B48A"; ctx.fillRect(0, H - 24, W, 24);
-      ctx.fillStyle = "rgba(0,0,0,.12)"; for (let x = 10; x < W; x += 46) ctx.fillRect(x, H - 16, 18, 3);
-      // bin
-      const bn = CONFIG.bin, binReady = next === CONFIG.gates.length;
-      ctx.strokeStyle = binReady ? "#F2C14E" : "rgba(255,255,255,.55)"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(bn.x - bn.r, H - 70); ctx.lineTo(bn.x - bn.r, H - 26); ctx.lineTo(bn.x + bn.r, H - 26); ctx.lineTo(bn.x + bn.r, H - 70); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.font = "600 13px Outfit, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("BIN", bn.x, H - 40);
-      if (binReady && !reduced()) { ctx.strokeStyle = `rgba(242,193,78,${0.4 + 0.3 * Math.sin(time * 5)})`; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(bn.x, bn.y - 50, bn.r + 10, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
-      // gates
-      CONFIG.gates.forEach((g, i) => {
-        const yTop = g.y - g.gap / 2, yBot = g.y + g.gap / 2, done = i < next, isNext = i === next;
-        ctx.strokeStyle = done ? "rgba(255,255,255,.3)" : isNext ? "#FF8A3D" : "#D9733A"; ctx.lineWidth = 10; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(g.x, yTop - 70); ctx.lineTo(g.x, yTop); ctx.moveTo(g.x, yBot); ctx.lineTo(g.x, yBot + 70); ctx.stroke();
-        if (isNext) { ctx.strokeStyle = `rgba(255,138,61,${reduced() ? 0.5 : 0.3 + 0.25 * Math.sin(time * 6)})`; ctx.lineWidth = 2; ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.moveTo(g.x, yTop + 8); ctx.lineTo(g.x, yBot - 8); ctx.stroke(); ctx.setLineDash([]); }
-        ctx.fillStyle = done ? "rgba(255,255,255,.45)" : "#fff"; ctx.font = "400 22px 'Bebas Neue', Oswald, sans-serif"; ctx.fillText(done ? "✓" : String(i + 1), g.x, yTop - 80);
-      });
-      // buoys
-      CONFIG.buoys.forEach(b => {
-        const by = b.y + (reduced() ? 0 : Math.sin((state === "playing" || state === "paused" ? t : time) * 1.6 + b.x) * 5);
-        ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(b.x, by + 16); ctx.lineTo(b.x, H - 24); ctx.stroke();
-        ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, by, 16, 0, 7); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(b.x - 5, by - 5, 5, 0, 7); ctx.fill();
-      });
-      // particles
-      particles.forEach(p => { ctx.strokeStyle = `rgba(255,255,255,${p.life * 0.6})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); });
-      // marker dropping into the bin
-      if (finishT) { const y = sub.y + 12 + 300 * finishT * finishT; ctx.fillStyle = "#F2C14E"; ctx.beginPath(); ctx.arc(sub.x, Math.min(y, H - 34), 6, 0, 7); ctx.fill(); }
-      // sub
-      if (sub) {
-        ctx.save(); ctx.translate(sub.x, sub.y); ctx.rotate(Math.abs(Math.cos(sub.a)) > 0.2 ? Math.atan(Math.tan(sub.a)) * 0.6 : 0);
-        const flip = Math.cos(sub.a) < 0 ? -1 : 1; ctx.scale(flip, 1);
-        ctx.fillStyle = "#F2C14E"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-26, -11, 52, 22, 11) : ctx.rect(-26, -11, 52, 22); ctx.fill();
-        ctx.fillStyle = "#2B2D2C"; ctx.fillRect(-32, -8, 7, 16); ctx.fillRect(-6, -16, 14, 6);
-        ctx.fillStyle = "#9ED8F0"; ctx.beginPath(); ctx.arc(16, -2, 5, 0, 7); ctx.fill();
-        ctx.restore();
+  function placeZone() {
+    const prev = sea.zone && sea.zone.el;
+    const top = navH() + 40;
+    let cands = boxes((r, el) => el !== prev && r.top + scrollY > top + 60);
+    // prefer something at least half a screen away from the sub, so you have to go looking
+    const far = cands.filter(el => { const r = el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - (sea.sub ? sea.sub.y : 0)) > innerHeight * 0.5; });
+    if (far.length) cands = far;
+    if (!cands.length) cands = [$("main") || document.body];
+    const el = cands[Math.floor(Math.random() * cands.length)];
+    sea.zone = { el, fx: 0.25 + Math.random() * 0.5, fy: 0.3 + Math.random() * 0.4, done: false };
+    sea.t = 0; sea.el.zone.classList.remove("is-hit");
+  }
+  function zonePos() {
+    const z = sea.zone; if (!z || !z.el.isConnected) return null;
+    const r = z.el.getBoundingClientRect();
+    if (!r.width && !r.height) return null;
+    return { x: r.left + r.width * z.fx, y: r.top + Math.min(r.height * z.fy, Math.max(60, r.height - 30)) };
+  }
+
+  function drop() {
+    if (!sea.active || sea.marker || !sea.sub) return;
+    const s = sea.sub, z = zonePos();
+    const m = document.createElement("span"); m.className = "sea-marker"; layer.appendChild(m);
+    let hit = false, fall = SEA.maxFall, miss = null;
+    if (z && !sea.zone.done) {
+      const dx = z.x - s.x, dy = z.y - (s.y + 16);
+      if (dy > 0 && dy < SEA.maxFall && Math.abs(dx) <= SEA.zoneR) { hit = true; fall = dy; }
+      else if (dy > -20 && dy < SEA.maxFall + 200) miss = Math.round(Math.hypot(Math.max(0, Math.abs(dx) - SEA.zoneR), dy < 0 ? -dy : Math.max(0, dy - SEA.maxFall)));
+    }
+    sea.marker = m;
+    const x0 = s.x, y0 = s.y + 16, start = performance.now(), dur = reduced() ? 1 : Math.max(250, Math.sqrt(fall / 1500) * 1000);
+    const anim = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      m.style.transform = `translate(${x0 - 7}px, ${y0 + fall * p * p}px)`;
+      m.style.opacity = hit ? "1" : String(1 - p * 0.8);
+      if (p < 1) { requestAnimationFrame(anim); return; }
+      if (hit) { success(); setTimeout(() => { m.remove(); sea.marker = null; }, 900); return; }
+      say(miss != null ? "Missed!" : "Nothing down there…", 1300);
+      message(miss != null ? `Missed by about ${miss} px. Get right above the ping (not too high) and try again.` : "That fell into open water. The drop zone is wherever the sonar is pinging.");
+      m.remove(); sea.marker = null;
+    };
+    requestAnimationFrame(anim);
+  }
+  function success() {
+    sea.zone.done = true; sea.drops++;
+    sea.el.zone.classList.add("is-hit");
+    const time = sea.t, best = parseFloat(store.get(SEA.bestKey) || "") || null, isBest = !best || time < best;
+    if (isBest) store.set(SEA.bestKey, time.toFixed(2));
+    say(isBest ? "New record!" : "Bullseye!", 1800);
+    message(`Bullseye in ${fmt(time, 1)} s${isBest ? " (your best)" : ""}. A new drop zone is pinging somewhere else on the page.`);
+    stats();
+    setTimeout(() => { if (sea.active) placeZone(); }, 1400);
+  }
+
+  function obstacles() {
+    return $$(".ocean-layer .creature, .ocean-layer .kelp").map(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight) return null;
+      const kelp = el.classList.contains("kelp");
+      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, rx: r.width * (kelp ? 0.25 : 0.38), ry: r.height * (kelp ? 0.48 : 0.32) };
+    }).filter(Boolean);
+  }
+
+  function loopSea() { if (!sea.raf) { sea.last = 0; sea.raf = requestAnimationFrame(frameSea); } }
+  function frameSea(now) {
+    sea.raf = 0;
+    if (!sea.active) return;
+    const dt = sea.last ? Math.min(0.04, (now - sea.last) / 1000) : 0; sea.last = now;
+    const s = sea.sub, top = navH() + 26, bottom = innerHeight - 22, left = 34, right = innerWidth - 34;
+    if (!sea.zone || !sea.zone.done) sea.t += dt;
+
+    // steering: spring toward the cursor, or thrust from the arrow keys
+    let ax, ay;
+    if (sea.mode === "keys") {
+      ax = ((sea.keys.has("r") ? 1 : 0) - (sea.keys.has("l") ? 1 : 0)) * SEA.keyAccel - s.vx * 2.6;
+      ay = ((sea.keys.has("d") ? 1 : 0) - (sea.keys.has("u") ? 1 : 0)) * SEA.keyAccel - s.vy * 2.6;
+    } else { const tg = sea.target || s; ax = (tg.x - s.x) * SEA.follow - s.vx * SEA.damping; ay = (tg.y - s.y) * SEA.follow - s.vy * SEA.damping; }
+    s.vx += ax * dt; s.vy += ay * dt;
+    const sp = Math.hypot(s.vx, s.vy); if (sp > SEA.maxSpeed) { s.vx *= SEA.maxSpeed / sp; s.vy *= SEA.maxSpeed / sp; }
+    s.x += s.vx * dt; s.y += s.vy * dt;
+
+    // arrow keys at the top/bottom edge scroll the page, so the whole site is reachable by keyboard
+    if (sea.mode === "keys") {
+      if (s.y > bottom - 30 && sea.keys.has("d")) scrollBy(0, 560 * dt);
+      if (s.y < top + 30 && sea.keys.has("u")) scrollBy(0, -560 * dt);
+    }
+    if (s.x < left) { s.x = left; s.vx = Math.abs(s.vx) * 0.3; } if (s.x > right) { s.x = right; s.vx = -Math.abs(s.vx) * 0.3; }
+    if (s.y < top) { s.y = top; s.vy = Math.abs(s.vy) * 0.3; } if (s.y > bottom) { s.y = bottom; s.vy = -Math.abs(s.vy) * 0.3; }
+
+    // sea creatures are obstacles
+    sea.grace = Math.max(0, (sea.grace || 0) - dt);
+    for (const o of (sea.grace ? [] : obstacles())) {
+      const nx = (s.x - o.cx) / (o.rx + SEA.hitR), ny = (s.y - o.cy) / (o.ry + SEA.hitR), d = Math.hypot(nx, ny);
+      if (d < 1) {
+        const ux = nx / (d || 1), uy = ny / (d || 1);
+        s.x = o.cx + nx / (d || 1) * (o.rx + SEA.hitR) * 1.02; s.y = o.cy + ny / (d || 1) * (o.ry + SEA.hitR) * 1.02;
+        s.vx = ux * 260; s.vy = uy * 260;
+        if (sea.t - sea.lastBump > 0.9) {
+          sea.lastBump = sea.t; sea.bumps++; stats();
+          say(["Oof!", "Sorry, fish!", "Watch it!", "Bonk!"][sea.bumps % 4]);
+          sea.el.sub.classList.remove("is-bumped"); void sea.el.sub.offsetWidth; sea.el.sub.classList.add("is-bumped");
+        }
+        if (sea.mode === "mouse" && sea.target) sea.target = { x: s.x + ux * 30, y: s.y + uy * 30 };
       }
-      // flashes
-      flashes.forEach(f => { ctx.globalAlpha = Math.max(0, 1 - f.t / 1.3); ctx.fillStyle = f.good ? "#B9F5C8" : "#FFB3A8"; ctx.font = "600 18px Outfit, system-ui, sans-serif"; ctx.fillText(f.txt, f.x, f.y - 24 - f.t * 30); ctx.globalAlpha = 1; });
-      // HUD
-      ctx.textAlign = "left"; ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(10, 52, 250, 34);
-      ctx.fillStyle = "#fff"; ctx.font = "600 16px Outfit, system-ui, sans-serif";
-      ctx.fillText(`⏱ ${fmt((t || 0) + (penalties || 0), 1)} s   Gates ${next || 0}/${CONFIG.gates.length}${best() ? `   Best ${fmt(best(), 1)}` : ""}`, 20, 75);
-      ctx.textAlign = "center";
     }
 
-    new ResizeObserver(resize).observe(canvas);
-    reset(); setState("ready"); resize();
-  })();
+    if (Math.abs(s.vx) > 25) s.face = s.vx > 0 ? 1 : -1;
+    s.tilt += ((Math.max(-1, Math.min(1, s.vy / 400)) * 14 * s.face) - s.tilt) * Math.min(1, dt * 6);
+    sea.el.sub.style.transform = `translate(${s.x - SEA.subW / 2}px, ${s.y - SEA.subW * 0.25}px)`;
+    sea.el.sub.firstElementChild.style.transform = `scaleX(${s.face}) rotate(${s.tilt}deg)`;
 
-  /* Caption toggles: "Plain English" / "For engineers" per demo */
-  $$(".pg-captions").forEach(box => {
-    const btns = $$("[data-cap]", box);
-    btns.forEach(b => b.addEventListener("click", () => {
-      btns.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      $$("[data-cap-body]", box).forEach(p => { p.hidden = p.dataset.capBody !== b.dataset.cap; });
-    }));
-  });
+    // drop zone + edge pointer when it's off screen
+    const z = zonePos(), zEl = sea.el.zone, arrow = sea.el.arrow;
+    if (z) {
+      const on = z.y > top - 20 && z.y < innerHeight + 20 && z.x > -20 && z.x < innerWidth + 20;
+      zEl.hidden = false;
+      zEl.style.transform = `translate(${z.x}px, ${z.y}px)`;
+      zEl.style.visibility = on ? "visible" : "hidden";
+      arrow.hidden = on || sea.zone.done;
+      if (!on) {
+        const cx = innerWidth / 2, cy = (top + innerHeight) / 2, dx = z.x - cx, dy = z.y - cy;
+        const k = Math.min((innerWidth / 2 - 50) / Math.abs(dx || 1e-6), ((innerHeight - top) / 2 - 50) / Math.abs(dy || 1e-6));
+        arrow.style.transform = `translate(${cx + dx * k}px, ${cy + dy * k}px)`;
+        arrow.firstElementChild.style.transform = `rotate(${Math.atan2(dy, dx) * 180 / Math.PI + 90}deg)`;
+        arrow.classList.toggle("is-down", dy > 0);
+        arrow.lastElementChild.textContent = dy > 0 ? "Drop zone below: scroll down" : "Drop zone above: scroll up";
+      }
+    } else { zEl.hidden = true; arrow.hidden = true; }
+
+    // thruster bubbles
+    if (!reduced() && sp > 120 && Math.random() < 0.35) {
+      const b = document.createElement("span"); b.className = "sea-bubble";
+      b.style.left = (s.x - s.face * 34) + "px"; b.style.top = (s.y + 2) + "px";
+      layer.appendChild(b); setTimeout(() => b.remove(), 1200);
+    }
+    sea.raf = requestAnimationFrame(frameSea);
+  }
+
+  /* ===================================================================
+     TANK (normal mode)
+     =================================================================== */
+  const TANK = { speed: 52, w: 46, h: 28, jumpTime: 0.8 };
+  const tank = { built: false, on: false, el: null, bubble: null, box: null, s: 0, lap: 0, ang: 0, jump: null, raf: 0, last: 0, footer: false, footerVisible: false, dir: 1, told: false, idle: 0, pos: { x: -100, y: -100 } };
+  const tankSVG = `<svg viewBox="0 0 46 28" aria-hidden="true">
+      <rect x="26" y="6" width="19" height="3.2" rx="1.6" fill="#2B2D2C"/>
+      <rect x="12" y="2" width="18" height="10" rx="4.5" class="tk-turret"/>
+      <rect x="4" y="10" width="38" height="8" rx="3" class="tk-hull"/>
+      <rect x="2" y="17" width="42" height="10" rx="5" fill="#2B2D2C"/>
+      <path class="tk-tread" d="M7 22H39" stroke="#8C928E" stroke-width="5" stroke-dasharray="2 3"/>
+      <circle cx="8" cy="22" r="2.6" fill="#C9D4CC"/><circle cx="16" cy="22" r="2.6" fill="#C9D4CC"/><circle cx="23" cy="22" r="2.6" fill="#C9D4CC"/><circle cx="30" cy="22" r="2.6" fill="#C9D4CC"/><circle cx="38" cy="22" r="2.6" fill="#C9D4CC"/>
+    </svg>`;
+
+  function buildTank() {
+    if (tank.built) return;
+    tank.built = true;
+    layer.insertAdjacentHTML("beforeend", `<div class="tank" hidden>${tankSVG}</div>
+      <div class="tank-bubble" role="note" hidden><button type="button" class="tank-bubble-x" aria-label="Close">×</button><p>Psst! Try <strong>Under the sea mode</strong>. There's a sub down there that needs a pilot.</p><button type="button" class="tank-dive">Dive in</button></div>`);
+    tank.el = $(".tank", layer); tank.bubble = $(".tank-bubble", layer);
+    $(".tank-dive", layer).addEventListener("click", () => { hideBubble(); if (JD.setOcean) JD.setOcean(true); });
+    $(".tank-bubble-x", layer).addEventListener("click", hideBubble);
+    const foot = $(".site-footer");
+    if (foot) new IntersectionObserver(([e]) => { tank.footerVisible = e.isIntersecting; }, { rootMargin: "0px 0px -25% 0px" }).observe(foot);
+    document.addEventListener("visibilitychange", () => { tank.last = 0; });
+  }
+  function hideBubble() { tank.bubble.hidden = true; tank.told = true; }
+  function startTank() {
+    if (features.tank === false || reduced()) return;
+    buildTank();
+    tank.on = true; tank.box = null; tank.jump = null; tank.idle = 0.6;
+    if (!tank.raf) { tank.last = 0; tank.raf = requestAnimationFrame(frameTank); }
+  }
+  function stopTank() { tank.on = false; if (tank.built) { tank.el.hidden = true; tank.bubble.hidden = true; } }
+
+  // Point on the outside of a box's perimeter, clockwise from the top-left corner (a = which way is "up" for the tank)
+  function perim(r, s) {
+    const w = r.width, h = r.height, P = 2 * (w + h); s = ((s % P) + P) % P;
+    if (s < w) return { x: r.left + s, y: r.top, a: 0 };
+    if (s < w + h) return { x: r.right, y: r.top + (s - w), a: 90 };
+    if (s < 2 * w + h) return { x: r.right - (s - w - h), y: r.bottom, a: 180 };
+    return { x: r.left, y: r.bottom - (s - 2 * w - h), a: 270 };
+  }
+  const onScreen = (p, pad = 10) => p.x > -pad && p.x < innerWidth + pad && p.y > navH() - pad && p.y < innerHeight + pad;
+
+  function pickBox(fromY, not) {
+    const top = navH();
+    // top edge visible, below where the tank is (it "jumps down"); otherwise anything visible
+    const vis = boxes((r, el) => el !== not && r.top > top + 30 && r.top < innerHeight - 40 && r.left > -5);
+    const below = vis.filter(el => el.getBoundingClientRect().top > fromY + 20).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    if (below.length) return below[Math.floor(Math.random() * Math.min(3, below.length))];
+    return vis.length ? vis[Math.floor(Math.random() * vis.length)] : null;
+  }
+  function jumpTo(el, footer = false) {
+    const r = el.getBoundingClientRect();
+    const s = footer ? Math.min(Math.max(tank.pos.x - r.left, 60), r.width - 60) : Math.max(10, Math.min(24 + Math.random() * r.width * 0.4, r.width - 30));
+    tank.jump = { from: { ...tank.pos }, el, s, t: 0, footer, fresh: tank.el.hidden };
+    tank.el.hidden = false;
+  }
+
+  function frameTank(now) {
+    tank.raf = 0;
+    if (!tank.on) return;
+    const dt = tank.last ? Math.min(0.05, (now - tank.last) / 1000) : 0; tank.last = now;
+    const foot = $(".site-footer");
+    const wantFooter = tank.footerVisible && foot && !tank.told;
+
+    if (tank.jump) {
+      const j = tank.jump; j.t += dt / TANK.jumpTime;
+      const r = j.el.getBoundingClientRect(), to = j.footer ? { x: r.left + j.s, y: r.top } : perim(r, j.s), p = Math.min(1, j.t);
+      const from = j.fresh ? { x: to.x - 90, y: Math.max(navH(), to.y - 140) } : j.from;
+      const x = from.x + (to.x - from.x) * p, y = from.y + (to.y - from.y) * p - Math.sin(Math.PI * p) * 90;
+      tank.ang = 0;
+      draw(x, y, -18 * Math.sin(Math.PI * p) * (to.x < from.x ? -1 : 1), to.x < from.x ? -1 : 1);
+      if (p >= 1) { tank.box = j.el; tank.s = j.s; tank.lap = 0; tank.footer = j.footer; tank.dir = 1; tank.jump = null; }
+    } else if (tank.box && tank.box.isConnected) {
+      const r = tank.box.getBoundingClientRect();
+      if (tank.footer) {
+        tank.s += tank.dir * TANK.speed * dt;
+        if (tank.s > r.width - 50) tank.dir = -1; if (tank.s < 50) tank.dir = 1;
+        const p = { x: r.left + tank.s, y: r.top };
+        draw(p.x, p.y, 0, tank.dir);
+        if (tank.footerVisible && !tank.told) showBubble();
+        if (!onScreen(p, 40)) { tank.box = null; tank.footer = false; tank.bubble.hidden = true; }
+      } else {
+        tank.s += TANK.speed * dt; tank.lap += TANK.speed * dt;
+        const p = perim(r, tank.s);
+        let d = p.a - tank.ang; d = ((d + 540) % 360) - 180; tank.ang += d * Math.min(1, dt * 12);
+        draw(p.x, p.y, tank.ang, 1);
+        const P = 2 * (r.width + r.height);
+        if (wantFooter) jumpTo(foot, true);
+        else if (!onScreen(p)) { const nb = pickBox(Math.min(Math.max(p.y, navH()), innerHeight), tank.box); if (nb) jumpTo(nb); else { tank.el.hidden = true; tank.box = null; } }
+        else if (tank.lap > P) { const nb = pickBox(r.top, tank.box); if (nb) jumpTo(nb); else tank.lap = 0; }
+      }
+    } else {
+      tank.idle -= dt;
+      if (tank.idle <= 0) {
+        tank.idle = 0.5;
+        if (wantFooter) jumpTo(foot, true);
+        else { const nb = pickBox(navH()); if (nb) jumpTo(nb); }
+      }
+    }
+    tank.raf = requestAnimationFrame(frameTank);
+  }
+  function draw(x, y, ang, flip) {
+    tank.pos = { x, y };
+    tank.el.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg) translate(${-TANK.w / 2}px, ${-TANK.h + 1}px) scaleX(${flip})`;
+    if (!tank.bubble.hidden) tank.bubble.style.transform = `translate(${Math.min(Math.max(x - 40, 8), innerWidth - 268)}px, ${y - TANK.h - 10}px) translateY(-100%)`;
+  }
+  function showBubble() {
+    if (!tank.bubble.hidden || tank.told) return;
+    tank.bubble.hidden = false;
+    clearTimeout(showBubble.t); showBubble.t = setTimeout(hideBubble, 14000);
+  }
+
+  /* ===================================================================
+     MODE SWITCHING
+     =================================================================== */
+  function sync() {
+    if (oceanOn()) { stopTank(); startSea(); }
+    else { hideSea(); startTank(); }
+  }
+  document.addEventListener("jd:ocean", sync);
+  $$("[data-dive]").forEach(b => b.addEventListener("click", (e) => { e.preventDefault(); if (JD.setOcean) JD.setOcean(true); }));
+  sync();
 })();

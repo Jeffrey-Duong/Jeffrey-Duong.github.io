@@ -27,6 +27,8 @@ const CONFIG = {
     bubbleCursor: true,
     submarine: true,
     easterEggs: true,
+    seaMission: true,  // Under the sea mode: the AUV follows your cursor, find the drop zone (playground.js)
+    tank: true,        // normal mode: a little tank drives around the cards (playground.js)
     realtime: false,   // Stage 6: live cursors, presence, visit counter, guestbook (realtime.js)
   },
 
@@ -36,7 +38,6 @@ const CONFIG = {
     a: { href: "about.html",          label: "About" },
     c: { href: "capstone-entry.html", label: "Capstone" },
     p: { href: "projects.html",       label: "Projects" },
-    g: { href: "playground.html",     label: "Playground" },
     m: { href: "music.html",          label: "Music" },
     r: { href: "resume.html",         label: "Resume" },
   },
@@ -52,7 +53,6 @@ const NAV = [
   { id: "projects-group", label: "Projects", children: [
       { id: "projects", label: "All Projects", href: "projects.html" },
       { id: "solver",   label: "FEM Solver",   href: "solver.html" } ] },
-  { id: "playground", label: "Playground", href: "playground.html" },
   { id: "music",      label: "Music",      href: "music.html" },
   { id: "resume",     label: "Resume",     href: "resume.html" },
   { id: "contact",    label: "Contact",    href: "contact.html" },
@@ -366,12 +366,17 @@ function initTheme() {
   if (ocOn) initOcean();
   if (oc) {
     oc.checked = ocOn;
-    oc.addEventListener("change", () => {
-      root.dataset.ocean = oc.checked ? "on" : "off";
-      store.set("jd-ocean", oc.checked ? "on" : "off");
-      if (oc.checked) initOcean();
-    });
+    oc.addEventListener("change", () => setOcean(oc.checked));
   }
+}
+// Switch Under the sea mode on or off from anywhere (the footer toggle, the tank's "Dive in" button, [data-dive] buttons)
+function setOcean(on) {
+  const root = document.documentElement;
+  root.dataset.ocean = on ? "on" : "off";
+  store.set("jd-ocean", on ? "on" : "off");
+  if (on) initOcean();
+  const oc = $("#ocean-toggle"); if (oc) oc.checked = on;
+  document.dispatchEvent(new CustomEvent("jd:ocean", { detail: { on } }));
 }
 
 /* =====================================================================
@@ -1135,4 +1140,10 @@ function boot() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
 // Shared helpers for page scripts (solver.js, music.js, playground.js, realtime.js)
-window.JD = { CONFIG, store, $, $$, prefersReducedMotion, isTouch, initTilt, initCompare, initHotspots, initScrubbers, initCounters, initReveal };
+window.JD = { CONFIG, store, $, $$, prefersReducedMotion, isTouch, setOcean, initTilt, initCompare, initHotspots, initScrubbers, initCounters, initReveal };
+
+// The playground (dropper mission in Under the sea mode, the tank in normal mode) runs on every page
+if (CONFIG.features.seaMission || CONFIG.features.tank) {
+  const loadFun = () => { const s = document.createElement("script"); s.src = "playground.js"; s.defer = true; document.body.appendChild(s); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadFun); else loadFun();
+}

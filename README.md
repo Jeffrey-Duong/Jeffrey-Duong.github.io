@@ -93,11 +93,13 @@ Easter eggs: click the logo gear several times quickly, or type the Konami code 
 - **Share links:** the structure is stored in the URL after `#s=` so any drawing can be shared. `solver.html?preset=challenge` opens a preset directly.
 - **Copy as MATLAB input** writes the canvas out as the INPUT DATA block of the original script.
 
-## Playground (playground.html + playground.js)
+## Playground (playground.js, runs on every page)
 
-- Three demos, each with a "Plain English" / "For engineers" caption: gear ratios (drag the driver gear to crank it), the dropper drop (RK4 with drag and buoyancy for a 4 cm sphere, Cd = 0.47), and Pilot the AUV (canvas game).
-- Tunable numbers (gate and buoy positions, penalties, idler size, ball size, Cd) sit in a `CONFIG` block at the top of each demo in `playground.js`.
-- The game never starts on its own, has a visible Pause button, and pauses itself when scrolled off screen or when the tab is hidden. Best time is kept in the browser (`jd-auv-best`). While a run is active, WASD and arrow keys go to the game, not to the site's page shortcuts.
+There is no separate Playground page. `script.js` loads `playground.js` on every page:
+- **Under the sea mode on: Dropper mission.** The AUV follows your cursor (or the arrow keys, which scroll the page when you push against the top or bottom edge). A sonar ping marks a drop zone on one of the page's cards, and an arrow points to it when it's off screen. Dodge the sea creatures, get above the zone and press Space (or Drop). Best time is kept in the browser (`jd-sea-best`). "Park the sub" turns it off until you relaunch it.
+- **Under the sea mode off: the tank.** It drives around the outside of cards, jumps down to the next card when it leaves the screen, and near the footer pops a comic speech bubble suggesting Under the sea mode ("Dive in" switches it on).
+- Tune it in the `SEA`, `TANK` and `BOX_SEL` constants at the top of `playground.js`. Switch either off with `CONFIG.features.seaMission` / `CONFIG.features.tank` in `script.js`. The tank is off for reduced motion.
+- Any button with `data-dive` switches Under the sea mode on (used on Home).
 
 ## Coming in later stages
 - Stage 2: Capstone Project Entry and Reflection
