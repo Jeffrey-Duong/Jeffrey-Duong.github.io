@@ -101,7 +101,7 @@ There is no separate Playground page. `script.js` loads `playground.js` on every
 - The sub keeps its spot in the page when you scroll, then glides back to the cursor. Resting the cursor near the top or bottom edge scrolls the page.
 - The tank's gun tracks the cursor. A paper target stands on one of the cards: click it to fire (hits are counted in `jd-tank-hits`).
 - Switching modes plays a short wave of water across the screen (`setOcean` in `script.js`), skipped for reduced motion.
-- When the tank ends up off screen it parachutes in from under the menu bar and drifts down until it lands on a card (or the footer). When you switch Under the sea mode on, the sub appears straight away and rides in over the water wave.
+- When the tank ends up off screen it parachutes in from under the menu bar and drifts down until it lands on a card, photo, video, button or chip (or the footer). When you switch Under the sea mode on, the sub appears straight away and rides in over the water wave.
 - Tune it in the `SEA`, `TANK` and `BOX_SEL` constants at the top of `playground.js`. Switch either off with `CONFIG.features.seaMission` / `CONFIG.features.tank` in `script.js`. The tank is off for reduced motion.
 - Any button with `data-dive` switches Under the sea mode on (used on Home).
 

@@ -28,18 +28,22 @@
   // ✏️ Cards and boxes the tank drives around (and the drop zone can sit on)
   const BOX_SEL = [".card", ".stat", ".summary-card", ".wrap-card", ".skill-group", ".itl-card", ".refl-q", ".depth-demo",
     ".resume-snap", ".looking-box", ".code-band", ".photo-card", ".compare", ".hotspots", ".option-card", ".reveal-card",
-    ".fem-app", ".fem-details", ".fem-verify", ".fem-eq", ".gantt", ".risk-matrix", ".life-photo", ".clip", ".stub .container"].join(",");
+    ".fem-app", ".fem-details", ".fem-verify", ".fem-eq", ".gantt", ".risk-matrix", ".life-photo", ".clip", ".stub .container",
+    // photos, videos, buttons and chips are landing spots too
+    "main img", "main video", ".yt-loop", ".photo-deck", ".headshot", ".sketch", ".btn", ".chip", ".footer-icons a", ".hotspot"].join(",");
+  const SKIP = ".site-header, .subtabs, .modal, [hidden], .is-extra, .fun-layer, .resume-fab, .sea-hud, .deck-card, .lightbox";
 
   const layer = document.createElement("div");
   layer.className = "fun-layer";
   document.body.appendChild(layer);
 
-  function boxes(filter) {
+  // minW/minH: small things (buttons, chips) are fine to land on; the drop zone and target ask for bigger ones
+  function boxes(filter, minW = 56, minH = 24) {
     const vw = innerWidth;
     return $$(BOX_SEL).filter(el => {
-      if (el.closest(".site-header, .modal, [hidden], .is-extra")) return false;
+      if (el.closest(SKIP)) return false;
       const r = el.getBoundingClientRect();
-      return r.width >= 120 && r.height >= 50 && r.width <= vw + 2 && (!filter || filter(r, el));
+      return r.width >= minW && r.height >= minH && r.width <= vw + 2 && (!filter || filter(r, el));
     });
   }
 
@@ -157,7 +161,7 @@
   function placeZone() {
     const prev = sea.zone && sea.zone.el;
     const top = navH() + 40;
-    let cands = boxes((r, el) => el !== prev && r.top + scrollY > top + 60);
+    let cands = boxes((r, el) => el !== prev && r.top + scrollY > top + 60, 120, 50);
     // prefer something at least half a screen away from the sub, so you have to go looking
     const far = cands.filter(el => { const r = el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - (sea.sub ? sea.sub.y : 0)) > innerHeight * 0.5; });
     if (far.length) cands = far;
@@ -451,7 +455,7 @@
         if (!scrolling()) {
           if (wantFooter) jumpTo(foot, true);
           else if (!onScreen(p)) { tank.box = null; if (!dropIn(false)) tank.el.classList.add("is-gone"); }
-          else if (tank.lap > P) { const nb = pickBox(r.top, tank.box); if (nb) jumpTo(nb); else tank.lap = 0; }
+          else if (tank.lap > Math.max(P, 700)) { const nb = pickBox(r.top, tank.box); if (nb) jumpTo(nb); else tank.lap = 0; }
         }
       }
     } else if (!scrolling()) {
@@ -499,7 +503,7 @@
   }
   function placeTarget() {
     const t = tank.target, top = navH();
-    let vis = boxes((r, el) => el !== tank.box && r.top > top + 58 && r.top < innerHeight - 30 && r.width > 180);
+    let vis = boxes((r, el) => el !== tank.box && r.top > top + 58 && r.top < innerHeight - 30, 180, 50);
     // only one card on screen? share it with the tank, at the far end from it
     if (!vis.length && tank.box && !tank.footer) { const r = tank.box.getBoundingClientRect(); if (r.top > top + 58 && r.top < innerHeight - 30 && r.width > 260) vis = [tank.box]; }
     if (!vis.length) { t.el.hidden = true; t.box = null; return; }
