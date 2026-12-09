@@ -213,13 +213,19 @@
     <!-- ================= SITE VISIT ================= -->
     <section class="section split-sage" aria-labelledby="site-h">
       <div class="container site-grid">
-        <div class="hotspots reveal from-left">
-          <!-- ✏️ Move dots with --x / --y (percent of the photo) -->
-          <img src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Mining haul truck tire on a shop stand with repair areas, dust extraction arms and two technicians">
-          <button class="hotspot" style="--x:63%;--y:30%" data-note="Scale: the tire is about twice a technician's height. Any tool has to reach a huge, curved surface.">1</button>
-          <button class="hotspot" style="--x:37%;--y:47%" data-note="Repair area: damaged rubber is cut out and the spot is prepared and filled. Cutting that rubber out cleanly is the step our tool targets.">2</button>
-          <button class="hotspot" style="--x:15%;--y:36%" data-note="Dust extraction arms: cutting rubber makes debris, which is why debris capture is one of our criteria.">3</button>
-          <button class="hotspot" style="--x:52%;--y:84%" data-note="In the shop the tire sits on a stand with full power. At a mine it may still be on the truck, far from power, so portability carries 25% of the score.">4</button>
+        <div class="reveal from-left">
+          <div class="hotspots">
+            <!-- ✏️ Move dots with --x / --y (percent of the photo) -->
+            <img src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Mining haul truck tire on a shop stand with repair areas, dust extraction arms and two technicians">
+            <button class="hotspot" style="--x:63%;--y:30%" data-note="Scale: the tire is about twice a technician's height. Any tool has to reach a huge, curved surface.">1</button>
+            <button class="hotspot" style="--x:37%;--y:47%" data-note="Repair area: damaged rubber is cut out and the spot is prepared and filled. Cutting that rubber out cleanly is the step our tool targets.">2</button>
+            <button class="hotspot" style="--x:15%;--y:36%" data-note="Dust extraction arms: cutting rubber makes debris, which is why debris capture is one of our criteria.">3</button>
+            <button class="hotspot" style="--x:52%;--y:84%" data-note="In the shop the tire sits on a stand with full power. At a mine it may still be on the truck, far from power, so portability carries 25% of the score.">4</button>
+          </div>
+          <figure style="margin-top:var(--space-3)">
+            <img class="photo-card" src="assets/images/capstone/site-visit-tread-walkthrough.jpg" alt="Kal Tire staff member pointing out tread damage on worn haul-truck tires" style="border-radius:var(--radius-lg);aspect-ratio:4/3;object-fit:cover;width:100%">
+            <figcaption>Kal Tire walking us through tread damage on worn haul-truck tires.</figcaption>
+          </figure>
         </div>
         <div class="reveal from-right">
           <span class="eyebrow">Site visit · Kamloops · Dec 3, 2026</span>
@@ -230,19 +236,22 @@
             <li><span class="ico">↻</span><div><strong>How tires are retreaded.</strong> The casing has to survive, so the cut has to stop before the steel.</div></li>
             <li><span class="ico">▶</span><div><strong>A real cut, on video.</strong> We saw how hard the current method is to control.</div></li>
           </ul>
-          <figure style="margin-bottom:var(--space-2)">
-            <img class="photo-card" src="assets/images/capstone/site-visit-tread-walkthrough.jpg" alt="Kal Tire staff member pointing out tread damage on worn haul-truck tires" style="border-radius:var(--radius-lg);aspect-ratio:4/3;object-fit:cover;width:100%">
-            <figcaption>Kal Tire walking us through tread damage on worn haul-truck tires.</figcaption>
-          </figure>
-          <!-- ✏️ VIDEO: save your site-visit clip as assets/videos/site-visit-cutting.mp4 (H.264, under ~15 MB) -->
-          <figure>
-            <div class="video-frame">
-              <video controls preload="none" playsinline poster="assets/images/capstone/video-site-visit-poster.jpg">
-                <source src="assets/videos/site-visit-cutting.mp4" type="video/mp4">
-              </video>
-            </div>
-            <figcaption>Technician cutting separated tread with the current method at the Kamloops shop.</figcaption>
-          </figure>
+          <!-- ✏️ SITE-VISIT CLIPS: short, silent, vertical. They loop while on screen and pause when scrolled away.
+               Files: assets/videos/*.mp4 with posters in assets/images/capstone/*-poster.jpg -->
+          <div class="clip-row">
+            <figure class="clip">
+              <video src="assets/videos/site-visit-manual-cut.mp4" poster="assets/images/capstone/site-visit-manual-cut-poster.jpg" muted loop playsinline preload="none" data-inview-play aria-label="Technician working inside a haul-truck tire with a handheld tool"></video>
+              <figcaption>Today's method: hand tools, by feel.</figcaption>
+            </figure>
+            <figure class="clip">
+              <video src="assets/videos/site-visit-buffing.mp4" poster="assets/images/capstone/site-visit-buffing-poster.jpg" muted loop playsinline preload="none" data-inview-play aria-label="Buffing machine grinding old tread off a tire, rubber crumbs collecting below"></video>
+              <figcaption>Retread prep: buffing off the old tread.</figcaption>
+            </figure>
+            <figure class="clip">
+              <video src="assets/videos/site-visit-automated-retread.mp4" poster="assets/images/capstone/site-visit-automated-retread-poster.jpg" muted loop playsinline preload="none" data-inview-play aria-label="Orange automated retreading equipment with a moving arm beside a tire"></video>
+              <figcaption>Automated retread equipment in the shop.</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </section>

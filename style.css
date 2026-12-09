@@ -912,3 +912,10 @@ html[data-ocean="on"] .ocean-layer .jelly { opacity: .45 !important; }
 .yt-loop.is-playing .yt-play { opacity: 0; }
 html.reduce-motion .yt-loop { cursor: pointer; }
 html.reduce-motion .yt-loop iframe { pointer-events: auto; }
+
+/* Row of short vertical clips (capstone site visit) */
+.clip-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.clip { margin: 0; }
+.clip video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: var(--radius); background: #111; display: block; }
+.clip figcaption { font-size: .82rem; }
+@media (max-width: 480px) { .clip-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

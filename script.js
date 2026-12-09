@@ -783,6 +783,20 @@ function initYouTubeLoops() {
   });
 }
 
+/* Short silent clips: <video muted loop playsinline data-inview-play> plays while on screen, pauses off screen.
+   With reduced motion it shows the poster and normal controls instead. */
+function initInViewVideos() {
+  const vids = $$("video[data-inview-play]");
+  if (!vids.length) return;
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) { vids.forEach((v) => (v.controls = true)); return; }
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    const v = en.target;
+    if (en.isIntersecting) { v.preload = "auto"; v.play().catch(() => (v.controls = true)); }
+    else v.pause();
+  }), { threshold: 0.4 });
+  vids.forEach((v) => io.observe(v));
+}
+
 function initParallax() {
   const el = $("[data-parallax]");
   if (!el || prefersReducedMotion() || isTouch()) return;
@@ -1110,6 +1124,7 @@ function boot() {
   initDeck();
   initLifeFilter();
   initYouTubeLoops();
+  initInViewVideos();
   initParallax();
   initJourney();
   initTrussAnim();
