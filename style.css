@@ -900,3 +900,5 @@ html[data-ocean="on"] .ocean-layer .jelly { opacity: .45 !important; }
 
 .life-filters { margin-bottom: var(--space-3); }
 .life-photo[hidden] { display: none; }
+.life-more { text-align: center; margin-top: var(--space-2); }
+.life-more[hidden] { display: none; }

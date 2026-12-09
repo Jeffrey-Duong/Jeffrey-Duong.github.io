@@ -714,13 +714,23 @@ function initDeck() {
 
 /* About: filter the Off the clock photo wall */
 function initLifeFilter() {
-  const btns = $$("[data-life]");
+  const btns = $$("[data-life]"), more = $("#life-more");
   if (!btns.length) return;
+  let filter = "all", expanded = false;
+  const apply = () => {
+    $$(".life-photo").forEach((p) => {
+      const match = filter === "all" || p.dataset.tag === filter;
+      p.hidden = !match || (filter === "all" && !expanded && p.classList.contains("is-extra"));
+    });
+    if (more) more.parentElement.hidden = filter !== "all" || expanded;
+  };
   btns.forEach((b) => b.addEventListener("click", () => {
-    const f = b.dataset.life;
+    filter = b.dataset.life;
     btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    $$(".life-photo").forEach((p) => { p.hidden = f !== "all" && p.dataset.tag !== f; });
+    apply();
   }));
+  more?.addEventListener("click", () => { expanded = true; apply(); initReveal(); });
+  apply();
 }
 
 function initParallax() {
