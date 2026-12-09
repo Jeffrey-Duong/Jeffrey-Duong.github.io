@@ -93,6 +93,13 @@ Easter eggs: click the logo gear several times quickly, or type the Konami code 
 - **Share links:** the structure is stored in the URL after `#s=` so any drawing can be shared. `solver.html?preset=challenge` opens a preset directly.
 - **Copy as MATLAB input** writes the canvas out as the INPUT DATA block of the original script.
 
+## Projects, Resume, Contact (Stage 3)
+
+- **Projects** (`projects.html` + `projects.js`): every card comes from `assets/data/projects.json`. Add a project by adding one entry (see the `_readme` note at the top of that file). Category chips filter; skill chips highlight matching cards; clicking a card opens a panel with Problem / What I did / Results, photos (click to enlarge), sliders and links. Links: `projects.html?project=auv`, `?skill=SolidWorks`, `?cat=Robotics`.
+- **Skill chips** show the list in `SKILL_ORDER` at the top of `projects.js`. The same chips on the Resume page highlight roles (each role's `data-skills` in `resume.html`). About-page skill links land on these filters.
+- **Resume** (`resume.html`): edit roles directly in the HTML (title, org, dates, bullets, `data-skills`). Hover, focus or tap a role to expand it. The PDF is `assets/docs/Jeffrey_Duong_Resume.pdf`: a web copy of the Word resume with the phone number replaced by the LinkedIn URL. Replace the file (same name) to update it.
+- **Contact** (`contact.html` + `contact.js`): link cards use `CONFIG.links`. The form posts to `CONFIG.links.formspree` once you paste a Formspree endpoint in `script.js`. Until then it opens the visitor's email app with the message filled in. Honeypot field included, no phone number anywhere. The guestbook arrives with Stage 6.
+
 ## Playground (playground.js, runs on every page)
 
 There is no separate Playground page. `script.js` loads `playground.js` on every page:
@@ -107,7 +114,6 @@ There is no separate Playground page. `script.js` loads `playground.js` on every
 
 ## Coming in later stages
 - Stage 2: Capstone Project Entry and Reflection
-- Stage 3: Projects (from `assets/data/projects.json`), Resume and Contact
 - Stage 5: Music (`music.js`) and the Spotify Cloudflare Worker (`worker/spotify-worker.js`)
 - Stage 6: Live features (`realtime.js`, Firebase), with security rules documented here
 

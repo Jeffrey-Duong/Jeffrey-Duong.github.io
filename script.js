@@ -19,7 +19,8 @@ const CONFIG = {
     github:   "https://github.com/Jeffrey-Duong",            // your GitHub profile
     matlabSource: "assets/docs/fem_solver.m",   // ✏️ the original MATLAB script (swap for a GitHub repo link if you make one)
     email:    "jeffrey.duong49@gmail.com",                          // ✏️ shown on the site (no phone number anywhere)
-    resumePdf: "assets/docs/Jeffrey_Duong_Resume.pdf",              // ✏️ swap in your web resume PDF (same filename)
+    resumePdf: "assets/docs/Jeffrey_Duong_Resume.pdf",              // ✏️ web resume (no phone number); replace the file, keep the name
+    formspree: "",   // ✏️ contact form: paste your Formspree endpoint, e.g. "https://formspree.io/f/abcdwxyz". Empty = the form opens the visitor's email app instead
   },
 
   // Feature switches. Set to false to turn a feature off site-wide.
@@ -783,8 +784,9 @@ function initLifeFilter() {
 
 /* YouTube loops (Blender): thumbnail first, then a muted looping player while on screen.
    <div class="yt-loop" data-yt="VIDEO_ID" data-title="..."></div>  (reduced motion: click to play) */
-function initYouTubeLoops() {
-  const boxes = $$(".yt-loop");
+function initYouTubeLoops(root = document) {
+  const boxes = $$(".yt-loop", root).filter((b) => !b.dataset.ready);
+  boxes.forEach((b) => { b.dataset.ready = "1"; });
   if (!boxes.length) return;
   const src = (id, auto) => `https://www.youtube-nocookie.com/embed/${id}?${auto ? "autoplay=1&mute=1&controls=0" : "autoplay=1&controls=1"}&loop=1&playlist=${id}&rel=0&playsinline=1&modestbranding=1&enablejsapi=1`;
   const cmd = (f, func) => { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); } catch { /* ignore */ } };
@@ -1163,7 +1165,7 @@ function boot() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
 // Shared helpers for page scripts (solver.js, music.js, playground.js, realtime.js)
-window.JD = { CONFIG, store, $, $$, prefersReducedMotion, isTouch, setOcean, initTilt, initCompare, initHotspots, initScrubbers, initCounters, initReveal };
+window.JD = { CONFIG, store, $, $$, prefersReducedMotion, isTouch, setOcean, initYouTubeLoops, initTilt, initCompare, initHotspots, initScrubbers, initCounters, initReveal };
 
 // The playground (dropper mission in Under the sea mode, the tank in normal mode) runs on every page
 if (CONFIG.features.seaMission || CONFIG.features.tank) {

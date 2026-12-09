@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects · Jeffrey Duong</title>
-  <meta name="description" content="Robotics, manufacturing, design, co-op and code">
+  <meta name="description" content="Projects by Jeffrey Duong: marine robotics AUV and dropper, INVISTA co-op, Kal Tire capstone, FEM solver, SuperComposter, machined aluminium tank and more.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <script>(function(){var d=document.documentElement,p={};try{if((window.name||"").indexOf("jdprefs:")===0)p=JSON.parse(window.name.slice(8))}catch(e){}function g(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return v!==null?v:(p[k]!==undefined?p[k]:null)}d.dataset.jdTheme=g("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(g("jd-ocean")==="on")d.dataset.ocean="on";d.dataset.mode=g("jd-cap-mode")||"plain";})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,22 +12,78 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="projects.js" defer></script>
 </head>
 <body data-page="projects">
   <div id="site-header"></div>
   <main id="main">
-    <!-- STUB: this page is built in Stage 3. -->
-    <section class="section stub">
-      <div class="container reveal">
-        <span class="eyebrow">Coming soon</span>
-        <h1 style="font-size:clamp(3rem,9vw,6.5rem)">Projects</h1>
-        <p class="lead" style="margin-inline:auto">Robotics, manufacturing, design, co-op and code</p>
-        <div class="btn-row" style="justify-content:center">
-          <a class="btn btn-primary" href="index.html">Back to home</a>
-          <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+    <section class="proj-hero">
+      <div class="container">
+        <span class="eyebrow">Projects</span>
+        <h1 style="font-size:clamp(3rem,9vw,6.5rem)">Things I've built</h1>
+        <p class="lead">Robots, machined parts, co-op work and a few things made for fun. Filter by type, highlight a skill, or click any card for the problem, what I did and how it turned out.</p>
+      </div>
+    </section>
+
+    <section class="section-tight proj-filters" aria-label="Filters">
+      <div class="container">
+        <div class="chip-row" id="project-cats" role="group" aria-label="Project type"></div>
+        <div class="chip-row skill-row" id="project-skills" role="group" aria-label="Highlight a skill"></div>
+        <p class="filter-status" id="project-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="section-tight" aria-label="Projects">
+      <div class="container">
+        <!-- Cards are built from assets/data/projects.json (✏️ edit projects there) -->
+        <div class="proj-grid" id="project-grid"><p class="muted">Loading projects…</p></div>
+      </div>
+    </section>
+
+    <section class="section split-alt" aria-labelledby="s2r">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Drag the sliders</span><h2 id="s2r">Sketch to reality</h2></div><p class="muted" style="max-width:46ch;margin:0">How a few of these went from an idea to a real part.</p></div>
+        <div class="s2r-grid">
+          <figure class="reveal">
+            <div class="scrubber" data-alt="SuperComposter" data-frames='[{"src":"assets/images/projects/supercomposter-lego-prototype.jpg","label":"Lego","caption":"Lego prototype to prove the mechanism."},{"src":"assets/images/projects/supercomposter-cad.jpg","label":"CAD","caption":"SolidWorks model."},{"src":"assets/images/projects/supercomposter.jpg","label":"Showcase","caption":"At the UBC design competition."}]'></div>
+            <figcaption><strong>SuperComposter</strong> · Lego prototype → CAD → showcase</figcaption>
+          </figure>
+          <figure class="reveal" data-delay="1">
+            <div class="compare" data-label-before="CAD" data-label-after="Machined">
+              <img src="assets/images/projects/aluminium-tank-cad.jpg" alt="CAD model of the aluminium tank">
+              <img src="assets/images/projects/aluminium-tank.jpg" alt="The machined aluminium tank">
+            </div>
+            <figcaption><strong>Aluminium tank</strong> · CAD vs the machined part</figcaption>
+          </figure>
+          <figure class="reveal" data-delay="2">
+            <div class="compare" data-label-before="CAD" data-label-after="In the water">
+              <img src="assets/images/home/auv-cad-render.jpg" alt="SolidWorks render of the AUV frame">
+              <img src="assets/images/home/auv-pool-wide.jpg" alt="The built AUV in the pool">
+            </div>
+            <figcaption><strong>Marine Robotics AUV</strong> · CAD vs pool test</figcaption>
+          </figure>
         </div>
       </div>
     </section>
+
+    <section class="section cta-band">
+      <div class="container" style="text-align:center">
+        <h2>Want the short version?</h2>
+        <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="resume.html">See my resume</a><a class="btn" href="contact.html">Get in touch</a></div>
+      </div>
+    </section>
+
+    <!-- Detail panel (filled by projects.js) -->
+    <div class="proj-panel" id="proj-panel" role="dialog" aria-modal="true" aria-labelledby="proj-panel-title" hidden>
+      <div class="proj-panel-inner">
+        <div class="pp-bar">
+          <button type="button" class="icon-btn" id="pp-prev" aria-label="Previous project">←</button>
+          <button type="button" class="icon-btn" id="pp-next" aria-label="Next project">→</button>
+          <button type="button" class="icon-btn" id="pp-close" aria-label="Close">✕</button>
+        </div>
+        <div id="proj-panel-body"></div>
+      </div>
+    </div>
   </main>
   <div id="site-footer"></div>
 </body>
