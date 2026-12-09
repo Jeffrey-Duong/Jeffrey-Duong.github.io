@@ -328,46 +328,64 @@
           <span class="planned-tag">Updates through Term 2</span>
         </div>
         <div class="two-col" style="align-items:start">
-          <!-- ✏️ Each frame: src, label, caption, changed. Replace placeholder images as stages finish. -->
+          <!-- ✏️ Each frame: src, label, caption, changed. The "Coming soon" images keep their file names: overwrite them with real photos/renders as stages finish. -->
           <div class="scrubber reveal" data-alt="Design evolution" data-frames='[
             {"src":"assets/images/capstone/sketch-1-linear-depth-stop.svg","label":"Sketch","caption":"Dec 2026: linear depth stop with two cutter options.","changed":"Started from the client&#39;s problem, not a tool."},
             {"src":"assets/images/capstone/evo-2-concept-cad.jpg","label":"Concept","caption":"Jan 2027 (planned): selected concept in CAD.","changed":"Cutter chosen with Kal Tire using the weighted matrix."},
             {"src":"assets/images/capstone/evo-3-prototype-1.jpg","label":"Proto 1","caption":"Mar 2027 (planned): first build.","changed":"From CAD to a tool we can cut rubber with."},
-            {"src":"assets/images/capstone/evo-4-prototype-2.jpg","label":"Proto 2","caption":"Mar 2027 (planned): fixes from test round 1.","changed":"To be filled after testing."},
-            {"src":"assets/images/capstone/evo-5-final.jpg","label":"Final","caption":"Apr 2027 (planned): validated and handed over.","changed":"To be filled at handover."}]'></div>
+            {"src":"assets/images/capstone/evo-4-prototype-2.jpg","label":"Proto 2","caption":"Mar 2027 (planned): fixes from test round 1.","changed":"Coming soon, after test round 1."},
+            {"src":"assets/images/capstone/evo-5-final.jpg","label":"Final","caption":"Apr 2027 (planned): validated and handed over.","changed":"Coming soon, at handover."}]'></div>
           <div class="grid" style="gap:var(--space-3)">
-            <div class="reveal">
-              <h3 style="font-size:1.6rem">Sketch vs prototype</h3>
+            <!-- ✏️ COMING SOON cards. When you have the real media, swap each card back for the block in the comment under it. -->
+            <div class="soon-card reveal">
+              <span class="soon-pill">Coming soon</span>
+              <h3>Sketch vs prototype</h3>
+              <p>A drag slider comparing the first sketch with the first build. Expected March 2027.</p>
+            </div>
+            <!-- <div class="reveal"><h3 style="font-size:1.6rem">Sketch vs prototype</h3>
               <div class="compare" data-label-before="Sketch" data-label-after="Prototype 1">
                 <img src="assets/images/capstone/sketch-1-linear-depth-stop.svg" alt="Concept sketch of the depth stop">
-                <img loading="lazy" decoding="async" width="1600" height="1000" src="assets/images/capstone/evo-3-prototype-1.jpg" alt="Prototype 1 (placeholder)">
-              </div>
+                <img loading="lazy" decoding="async" width="1600" height="1000" src="assets/images/capstone/evo-3-prototype-1.jpg" alt="Prototype 1">
+              </div></div> -->
+            <div class="soon-card reveal">
+              <span class="soon-pill">Coming soon</span>
+              <h3>CAD turntable</h3>
+              <p>Drag to spin the 3D model of the tool. Expected January 2027, once the concept is in CAD.</p>
             </div>
-            <div class="reveal">
-              <h3 style="font-size:1.6rem">CAD turntable <span class="planned-tag">Placeholder model</span></h3>
+            <!-- <div class="reveal"><h3 style="font-size:1.6rem">CAD turntable</h3>
+              Export 36 renders as assets/images/capstone/turntable/frame-001.jpg ... frame-036.jpg, then:
               <div class="scrubber" data-alt="CAD model, drag to rotate" data-sequence="assets/images/capstone/turntable/frame-###.jpg" data-frame-count="36"></div>
-              <p class="small muted" style="margin:.4rem 0 0">Drag the image or the slider to rotate.</p>
-            </div>
+              <p class="small muted" style="margin:.4rem 0 0">Drag the image or the slider to rotate.</p></div> -->
           </div>
         </div>
 
         <div class="two-col" style="align-items:start;margin-top:var(--space-4)">
-          <!-- FEA viewer: images named fea-case{1..3}-{displacement|stress}.jpg -->
+          <div class="soon-card reveal">
+            <span class="soon-pill">Coming soon</span>
+            <h3>FEA: guard and frame</h3>
+            <p>Stress and displacement results for three load cases: cutting force at full depth, operator push on the handle, and a drop onto the tread. Expected February 2027.</p>
+          </div>
+          <!-- FEA viewer: save results as assets/images/capstone/fea-case{1..3}-{displacement|stress}.jpg, then use:
           <div class="fea-viewer reveal" id="fea-viewer">
-            <h3 style="font-size:1.6rem">FEA: guard and frame <span class="planned-tag">Feb 2027</span></h3>
+            <h3 style="font-size:1.6rem">FEA: guard and frame</h3>
             <div class="layer-toggle" role="group" aria-label="Result layer">
               <button class="chip" type="button" data-layer="displacement" aria-pressed="true">Displacement</button>
               <button class="chip" type="button" data-layer="stress" aria-pressed="false">Stress</button>
             </div>
             <div class="scr-stage" style="border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:16/10;background:var(--bg-alt)"><img loading="lazy" decoding="async" width="1600" height="1000" id="fea-img" src="assets/images/capstone/fea-case1-displacement.jpg" alt="FEA result" style="width:100%;height:100%;object-fit:cover"></div>
             <label style="display:grid;gap:.3rem;margin-top:.8rem"><span class="small"><strong>Load case <span id="fea-case-n">1</span></strong> · <span id="fea-case-name">Cutting force at full depth</span></span><input type="range" id="fea-case" min="1" max="3" value="1" style="accent-color:var(--accent)"></label>
+          </div> -->
+          <div class="soon-card reveal">
+            <span class="soon-pill">Coming soon</span>
+            <h3>Test video</h3>
+            <p>Bench rig cut test on rubber samples, measuring depth accuracy and cut time. Expected February 2027.</p>
           </div>
+          <!-- VIDEO: save as assets/videos/test-1-bench-cut.mp4 (+ a poster jpg), then use:
           <figure class="reveal">
-            <h3 style="font-size:1.6rem">Test video <span class="planned-tag">Feb 2027</span></h3>
-            <!-- ✏️ VIDEO: assets/videos/test-1-bench-cut.mp4 -->
+            <h3 style="font-size:1.6rem">Test video</h3>
             <div class="video-frame"><video controls preload="none" playsinline poster="assets/images/capstone/video-test-1-poster.jpg"><source src="assets/videos/test-1-bench-cut.mp4" type="video/mp4"></video></div>
             <figcaption>Bench rig cut test on rubber samples: depth accuracy and cut time.</figcaption>
-          </figure>
+          </figure> -->
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 {
-  "_readme": "✏️ One entry per project card on projects.html. Order here = order on the page. category: any of Robotics, Manufacturing, Design, Co-op, Analysis/Code, 3D. skills: shown as chips and used by the skill filter (same names as the About page skill links, e.g. SolidWorks, Creo, FEA). images[0] is the card photo. Optional: compare {before, after, labelBefore, labelAfter}, frames (scrubber stages), youtube (list of video IDs), links, also (extra bullets), note (small print).",
+  "_readme": "✏️ One entry per project card on projects.html. Order here = order on the page. category: any of Robotics, Manufacturing, Design, Co-op, Analysis/Code, 3D. skills: shown as chips and used by the skill filter (same names as the About page skill links, e.g. SolidWorks, Creo, FEA). images[0] is the card photo. Optional: compare {before, after, labelBefore, labelAfter}, frames (scrubber stages), youtube (list of video IDs), links, also (extra bullets), note (small print), soon {title, text} (a \"Coming soon\" card; delete it once the real video is in).",
   "projects": [
     {
       "id": "auv",
@@ -45,6 +45,10 @@
         "after": "assets/images/home/auv-pool-wide.jpg",
         "labelBefore": "CAD",
         "labelAfter": "In the water"
+      },
+      "soon": {
+        "title": "Pool-test video",
+        "text": "A short clip of the AUV driving in the pool."
       }
     },
     {

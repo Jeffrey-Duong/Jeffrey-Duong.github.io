@@ -1504,3 +1504,11 @@ html[data-ocean="on"] .pp-bar { background: linear-gradient(#06243D 70%, transpa
 .listen-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; font-size: .9rem; min-width: 0; }
 .listen-list li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) { .listening { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Coming soon cards (capstone media not made yet) ---------- */
+.soon-card { position: relative; display: grid; align-content: center; justify-items: start; gap: .5rem; min-height: 220px; padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: var(--radius-lg); border: 2px dashed var(--sage-light); background:
+  linear-gradient(var(--bg-alt), var(--bg-alt)) padding-box,
+  repeating-linear-gradient(0deg, transparent 0 39px, rgba(0,0,0,.035) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(0,0,0,.035) 39px 40px); }
+.soon-card h3 { font-size: 1.6rem; margin: 0; }
+.soon-card p { margin: 0; color: var(--text-soft); max-width: 46ch; }
+.soon-pill { display: inline-block; font: 700 .74rem var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--on-fill); background: var(--fill); padding: .35rem .8rem; border-radius: 999px; }
