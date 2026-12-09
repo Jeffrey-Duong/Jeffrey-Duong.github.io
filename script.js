@@ -30,7 +30,15 @@ const CONFIG = {
     easterEggs: true,
     seaMission: true,  // Under the sea mode: the AUV follows your cursor, find the drop zone (playground.js)
     tank: true,        // normal mode: a little tank drives around the cards (playground.js)
-    realtime: false,   // Stage 6: live cursors, presence, visit counter, guestbook (realtime.js)
+    realtime: true,    // Stage 6: live cursors, presence, visit counter, guestbook (realtime.js). Stays hidden until the Firebase config below is filled in
+  },
+
+  // ✏️ Live features (realtime.js). The Firebase web config is public by design: security comes from the
+  // database rules in database.rules.json (see README). Never put admin keys or service accounts here.
+  realtime: {
+    provider: "firebase",   // "firebase", or "local" to try the features between tabs of one browser (no server)
+    firebase: { apiKey: "", authDomain: "", databaseURL: "", projectId: "", appId: "" },
+    cursorPages: ["home", "music"],   // live cursors only here (never on Capstone or Resume)
   },
 
   // Keyboard shortcuts (press "?" on any page to see them)
@@ -1166,6 +1174,12 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 
 // Shared helpers for page scripts (solver.js, music.js, playground.js, realtime.js)
 window.JD = { CONFIG, store, $, $$, prefersReducedMotion, isTouch, setOcean, initYouTubeLoops, initTilt, initCompare, initHotspots, initScrubbers, initCounters, initReveal };
+
+// Live features (Stage 6): only when switched on; anything missing just hides them
+if (CONFIG.features.realtime) {
+  const loadRt = () => { const s = document.createElement("script"); s.src = "realtime.js"; s.defer = true; document.body.appendChild(s); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadRt); else loadRt();
+}
 
 // The playground (dropper mission in Under the sea mode, the tank in normal mode) runs on every page
 if (CONFIG.features.seaMission || CONFIG.features.tank) {

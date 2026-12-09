@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Music · Jeffrey Duong</title>
-  <meta name="description" content="Original tracks on Spotify">
+  <meta name="description" content="Music by Jeffrey Duong (ThePieces): listen on Spotify, see the stats, and add a song to the visitor playlist.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <script>(function(){var d=document.documentElement,p={};try{if((window.name||"").indexOf("jdprefs:")===0)p=JSON.parse(window.name.slice(8))}catch(e){}function g(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return v!==null?v:(p[k]!==undefined?p[k]:null)}d.dataset.jdTheme=g("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(g("jd-ocean")==="on")d.dataset.ocean="on";d.dataset.mode=g("jd-cap-mode")||"plain";})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,19 +12,101 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="music.js" defer></script>
 </head>
 <body data-page="music" data-live-cursors="on">
   <div id="site-header"></div>
   <main id="main">
-    <!-- STUB: this page is built in Stage 5. -->
-    <section class="section stub">
-      <div class="container reveal">
-        <span class="eyebrow">Coming soon</span>
-        <h1 style="font-size:clamp(3rem,9vw,6.5rem)">Music</h1>
-        <p class="lead" style="margin-inline:auto">Original tracks on Spotify</p>
-        <div class="btn-row" style="justify-content:center">
-          <a class="btn btn-primary" href="index.html">Back to home</a>
-          <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+    <section class="music-hero">
+      <div class="container music-hero-grid">
+        <div>
+          <span class="eyebrow">Beyond engineering</span>
+          <h1 class="music-title">Music</h1>
+          <p class="lead">I write and release my own songs as <strong>ThePieces</strong>. Nothing plays until you press play.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="https://open.spotify.com/artist/0BN1T49jfRbf4eMqJtS5R1" target="_blank" rel="noopener" data-spotify-link>Follow on Spotify</a>
+            <a class="btn" href="#add-song">Add a song to my playlist</a>
+          </div>
+        </div>
+        <div class="vinyl-wrap" aria-hidden="true">
+          <svg class="vinyl" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="98" fill="#151716"/>
+            <g fill="none" stroke="#2c302e" stroke-width="1"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="68"/><circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="48"/></g>
+            <path d="M40 60 A70 70 0 0 1 100 30" stroke="rgba(255,255,255,.18)" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="34" fill="var(--accent)"/>
+            <text x="100" y="97" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="10" fill="#fff" letter-spacing=".5">THEPIECES</text>
+            <text x="100" y="112" text-anchor="middle" font-family="Outfit, sans-serif" font-size="6.5" fill="#fff" opacity=".8">SIDE A</text>
+            <circle cx="100" cy="100" r="4" fill="#151716"/>
+          </svg>
+          <span class="tonearm"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" aria-label="Stats">
+      <div class="container">
+        <!-- Numbers come from assets/data/music-stats.json, updated by hand each month -->
+        <div class="music-stats" id="music-stats">
+          <div class="stat"><div class="stat-num" data-stat="monthly_listeners">—</div><div class="stat-label">monthly listeners</div></div>
+          <div class="stat"><div class="stat-num" data-stat="followers">—</div><div class="stat-label">followers</div></div>
+          <div class="stat"><div class="stat-num stat-text" data-stat="top_track_title">—</div><div class="stat-label">top track</div></div>
+          <div class="stat"><div class="stat-num" data-stat="top_track_streams">—</div><div class="stat-label">top track streams</div></div>
+        </div>
+        <p class="small muted stats-asof"><span id="stats-asof"></span> · Fun fact: Spotify Wrapped says I'm in the top 0.005% of Camila Cabello listeners.</p>
+      </div>
+    </section>
+
+    <section class="section-tight" id="player-section" aria-labelledby="player-h">
+      <div class="container music-grid">
+        <div>
+          <h2 id="player-h">Listen</h2>
+          <div class="embed-box" id="spotify-player"><div class="embed-placeholder"><p>Loading the Spotify player…</p></div></div>
+        </div>
+        <div class="music-side">
+          <article class="spotlight tilt" id="spotlight">
+            <div class="spot-art"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#151716"/><circle cx="50" cy="50" r="17" fill="var(--accent)"/><circle cx="50" cy="50" r="2.5" fill="#151716"/></svg></div>
+            <div class="spot-body">
+              <span class="eyebrow">Top track</span>
+              <h3 data-top-title>My top track</h3>
+              <button type="button" class="btn btn-primary spot-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> Play it</button>
+            </div>
+          </article>
+          <div>
+            <h2>Latest release</h2>
+            <div class="embed-box" id="latest-release"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section split-alt" id="add-song" aria-labelledby="add-h">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Your turn</span><h2 id="add-h">Add to the playlist</h2></div><div class="record-stack" id="record-stack" aria-hidden="true"><span class="stack-disc"></span><span class="stack-disc"></span></div></div>
+        <div class="recent-wrap" hidden><span class="recent-label">Recently added</span><div class="ticker" id="recent-ticker"></div></div>
+        <div class="add-grid">
+          <div class="embed-box" id="playlist-embed"></div>
+          <div>
+            <div id="song-search" hidden>
+              <label class="song-search-label" for="song-q">Search for a song</label>
+              <input id="song-q" type="search" placeholder="Song or artist (2+ letters)" autocomplete="off" maxlength="80">
+              <input id="song-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <p class="small muted" id="song-status" aria-live="polite"></p>
+              <ul class="song-list" id="song-results"></ul>
+              <div id="turnstile-slot"></div>
+              <p class="small muted">Up to 5 songs per visit, one every 20 seconds. Explicit songs are marked <abbr class="e-badge" title="Explicit">E</abbr>.</p>
+            </div>
+            <div id="song-suggest" hidden>
+              <h3>Suggest a song</h3>
+              <p class="small muted" id="suggest-intro">Can't find it, or want me to pick? Suggest one and I'll add it by hand.</p>
+              <form class="suggest-form" id="suggest-form" novalidate>
+                <label>Song and artist <input name="song" maxlength="120" required></label>
+                <label>Your first name (optional) <input name="from" maxlength="40"></label>
+                <label class="hp" aria-hidden="true">Leave empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label>
+                <button class="btn btn-primary" type="submit">Suggest it</button>
+                <p class="small" id="suggest-msg" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
     </section>

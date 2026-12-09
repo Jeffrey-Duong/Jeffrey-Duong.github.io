@@ -70,9 +70,9 @@ Other helpers: add `class="reveal"` to fade in on scroll, `class="tilt"` to tilt
 (caption comes from its `<figcaption>`, otherwise its `alt`). Add `data-no-lightbox` to opt out.
 
 ## Keyboard shortcuts
-`h` Home · `a` About · `c` Capstone · `p` Projects · `g` Playground · `m` Music · `r` Resume · `?` help
+`h` Home · `a` About · `c` Capstone · `p` Projects · `m` Music · `r` Resume · `?` help
 
-Under the sea mode: toggle it in the footer (tug boat, fish, jellyfish, bubbles).
+Under the sea mode: toggle it in the footer (tug boat, fish, jellyfish, bubbles, and the dropper mission sub).
 
 Easter eggs: click the logo gear several times quickly, or type the Konami code (↑ ↑ ↓ ↓ ← → ← → B A).
 
@@ -112,10 +112,32 @@ There is no separate Playground page. `script.js` loads `playground.js` on every
 - Tune it in the `SEA`, `TANK` and `BOX_SEL` constants at the top of `playground.js`. Switch either off with `CONFIG.features.seaMission` / `CONFIG.features.tank` in `script.js`. The tank is off for reduced motion.
 - Any button with `data-dive` switches Under the sea mode on (used on Home).
 
-## Coming in later stages
-- Stage 2: Capstone Project Entry and Reflection
-- Stage 5: Music (`music.js`) and the Spotify Cloudflare Worker (`worker/spotify-worker.js`)
-- Stage 6: Live features (`realtime.js`, Firebase), with security rules documented here
+## Music (Stage 5)
+
+- `music.html` + `music.js`. Every ID and endpoint is in the `MUSIC` block at the top of `music.js`: artist ID, `LATEST_RELEASE_ID`, `TOP_TRACK_ID`, `PLAYLIST_ID`, the Worker endpoints, the Turnstile site key and `BLOCK_EXPLICIT`.
+- The Spotify player loads only when it scrolls near and never autoplays. The vinyl spins while something plays. "Play it" on the top-track card loads that track into the player (Spotify iFrame API).
+- Stats come from `assets/data/music-stats.json`. **Update it by hand once a month** from Spotify for Artists (no scraping, no API calls); `null` shows a dash, and `as_of_date` is shown on the page.
+- "Add to the playlist": search (400 ms debounce, 2+ letters, up to 10 results, E badge), Add with clear states (adding, Added!, already in the playlist, slow down, couldn't add → suggest it instead), a "Recently added" ticker, honeypot, optional Turnstile, and a per-browser limit (one add every 20 s, 5 per visit). With the endpoints empty or unreachable, visitors only see the "Suggest a song" form (Formspree via `SUGGEST_ENDPOINT`, or email).
+- The Spotify secrets live only in the Cloudflare Worker: see `worker/README.md` for the full setup (Spotify app, one-time authorization, deploy, paste the URL).
+
+## Live features (Stage 6)
+
+`realtime.js` adds "N online now" and a visit counter to the footer, live cursors on Home and Music (with a "Show other visitors" toggle in the footer, off by default on touch devices and for reduced motion), and the guestbook on the Contact page. Until Firebase is configured, all of it stays hidden.
+
+**Set up Firebase (free tier):**
+1. https://console.firebase.google.com → Add project.
+2. Build → **Realtime Database** → Create database (locked mode).
+3. Build → **Authentication** → Sign-in method → enable **Anonymous**.
+4. Project settings → Your apps → Web app → copy the config into `CONFIG.realtime.firebase` in `script.js` (apiKey, authDomain, databaseURL, projectId, appId). This web config is public by design: the rules below are what protect the data.
+5. Realtime Database → **Rules** → paste the contents of `database.rules.json` → Publish.
+
+**What the rules enforce:** visitors are anonymous random IDs; each can only write their own presence and cursor entries, with strict field types and sizes; cursors only on the home and music pages; the visit counter can only go up by one; guestbook notes go to `guestbook/pending` (nobody can read it), must be 2 to 140 characters, and each visitor can post at most once every 10 minutes (server-checked through `guestbook/lastPost`). Only `guestbook/approved` is public.
+
+**Approving guestbook notes:** in the Firebase console, open `guestbook/pending`, copy a note's fields (`m`, `n`, `t`) into a new child under `guestbook/approved`, then delete it from pending.
+
+**Privacy:** no IP addresses or names are stored (except what someone chooses to type in the guestbook). Cursor and presence entries are removed when a visitor leaves. The visit counter uses a once-a-day flag in the visitor's own browser.
+
+**Trying it without Firebase:** set `CONFIG.realtime.provider = "local"` and open the site in two tabs: they'll see each other's cursors and count. Switch it back to `"firebase"` before deploying.
 
 ## Collaboration
 - Work on a branch (`git checkout -b stage-2-capstone`), open a pull request, merge into `main`.

@@ -1,0 +1,17 @@
+# Copy to wrangler.toml (it holds no secrets, but keep the real one out of the repo if you prefer).
+name = "spotify-worker"
+main = "spotify-worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+PLAYLIST_ID = "PASTE_PLAYLIST_ID"
+ALLOWED_ORIGIN = "https://jeffrey-duong.github.io,http://127.0.0.1:5500"
+BLOCK_EXPLICIT = "true"
+MAX_PLAYLIST = "300"
+ADDS_PER_HOUR = "5"
+
+# Optional but recommended: a KV namespace for rate limits and the token cache
+# (create it with: npx wrangler kv namespace create RATE, then paste the id)
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "PASTE_KV_ID"
