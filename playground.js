@@ -122,6 +122,8 @@
     sea.el.stats.textContent = `Drops ${sea.drops} · bumps ${sea.bumps}${best ? ` · best ${fmt(best, 1)} s` : ""}`;
   }
 
+  const lastPointer = { x: null, y: null };
+  addEventListener("pointermove", (e) => { lastPointer.x = e.clientX; lastPointer.y = e.clientY; }, { passive: true });
   function startSea() {
     if (features.seaMission === false) return;
     buildSea();
@@ -130,7 +132,9 @@
     showLaunch(false);
     if (sea.active) return;
     sea.active = true;
-    const x = innerWidth * 0.5, y = Math.max(navH() + 80, innerHeight * 0.35);
+    // spawn where the cursor is (or mid-screen), so it's right there as the water comes up
+    const x = lastPointer.x != null ? Math.min(Math.max(lastPointer.x, 40), innerWidth - 40) : innerWidth * 0.5;
+    const y = lastPointer.y != null ? Math.min(Math.max(lastPointer.y, navH() + 40), innerHeight - 40) : Math.max(navH() + 80, innerHeight * 0.35);
     sea.sub = { x, y, vx: 0, vy: 0, face: 1, tilt: 0 };
     sea.target = { x, y }; sea.mode = "mouse"; sea.grace = 1.5;   // no bumps while it's launching
     sea.el.sub.hidden = false;
@@ -299,9 +303,9 @@
   /* ===================================================================
      TANK (normal mode)
      =================================================================== */
-  const TANK = { speed: 52, w: 46, h: 28, shotSpeed: 1400, hitsKey: "jd-tank-hits" };
+  const TANK = { speed: 52, w: 46, h: 28, shotSpeed: 1400, hitsKey: "jd-tank-hits", fall: 80 };   // fall: parachute descent speed (px/s)
   const tank = { built: false, on: false, el: null, svg: null, barrel: null, bubble: null, target: null, box: null, s: 0, lap: 0, ang: 0, flip: 1,
-    jump: null, raf: 0, last: 0, footer: false, footerVisible: false, dir: 1, told: false, idle: 0, pos: { x: -100, y: -100 }, mouse: null, lastScroll: 0, shots: [] };
+    jump: null, chute: null, raf: 0, last: 0, footer: false, footerVisible: false, dir: 1, told: false, idle: 0, pos: { x: -100, y: -100 }, mouse: null, lastScroll: 0, shots: [] };
   const tankSVG = `<svg viewBox="0 0 46 28" aria-hidden="true">
       <g class="tk-barrel"><rect x="21" y="5.4" width="21" height="3.2" rx="1.6" fill="#2B2D2C"/><rect x="38" y="4.6" width="5" height="4.8" rx="1.2" fill="#2B2D2C"/></g>
       <rect x="12" y="2" width="18" height="10" rx="4.5" class="tk-turret"/>
@@ -316,10 +320,11 @@
   function buildTank() {
     if (tank.built) return;
     tank.built = true;
-    layer.insertAdjacentHTML("beforeend", `<div class="tank is-gone">${tankSVG}</div>
+    const chuteSVG = `<svg class="tank-chute" viewBox="0 0 70 62" aria-hidden="true"><path d="M3 26 C3 6 67 6 67 26 C60 21 52 21 46 26 C40 21 30 21 24 26 C18 21 10 21 3 26Z" fill="#E4572E"/><path d="M24 26C26 14 30 9 35 8M46 26C44 14 40 9 35 8" stroke="#F4F1E8" stroke-width="3" fill="none"/><path d="M4 26 27 60M24 26 31 60M46 26 39 60M66 26 43 60" stroke="#2B2D2C" stroke-width="1" fill="none"/></svg>`;
+    layer.insertAdjacentHTML("beforeend", `<div class="tank is-gone">${chuteSVG}${tankSVG}</div>
       <button type="button" class="tank-target" hidden aria-label="Target: click to fire the tank">${targetSVG}</button>
       <div class="tank-bubble" role="note" hidden><button type="button" class="tank-bubble-x" aria-label="Close">×</button><p>Psst! Try <strong>Under the sea mode</strong>. There's a sub down there that needs a pilot.</p><button type="button" class="tank-dive">Dive in</button></div>`);
-    tank.el = $(".tank", layer); tank.svg = $("svg", tank.el); tank.barrel = $(".tk-barrel", tank.el);
+    tank.el = $(".tank", layer); tank.svg = $("svg:not(.tank-chute)", tank.el); tank.barrel = $(".tk-barrel", tank.el);
     tank.bubble = $(".tank-bubble", layer); tank.target = { el: $(".tank-target", layer), box: null, fx: 0.5, down: false, away: 0 };
     $(".tank-dive", layer).addEventListener("click", () => { hideBubble(); if (JD.setOcean) JD.setOcean(true); });
     $(".tank-bubble-x", layer).addEventListener("click", hideBubble);
@@ -335,10 +340,10 @@
   function startTank() {
     if (features.tank === false || reduced()) return;
     buildTank();
-    tank.on = true; tank.box = null; tank.jump = null; tank.idle = 0.6;
+    tank.on = true; tank.box = null; tank.jump = null; tank.chute = null; tank.idle = 0.6;
     if (!tank.raf) { tank.last = 0; tank.raf = requestAnimationFrame(frameTank); }
   }
-  function stopTank() { tank.on = false; if (tank.built) { tank.el.classList.add("is-gone"); tank.bubble.hidden = true; tank.target.el.hidden = true; } }
+  function stopTank() { tank.on = false; if (tank.built) { tank.chute = null; tank.el.classList.remove("is-chuting"); tank.el.classList.add("is-gone"); tank.bubble.hidden = true; tank.target.el.hidden = true; } }
 
   // Point on the outside of a box's perimeter, clockwise from the top-left corner (a = which way is "up" for the tank)
   function perim(r, s) {
@@ -372,6 +377,45 @@
     tank.el.classList.remove("is-gone");
   }
 
+  // Off screen? The tank parachutes in from the top and drifts down until it lands on a card (or the footer)
+  function landingSpots(wantFooter) {
+    const nh = navH(), list = boxes((r) => r.top > nh + 70 && r.top < innerHeight - 20);
+    const foot = $(".site-footer");
+    if (wantFooter && foot) { const r = foot.getBoundingClientRect(); if (r.top < innerHeight - 20) list.push(foot); }
+    return list;
+  }
+  function dropIn(wantFooter) {
+    const spots = landingSpots(wantFooter);
+    if (!spots.length) return false;
+    const foot = $(".site-footer");
+    const aim = wantFooter && spots.includes(foot) ? foot : spots[Math.floor(Math.random() * spots.length)];
+    const r = aim.getBoundingClientRect(), pad = aim === foot ? 70 : 30;
+    const x = r.left + pad + Math.random() * Math.max(1, r.width - 2 * pad);
+    tank.chute = { x0: Math.min(Math.max(x, 40), innerWidth - 40), y: navH() - 24, t: Math.random() * 6, spots, last: new Map(), refresh: 0, wantFooter };
+    tank.box = null; tank.jump = null; tank.ang = 0;
+    tank.el.classList.add("is-chuting"); tank.el.classList.remove("is-landed", "is-gone");
+    return true;
+  }
+  function stepChute(dt) {
+    const c = tank.chute;
+    c.t += dt; c.y += TANK.fall * dt;
+    const x = c.x0 + Math.sin(c.t * 1.4) * 16, sway = Math.sin(c.t * 1.4 + 0.8) * 7;
+    if ((c.refresh -= dt) <= 0) { c.refresh = 0.25; c.spots = landingSpots(c.wantFooter); }
+    const foot = $(".site-footer");
+    for (const el of c.spots) {
+      const r = el.getBoundingClientRect(), d = c.y - r.top, prev = c.last.get(el);
+      c.last.set(el, d);
+      if (prev !== undefined && prev < 0 && d >= 0 && x > r.left + 12 && x < r.right - 12) {   // touched down
+        tank.chute = null; tank.box = el; tank.footer = el === foot; tank.s = x - r.left; tank.lap = 0; tank.dir = 1; tank.ang = 0;
+        tank.el.classList.remove("is-chuting"); tank.el.classList.remove("is-landed"); void tank.el.offsetWidth; tank.el.classList.add("is-landed");
+        draw(x, r.top, 0, 1);
+        return;
+      }
+    }
+    draw(x, c.y, sway, 1);
+    if (c.y > innerHeight + 40) { if (!dropIn(c.wantFooter)) { tank.chute = null; tank.el.classList.remove("is-chuting"); tank.el.classList.add("is-gone"); } }
+  }
+
   function frameTank(now) {
     tank.raf = 0;
     if (!tank.on) return;
@@ -379,7 +423,8 @@
     const foot = $(".site-footer");
     const wantFooter = tank.footerVisible && foot && !tank.told;
 
-    if (tank.jump) {
+    if (tank.chute) stepChute(dt);
+    else if (tank.jump) {
       const j = tank.jump; j.t += dt / j.dur;
       const r = j.el.getBoundingClientRect(), to = j.footer ? { x: r.left + j.s, y: r.top } : perim(r, j.s), p = Math.min(1, j.t), e = ease(p);
       const x = j.from.x + (to.x - j.from.x) * e, y = j.from.y + (to.y - j.from.y) * e - Math.sin(Math.PI * p) * 80;
@@ -395,7 +440,7 @@
         const p = { x: r.left + tank.s, y: r.top };
         draw(p.x, p.y, 0, tank.dir);
         if (tank.footerVisible && !tank.told) showBubble();
-        if (!onScreen(p, 40) && !scrolling()) { tank.box = null; tank.footer = false; tank.bubble.hidden = true; }
+        if (!onScreen(p, 40) && !scrolling()) { tank.box = null; tank.footer = false; tank.bubble.hidden = true; if (!dropIn(false)) tank.el.classList.add("is-gone"); }
       } else {
         tank.s += TANK.speed * dt; tank.lap += TANK.speed * dt;
         const p = perim(r, tank.s);
@@ -405,7 +450,7 @@
         // while you're scrolling the tank just rides along with its card; it only jumps once the page settles
         if (!scrolling()) {
           if (wantFooter) jumpTo(foot, true);
-          else if (!onScreen(p)) { const nb = pickBox(Math.min(Math.max(p.y, navH()), innerHeight), tank.box); if (nb) jumpTo(nb); else { tank.el.classList.add("is-gone"); tank.box = null; } }
+          else if (!onScreen(p)) { tank.box = null; if (!dropIn(false)) tank.el.classList.add("is-gone"); }
           else if (tank.lap > P) { const nb = pickBox(r.top, tank.box); if (nb) jumpTo(nb); else tank.lap = 0; }
         }
       }
@@ -413,8 +458,7 @@
       tank.idle -= dt;
       if (tank.idle <= 0) {
         tank.idle = 0.5;
-        if (wantFooter) jumpTo(foot, true);
-        else { const nb = pickBox(navH()); if (nb) jumpTo(nb); }
+        dropIn(!!wantFooter);
       }
     }
     updateTarget(dt);
@@ -468,7 +512,7 @@
   }
   function updateTarget(dt) {
     const t = tank.target, visibleTank = !tank.el.classList.contains("is-gone");
-    if (!visibleTank || tank.footer) { if (!t.el.hidden && !t.down) t.el.hidden = true; return; }
+    if (!visibleTank || tank.footer || (tank.chute && !t.box)) { if (!t.el.hidden && !t.down) t.el.hidden = true; return; }
     if (!t.box || t.el.hidden) { if (!scrolling() && !t.down) placeTarget(); return; }
     const c = targetCentre();
     t.el.style.transform = `translate(${c.x - 18}px, ${c.y - 16}px)`;
@@ -513,6 +557,11 @@
     else { hideSea(); startTank(); }
   }
   document.addEventListener("jd:ocean", sync);
+  // the dive starts: the tank leaves and the sub is already there, riding in over the wave
+  document.addEventListener("jd:ocean-dive", (e) => {
+    if (!e.detail.on) return;
+    stopTank(); store.set(SEA.parkedKey, "0"); startSea();
+  });
   $$("[data-dive]").forEach(b => b.addEventListener("click", (e) => { e.preventDefault(); if (JD.setOcean) JD.setOcean(true); }));
   sync();
 })();

@@ -392,12 +392,14 @@ function setOcean(on) {
   c.innerHTML = `<div class="dc-wave dc-top">${wave}</div><div class="dc-wave dc-bottom">${wave}</div>` +
     Array.from({ length: 14 }, () => { const s = 6 + Math.random() * 16; return `<span class="dc-bubble" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${s}px;height:${s}px"></span>`; }).join("");
   document.body.appendChild(c);
+  root.classList.add("ocean-switching");
+  document.dispatchEvent(new CustomEvent("jd:ocean-dive", { detail: { on } }));
   // diving: water rises from below; surfacing: it drains away downward
   const enter = on ? "translateY(110%)" : "translateY(-110%)", leave = on ? "translateY(-110%)" : "translateY(110%)";
   c.animate([{ transform: enter }, { transform: "translateY(0)" }], { duration: 430, easing: "cubic-bezier(.55,0,.8,.3)", fill: "forwards" }).finished
     .then(() => { apply(); return new Promise((r) => setTimeout(r, 120)); })
     .then(() => c.animate([{ transform: "translateY(0)" }, { transform: leave }], { duration: 560, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).finished)
-    .finally(() => { c.remove(); oceanSwitching = false; });
+    .finally(() => { c.remove(); oceanSwitching = false; root.classList.remove("ocean-switching"); });
 }
 
 /* =====================================================================

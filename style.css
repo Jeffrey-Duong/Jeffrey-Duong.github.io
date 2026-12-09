@@ -1168,3 +1168,13 @@ html.sea-playing a, html.sea-playing button, html.sea-playing input, html.sea-pl
 .tank-boom b { position: absolute; left: 0; top: -38px; transform: translateX(-50%); white-space: nowrap; font: 700 .8rem var(--font-body); color: #1B1E1C; background: #fff; border: 2px solid #1B1E1C; border-radius: 999px; padding: .15rem .55rem; box-shadow: 2px 2px 0 #1B1E1C; animation: tk-score 1.1s ease-out forwards; }
 @keyframes tk-score { 0% { transform: translate(-50%, 6px) scale(.6); opacity: 0; } 20% { transform: translate(-50%, 0) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -16px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tank-target { display: none !important; } }
+
+/* tank parachute */
+.tank svg.tank-chute { position: absolute; left: -12px; bottom: 22px; width: 70px; height: 62px; max-width: none; opacity: 0; transform-origin: 50% 100%; transform: scale(.2, 0); pointer-events: none; }
+.tank.is-chuting svg.tank-chute { opacity: 1; transform: none; transition: transform .45s cubic-bezier(.2,1.5,.4,1), opacity .2s; }
+.tank.is-landed svg.tank-chute { animation: chute-fold .6s ease-in forwards; }
+@keyframes chute-fold { 0% { opacity: 1; transform: none; } 60% { opacity: 1; transform: translate(14px, 10px) rotate(28deg) scale(.9, .5); } 100% { opacity: 0; transform: translate(26px, 22px) rotate(60deg) scale(.6, .1); } }
+.tank.is-landed svg:not(.tank-chute) { animation: tank-thud .35s ease-out; }
+@keyframes tank-thud { 30% { transform: scaleY(.85) translateY(2px); } }
+/* while the water sweeps in, the sub rides on top of it */
+html.ocean-switching .fun-layer { z-index: 995; }
