@@ -325,10 +325,35 @@
     if (tank.built) return;
     tank.built = true;
     const chuteSVG = `<svg class="tank-chute" viewBox="0 0 70 62" aria-hidden="true"><path d="M3 26 C3 6 67 6 67 26 C60 21 52 21 46 26 C40 21 30 21 24 26 C18 21 10 21 3 26Z" fill="#E4572E"/><path d="M24 26C26 14 30 9 35 8M46 26C44 14 40 9 35 8" stroke="#F4F1E8" stroke-width="3" fill="none"/><path d="M4 26 27 60M24 26 31 60M46 26 39 60M66 26 43 60" stroke="#2B2D2C" stroke-width="1" fill="none"/></svg>`;
-    layer.insertAdjacentHTML("beforeend", `<div class="tank is-gone">${chuteSVG}${tankSVG}</div>
+    layer.insertAdjacentHTML("beforeend", `<div class="tank is-gone" title="Pick me up!">${chuteSVG}${tankSVG}</div><span class="tank-say" hidden></span>
       <button type="button" class="tank-target" hidden aria-label="Target: click to fire the tank">${targetSVG}</button>
       <div class="tank-bubble" role="note" hidden><button type="button" class="tank-bubble-x" aria-label="Close">×</button><p>Psst! Try <strong>Under the sea mode</strong>. There's a sub down there that needs a pilot.</p><button type="button" class="tank-dive">Dive in</button></div>`);
-    tank.el = $(".tank", layer); tank.svg = $("svg:not(.tank-chute)", tank.el); tank.barrel = $(".tk-barrel", tank.el);
+    tank.el = $(".tank", layer); tank.svg = $("svg:not(.tank-chute)", tank.el); tank.say = $(".tank-say", layer);
+    // Grab the tank and drag it anywhere. It complains, then parachutes down when you let go.
+    tank.el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      tank.el.setPointerCapture(e.pointerId);
+      tank.held = { x: tank.pos.x, y: tank.pos.y, vx: 0, lastX: e.clientX, gx: e.clientX, gy: e.clientY, swing: 0, moved: false };
+      tank.chute = null; tank.jump = null; tank.box = null; tank.footer = false; tank.ang = 0;
+      tank.el.classList.remove("is-chuting", "is-landed", "is-gone"); tank.el.classList.add("is-held");
+      tankSay(PICKUP[Math.floor(Math.random() * PICKUP.length)], 99999);
+    });
+    tank.el.addEventListener("pointermove", (e) => {
+      const h = tank.held; if (!h) return;
+      h.vx = e.clientX - h.lastX; h.lastX = e.clientX;
+      if (Math.hypot(e.clientX - h.gx, e.clientY - h.gy) > 4) h.moved = true;
+      h.x = e.clientX; h.y = e.clientY + TANK.h - 4;      // hang from the cursor by the turret
+      tank.mouse = { x: e.clientX, y: e.clientY };
+    });
+    const letGo = () => {
+      const h = tank.held; if (!h) return;
+      tank.held = null; tank.el.classList.remove("is-held");
+      startChute(h.x, h.y);
+      tankSay(DROP[Math.floor(Math.random() * DROP.length)], 1600);
+    };
+    tank.el.addEventListener("pointerup", letGo);
+    tank.el.addEventListener("pointercancel", letGo); tank.barrel = $(".tk-barrel", tank.el);
     tank.bubble = $(".tank-bubble", layer); tank.target = { el: $(".tank-target", layer), box: null, fx: 0.5, down: false, away: 0 };
     $(".tank-dive", layer).addEventListener("click", () => { hideBubble(); if (JD.setOcean) JD.setOcean(true); });
     $(".tank-bubble-x", layer).addEventListener("click", hideBubble);
@@ -341,21 +366,60 @@
     document.addEventListener("visibilitychange", () => { tank.last = 0; });
   }
   function hideBubble() { tank.bubble.hidden = true; tank.told = true; }
+  const PICKUP = ["Ahh!", "Put me down!", "Whoa, whoa!", "Not the treads!", "I'm scared of heights!", "Hey!"];
+  const DROP = ["Wheee!", "Chute out!", "Geronimo!", "Aaaah!"];
+  function tankSay(text, ms = 1400) {
+    if (!tank.say) return;
+    tank.say.textContent = text; tank.say.hidden = false;
+    clearTimeout(tankSay.t); tankSay.t = setTimeout(() => { tank.say.hidden = true; }, ms);
+  }
+  // Parachute down from wherever the tank is (after you drop it)
+  function startChute(x, y) {
+    const spots = landingSpots(false);
+    // steer toward the closest box top below the drop point, so letting go over empty space still lands somewhere
+    let tx = null, best = Infinity;
+    for (const el of spots) {
+      const r = el.getBoundingClientRect(), rad = Math.min(radOf(el), r.width / 2), m = Math.max(20, rad + 8);
+      if (r.top < y + 10 || r.width < 2 * m) continue;
+      const cx = Math.min(Math.max(x, r.left + m), r.right - m), d = Math.hypot(cx - x, (r.top - y) * 0.6);
+      if (d < best) { best = d; tx = cx; }
+    }
+    tank.chute = { x0: Math.min(Math.max(x, 30), innerWidth - 30), tx, y, t: -Math.PI / 2.8, spots, last: new Map(), refresh: 0, wantFooter: false, fast: 1.6 };
+    tank.box = null; tank.jump = null; tank.ang = 0;
+    tank.el.classList.add("is-chuting"); tank.el.classList.remove("is-landed", "is-gone");
+  }
   function startTank() {
     if (features.tank === false || reduced()) return;
     buildTank();
     tank.on = true; tank.box = null; tank.jump = null; tank.chute = null; tank.idle = 0.6;
     if (!tank.raf) { tank.last = 0; tank.raf = requestAnimationFrame(frameTank); }
   }
-  function stopTank() { tank.on = false; if (tank.built) { tank.chute = null; tank.el.classList.remove("is-chuting"); tank.el.classList.add("is-gone"); tank.bubble.hidden = true; tank.target.el.hidden = true; } }
+  function stopTank() { tank.on = false; if (tank.built) { tank.chute = null; tank.held = null; tank.say.hidden = true; tank.el.classList.remove("is-chuting"); tank.el.classList.add("is-gone"); tank.bubble.hidden = true; tank.target.el.hidden = true; } }
 
   // Point on the outside of a box's perimeter, clockwise from the top-left corner (a = which way is "up" for the tank)
-  function perim(r, s) {
-    const w = r.width, h = r.height, P = 2 * (w + h); s = ((s % P) + P) % P;
-    if (s < w) return { x: r.left + s, y: r.top, a: 0 };
-    if (s < w + h) return { x: r.right, y: r.top + (s - w), a: 90 };
-    if (s < 2 * w + h) return { x: r.right - (s - w - h), y: r.bottom, a: 180 };
-    return { x: r.left, y: r.bottom - (s - 2 * w - h), a: 270 };
+  // The card's corner radius, so the tank rounds the corners instead of cutting them
+  const radii = new WeakMap();
+  function radOf(el) {
+    if (!el) return 0;
+    if (!radii.has(el)) { const v = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; radii.set(el, v); }
+    return radii.get(el);
+  }
+  const perimLen = (r, rad) => { rad = Math.max(0, Math.min(rad, r.width / 2, r.height / 2)); return 2 * (r.width + r.height) - 8 * rad + 2 * Math.PI * rad; };
+  // Point on the outside of a box's perimeter, clockwise from the start of the top edge, following rounded corners
+  // (a = which way is "up" for the tank, in degrees)
+  function perim(r, s, rad = 0) {
+    rad = Math.max(0, Math.min(rad, r.width / 2, r.height / 2));
+    const w = r.width - 2 * rad, h = r.height - 2 * rad, q = Math.PI * rad / 2, P = 2 * (w + h) + 4 * q;
+    s = ((s % P) + P) % P;
+    const arc = (cx, cy, from, t) => { const th = (from + 90 * t) * Math.PI / 180; return { x: cx + rad * Math.cos(th), y: cy + rad * Math.sin(th), a: from + 90 + 90 * t }; };
+    if (s < w) return { x: r.left + rad + s, y: r.top, a: 0 };
+    s -= w; if (s < q) return arc(r.right - rad, r.top + rad, -90, s / q);
+    s -= q; if (s < h) return { x: r.right, y: r.top + rad + s, a: 90 };
+    s -= h; if (s < q) return arc(r.right - rad, r.bottom - rad, 0, s / q);
+    s -= q; if (s < w) return { x: r.right - rad - s, y: r.bottom, a: 180 };
+    s -= w; if (s < q) return arc(r.left + rad, r.bottom - rad, 90, s / q);
+    s -= q; if (s < h) return { x: r.left, y: r.bottom - rad - s, a: 270 };
+    s -= h; return arc(r.left + rad, r.top + rad, 180, s / q);
   }
   const onScreen = (p, pad = 10) => p.x > -pad && p.x < innerWidth + pad && p.y > navH() - pad && p.y < innerHeight + pad;
   const scrolling = () => performance.now() - tank.lastScroll < 220;
@@ -375,7 +439,7 @@
     // jump in from wherever the tank is, kept on screen so you can see it leave
     const from = { x: Math.min(Math.max(tank.pos.x, 20), innerWidth - 20), y: Math.min(Math.max(tank.pos.y, navH() + 10), innerHeight - 10) };
     const gone = tank.el.classList.contains("is-gone");
-    const to = footer ? { x: r.left + s, y: r.top } : perim(r, s);
+    const to = footer ? { x: r.left + s, y: r.top } : perim(r, s, radOf(el));
     const dist = gone ? 200 : Math.hypot(to.x - from.x, to.y - from.y);
     tank.jump = { from: gone ? { x: to.x - 90, y: Math.max(navH() + 10, to.y - 140) } : from, el, s, t: 0, footer, dur: Math.min(1.1, Math.max(0.6, dist / 700)) };
     tank.el.classList.remove("is-gone");
@@ -402,17 +466,21 @@
   }
   function stepChute(dt) {
     const c = tank.chute;
-    c.t += dt; c.y += TANK.fall * dt;
+    c.t += dt; c.y += TANK.fall * (c.fast || 1) * dt;
+    if (c.tx != null) c.x0 += Math.max(-110 * dt, Math.min(110 * dt, c.tx - c.x0));
     const x = c.x0 + Math.sin(c.t * 1.4) * 16, sway = Math.sin(c.t * 1.4 + 0.8) * 7;
     if ((c.refresh -= dt) <= 0) { c.refresh = 0.25; c.spots = landingSpots(c.wantFooter); }
     const foot = $(".site-footer");
     for (const el of c.spots) {
       const r = el.getBoundingClientRect(), d = c.y - r.top, prev = c.last.get(el);
       c.last.set(el, d);
-      if (prev !== undefined && prev < 0 && d >= 0 && x > r.left + 12 && x < r.right - 12) {   // touched down
-        tank.chute = null; tank.box = el; tank.footer = el === foot; tank.s = x - r.left; tank.lap = 0; tank.dir = 1; tank.ang = 0;
+      const rad = el === foot ? 0 : Math.min(radOf(el), r.width / 2);
+      if (prev !== undefined && prev < 0 && d >= 0 && x > r.left + 4 && x < r.right - 4) {   // touched down
+        // a treads-width overlap is enough; then settle onto the flat part of the top so it never sits on a rounded corner
+        const lo = r.left + rad + 2, hi = r.right - rad - 2, lx = lo < hi ? Math.min(Math.max(x, lo), hi) : (r.left + r.right) / 2;
+        tank.chute = null; tank.box = el; tank.footer = el === foot; tank.s = el === foot ? lx - r.left : Math.max(0, lx - r.left - rad); tank.lap = 0; tank.dir = 1; tank.ang = 0;
         tank.el.classList.remove("is-chuting"); tank.el.classList.remove("is-landed"); void tank.el.offsetWidth; tank.el.classList.add("is-landed");
-        draw(x, r.top, 0, 1);
+        draw(lx, r.top, 0, 1);
         return;
       }
     }
@@ -427,10 +495,16 @@
     const foot = $(".site-footer");
     const wantFooter = tank.footerVisible && foot && !tank.told;
 
-    if (tank.chute) stepChute(dt);
+    if (tank.held) {
+      const h = tank.held;
+      h.swing += ((-h.vx * 2.2) - h.swing) * Math.min(1, dt * 6); h.vx *= 0.8;
+      const wiggle = reduced() ? 0 : Math.sin(now / 90) * 4;
+      draw(h.x, h.y, Math.max(-40, Math.min(40, h.swing)) + wiggle, 1);
+      if (tank.say.hidden) tankSay(PICKUP[Math.floor(Math.random() * PICKUP.length)], 99999);
+    } else if (tank.chute) stepChute(dt);
     else if (tank.jump) {
       const j = tank.jump; j.t += dt / j.dur;
-      const r = j.el.getBoundingClientRect(), to = j.footer ? { x: r.left + j.s, y: r.top } : perim(r, j.s), p = Math.min(1, j.t), e = ease(p);
+      const r = j.el.getBoundingClientRect(), to = j.footer ? { x: r.left + j.s, y: r.top } : perim(r, j.s, radOf(j.el)), p = Math.min(1, j.t), e = ease(p);
       const x = j.from.x + (to.x - j.from.x) * e, y = j.from.y + (to.y - j.from.y) * e - Math.sin(Math.PI * p) * 80;
       const dir = to.x < j.from.x ? -1 : 1;
       tank.ang += (0 - tank.ang) * Math.min(1, dt * 10);
@@ -447,10 +521,10 @@
         if (!onScreen(p, 40) && !scrolling()) { tank.box = null; tank.footer = false; tank.bubble.hidden = true; if (!dropIn(false)) tank.el.classList.add("is-gone"); }
       } else {
         tank.s += TANK.speed * dt; tank.lap += TANK.speed * dt;
-        const p = perim(r, tank.s);
-        let d = p.a - tank.ang; d = ((d + 540) % 360) - 180; tank.ang += d * Math.min(1, dt * 10);
+        const p = perim(r, tank.s, radOf(tank.box));
+        let d = p.a - tank.ang; d = ((d + 540) % 360) - 180; tank.ang += d * Math.min(1, dt * 14);
         draw(p.x, p.y, tank.ang, 1);
-        const P = 2 * (r.width + r.height);
+        const P = perimLen(r, radOf(tank.box));
         // while you're scrolling the tank just rides along with its card; it only jumps once the page settles
         if (!scrolling()) {
           if (wantFooter) jumpTo(foot, true);
@@ -487,6 +561,7 @@
     let local = aimAngle() - ang;
     if (flip === -1) local = 180 - local;
     tank.barrel.setAttribute("transform", `rotate(${local.toFixed(1)} 21 7)`);
+    if (tank.say && !tank.say.hidden) tank.say.style.transform = `translate(${x}px, ${y - TANK.h - (tank.chute ? 70 : 14)}px) translate(-50%, -100%)`;
     if (!tank.bubble.hidden) tank.bubble.style.transform = `translate(${Math.min(Math.max(x - 40, 8), innerWidth - 268)}px, ${y - TANK.h - 10}px) translateY(-100%)`;
   }
   function showBubble() {

@@ -354,41 +354,60 @@
     },
     {
       "id": "floatplane",
-      "title": "Float Plane Concept",
-      "short": "Extendable floats with wheels, so one plane can land on water or a runway.",
+      "title": "Float Plane: Floats & Landing Gear",
+      "short": "Extendable amphibious floats with retractable wheels and a water rudder, for a team float-jet design.",
       "category": [
         "Design",
         "3D"
       ],
       "skills": [
+        "SolidWorks",
         "CAD",
-        "Concept design"
+        "Mechanisms"
       ],
-      "org": "✏️ add the course or context",
-      "role": "✏️ add your role",
-      "date": "✏️ add dates",
-      "badge": "Concept",
-      "problem": "A float plane can only land on water. Extendable floats with wheels would let it use a runway too.",
+      "org": "APSC 171 team project, UBC",
+      "role": "Float and landing gear designer (team of 6)",
+      "date": "2022",
+      "badge": "Retractable gear",
+      "problem": "Our team designed “not your typical float plane”: a passenger float jet. A normal float plane can only land on water. My part was the floats, so they had to float and plane like a boat hull, but also roll on a runway.",
       "did": [
-        "✏️ Add what you did on this project (the portfolio PDF repeats the aluminium tank text here)."
+        "Modelled the float hull in SolidWorks with a stepped planing bottom.",
+        "Designed retractable landing gear: bow wheels and a main wheel under the step that fold away into the hull for water landings.",
+        "Added a pivoting water rudder at the stern for steering on the water.",
+        "Designed the scissor-style strut frame that mounts each float to the fuselage so the floats can extend, and animated the gear and rudder for the team video."
       ],
       "results": [
-        "Concept model shown in the renders."
+        "The floats became the landing gear of the team’s full float-jet assembly, shown in our final project video."
       ],
       "images": [
         {
           "src": "assets/images/projects/float-plane.jpg",
-          "alt": "Float plane concept render, isometric view"
+          "alt": "My float and strut frame in SolidWorks, isometric view"
+        },
+        {
+          "src": "assets/images/projects/float-plane-assembly.jpg",
+          "alt": "The team's full float-jet assembly on my floats"
         },
         {
           "src": "assets/images/projects/float-plane-side.jpg",
-          "alt": "Float plane concept render, side view"
+          "alt": "Side view of the float with wheels deployed and the water rudder"
         },
         {
           "src": "assets/images/projects/float-plane-top.jpg",
-          "alt": "Float plane concept render, top view"
+          "alt": "Top view of the float and strut frame"
         }
-      ]
+      ],
+      "video": {
+        "src": "assets/videos/float-plane-floats.mp4",
+        "poster": "assets/images/projects/float-plane-floats-poster.jpg",
+        "caption": "From our team video: the wheels deploying, the water rudder turning and the strut frame (silent loop)."
+      },
+      "compare": {
+        "before": "assets/images/projects/float-plane-side.jpg",
+        "after": "assets/images/projects/float-plane-assembly.jpg",
+        "labelBefore": "My float",
+        "labelAfter": "Full assembly"
+      }
     },
     {
       "id": "blender",
