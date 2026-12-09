@@ -919,3 +919,4 @@ html.reduce-motion .yt-loop iframe { pointer-events: auto; }
 .clip video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: var(--radius); background: #111; display: block; }
 .clip figcaption { font-size: .82rem; }
 @media (max-width: 480px) { .clip-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.life-photo video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 3px; display: block; background: #111; }
