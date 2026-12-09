@@ -462,7 +462,7 @@ function initLightbox() {
   const lb = $("#lightbox"), img = $("img", lb), cap = $("figcaption", lb), closeBtn = $(".lb-close", lb);
   let lastFocus = null;
   const close = () => { lb.classList.remove("is-open"); lastFocus?.focus?.(); };
-  const eligible = (el) => el.tagName === "IMG" && !el.closest("[data-no-lightbox], .compare, .scrubber, .lightbox, a, button, .headshot");
+  const eligible = (el) => el.tagName === "IMG" && !el.closest("[data-no-lightbox], .compare, .scrubber, .lightbox, a, button, .headshot, [data-deck]");
 
   $$("img").forEach((el) => { if (eligible(el)) { el.classList.add("zoomable"); el.tabIndex = 0; } });
 
@@ -640,66 +640,76 @@ function initEasterEggs() {
 /* =====================================================================
    HOME ONLY: hero card deck, hero parallax, journey drag
    ===================================================================== */
-/* Hero card deck: click or swipe the front card and it goes to the back */
+/* Card deck (Home hero): click or swipe the front card and it goes to the back.
+   Works on any element with data-deck that holds .deck-card children. */
 function initDeck() {
-  const deck = $("#badge-deck");
-  if (!deck) return;
-  const cards = $$(".deck-card", deck), count = $(".deck-count", deck);
-  let order = cards.map((_, i) => i), busy = false;
-  const layout = () => {
-    order.forEach((ci, pos) => {
-      const c = cards[ci];
-      c.style.setProperty("--i", pos);
-      c.style.zIndex = String(cards.length - pos);
-      c.style.opacity = pos < 3 ? "1" : "0";
-      c.setAttribute("aria-hidden", String(pos !== 0));
-    });
-    if (count) count.textContent = `${order[0] + 1} / ${cards.length}`;
-  };
-  const next = (dir = 1) => {
-    if (busy) return;
-    const front = cards[order[0]];
-    if (prefersReducedMotion()) { order.push(order.shift()); front.style.transform = ""; layout(); return; }
-    busy = true;
-    front.classList.add("is-leaving");
-    front.style.transform = `translateX(${dir * 130}%) rotate(${dir * 12}deg)`;
-    front.style.opacity = "0";
-    setTimeout(() => {
-      order.push(order.shift());
-      front.classList.remove("is-leaving");
-      front.style.transform = "";
-      layout();
-      busy = false;
-    }, 320);
-  };
-  const prev = () => { if (busy) return; order.unshift(order.pop()); layout(); };
+  $$("[data-deck]").forEach((deck) => {
+    const cards = $$(".deck-card", deck);
+    const wrap = deck.parentElement;
+    const count = $(".deck-count", wrap);
+    if (cards.length < 2) return;
+    let order = cards.map((_, i) => i), busy = false;
+    const layout = () => {
+      order.forEach((ci, pos) => {
+        const c = cards[ci];
+        c.style.setProperty("--i", pos);
+        c.style.zIndex = String(cards.length - pos);
+        c.style.opacity = pos < 3 ? "1" : "0";
+        c.setAttribute("aria-hidden", String(pos !== 0));
+        $$("a", c).forEach((a) => (a.tabIndex = pos === 0 ? 0 : -1));
+      });
+      if (count) count.textContent = `${order[0] + 1} / ${cards.length}`;
+    };
+    const next = (dir = 1) => {
+      if (busy) return;
+      const front = cards[order[0]];
+      if (prefersReducedMotion()) { order.push(order.shift()); front.style.transform = ""; layout(); return; }
+      busy = true;
+      front.classList.remove("is-dragging");
+      front.style.transform = `translateX(${dir * 115}%) rotate(${dir * 14}deg)`;
+      front.style.opacity = "0";
+      setTimeout(() => {
+        order.push(order.shift());
+        front.style.transform = "";
+        layout();
+        busy = false;
+      }, 340);
+    };
+    const prev = () => { if (busy) return; order.unshift(order.pop()); layout(); };
 
-  // Drag / swipe the front card
-  let startX = 0, dx = 0, down = false;
-  deck.addEventListener("pointerdown", (e) => { down = true; startX = e.clientX; dx = 0; deck.setPointerCapture(e.pointerId); });
-  deck.addEventListener("pointermove", (e) => {
-    if (!down || busy) return;
-    dx = e.clientX - startX;
-    const front = cards[order[0]];
-    front.classList.add("is-dragging");
-    front.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    // Drag / swipe the front card (links inside the caption still work)
+    let startX = 0, dx = 0, down = false;
+    deck.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("a") || busy) return;
+      down = true; startX = e.clientX; dx = 0;
+      deck.setPointerCapture(e.pointerId);
+    });
+    deck.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      dx = e.clientX - startX;
+      const front = cards[order[0]];
+      front.classList.add("is-dragging");
+      front.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+    });
+    deck.addEventListener("pointerup", () => {
+      if (!down) return;
+      down = false;
+      const front = cards[order[0]];
+      front.classList.remove("is-dragging");
+      if (Math.abs(dx) > 60) next(Math.sign(dx));
+      else if (Math.abs(dx) < 6) next(1);            // a tap or click
+      else front.style.transform = "";               // not far enough: snap back
+    });
+    deck.addEventListener("pointercancel", () => { down = false; const f = cards[order[0]]; f.classList.remove("is-dragging"); f.style.transform = ""; });
+    deck.addEventListener("keydown", (e) => {
+      if (e.target.closest("a")) return;
+      if (["ArrowRight", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); prev(); }
+    });
+    $("[data-deck-next]", wrap)?.addEventListener("click", () => next(1));
+    $("[data-deck-prev]", wrap)?.addEventListener("click", prev);
+    layout();
   });
-  const end = () => {
-    if (!down) return;
-    down = false;
-    const front = cards[order[0]];
-    front.classList.remove("is-dragging");
-    if (Math.abs(dx) > 50) next(Math.sign(dx));
-    else if (Math.abs(dx) < 6) next(1);           // a tap or click
-    else front.style.transform = "";              // not far enough: snap back
-  };
-  deck.addEventListener("pointerup", end);
-  deck.addEventListener("pointercancel", () => { down = false; const f = cards[order[0]]; f.classList.remove("is-dragging"); f.style.transform = ""; });
-  deck.addEventListener("keydown", (e) => {
-    if (["ArrowRight", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); prev(); }
-  });
-  layout();
 }
 
 function initParallax() {

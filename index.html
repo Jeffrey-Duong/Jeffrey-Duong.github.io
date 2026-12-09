@@ -32,19 +32,35 @@
           </div>
         </div>
         <div class="hero-photo reveal from-right">
-          <!-- ✏️ SWAP IMAGE: AUV in the pool (portrait-ish, ~1200×1500) -->
-          <figure class="photo-card" data-parallax>
-            <img src="assets/images/home/hero-auv-pool.jpg" alt="Okanagan Marine Robotics AUV underwater in the test pool">
-            <figcaption class="visually-hidden">The team's AUV during pool testing. I designed its frame and shell in SolidWorks.</figcaption>
-          </figure>
-          <!-- Card deck: click, swipe or use arrow keys. ✏️ Add, remove or reorder .deck-card items. -->
-          <div class="badge-deck" id="badge-deck" tabindex="0" role="group" aria-roledescription="card deck" aria-label="Highlights. Click, swipe or use the arrow keys to see the next card.">
-            <div class="deck-card"><strong>3rd</strong><span>in Canada at<br>RoboSub</span></div>
-            <div class="deck-card"><strong>15th</strong><span>internationally<br>at RoboSub</span></div>
-            <div class="deck-card"><strong>16</strong><span>month co-op<br>at INVISTA</span></div>
-            <div class="deck-card"><strong>~30%</strong><span>fewer filament<br>breaks (est.)</span></div>
-            <div class="deck-card"><strong>Lead</strong><span>AUV dropper<br>design subteam</span></div>
+          <!-- PHOTO DECK: click, swipe or use the arrow keys; the front photo goes to the back.
+               ✏️ Each <figure class="deck-card"> is one card: swap its image, tag, title, line and link. -->
+          <div class="photo-deck" id="photo-deck" data-deck data-parallax tabindex="0" role="group" aria-roledescription="card deck" aria-label="Highlights. Click, swipe or use the arrow keys for the next photo.">
+              <figure class="deck-card">
+                <img src="assets/images/home/hero-auv-pool.jpg" alt="Okanagan Marine Robotics AUV underwater in the test pool" draggable="false">
+                <figcaption class="deck-cap"><span class="tag">Robotics</span><strong>3rd in Canada</strong><span>Marine Robotics AUV at RoboSub · 15th internationally</span><a href="projects.html?project=auv">Details →</a></figcaption>
+              </figure>
+              <figure class="deck-card">
+                <img src="assets/images/home/auv-cad-render.jpg" alt="SolidWorks model of the AUV and its payload dropper" draggable="false">
+                <figcaption class="deck-cap"><span class="tag">Robotics · Lead</span><strong>Dropper design lead</strong><span>Leading a 3-person subteam on the AUV payload dropper</span><a href="projects.html?project=dropper">Details →</a></figcaption>
+              </figure>
+              <figure class="deck-card">
+                <img src="assets/images/home/card-invista-deflector.jpg" alt="Quench air deflector plate designed at INVISTA" draggable="false">
+                <figcaption class="deck-cap"><span class="tag">Co-op</span><strong>16 months at INVISTA</strong><span>Quench air deflector plate · ~30% fewer filament breaks (est.)</span><a href="projects.html?project=invista">Details →</a></figcaption>
+              </figure>
+              <figure class="deck-card">
+                <img src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Kal Tire technicians beside a mining haul truck tire" draggable="false">
+                <figcaption class="deck-cap"><span class="tag">Capstone</span><strong>Kal Tire capstone</strong><span>Mining truck tire cutting tool, Sept 2026 to Apr 2027</span><a href="capstone-entry.html">Details →</a></figcaption>
+              </figure>
+              <figure class="deck-card">
+                <img src="assets/images/projects/supercomposter.jpg" alt="SuperComposter prototype" draggable="false">
+                <figcaption class="deck-cap"><span class="tag">Mechatronics</span><strong>SuperComposter</strong><span>CEO · Arduino, Python and SolidWorks</span><a href="projects.html?project=supercomposter">Details →</a></figcaption>
+              </figure>
+          </div>
+          <div class="deck-nav">
+            <button class="icon-btn" type="button" data-deck-prev aria-label="Previous photo">←</button>
             <span class="deck-count" aria-live="polite">1 / 5</span>
+            <button class="icon-btn" type="button" data-deck-next aria-label="Next photo">→</button>
+            <span class="deck-hint">Swipe or tap the photo</span>
           </div>
         </div>
       </div>
@@ -275,9 +291,9 @@ R = K*u - F;              % reactions</pre>
         </div>
       </section>
 
-      <!-- BEYOND ENGINEERING (music, low-key, never autoplays) -->
+      <!-- BEYOND ENGINEERING (music + a few personal photos, low-key, never autoplays) -->
       <section class="home-section section-tight" data-key="beyond" aria-label="Beyond engineering">
-        <div class="container">
+        <div class="container beyond-row">
           <a class="card beyond reveal" href="music.html">
             <svg class="record" viewBox="0 0 100 100" aria-hidden="true">
               <circle cx="50" cy="50" r="48" fill="#1E1F1E"/>
@@ -292,6 +308,17 @@ R = K*u - F;              % reactions</pre>
               <h3 style="margin-bottom:.2rem">I also make music</h3>
               <p class="muted" style="margin:0">Original tracks on Spotify. <span class="arrow-link">Have a listen</span></p>
             </div>
+          </a>
+          <!-- ✏️ Off-the-clock snapshots: links to the photo wall on About -->
+          <a class="off-clock reveal" data-delay="1" href="about.html#life" aria-label="Off the clock: see more personal photos on the About page">
+            <span class="eyebrow">Off the clock</span>
+            <span class="snaps">
+              <img src="assets/images/life/cat-portrait.jpg" alt="" style="--r:-6deg" data-no-lightbox>
+              <img src="assets/images/life/hockey-team.jpg" alt="" style="--r:4deg" data-no-lightbox>
+              <img src="assets/images/life/fishing-pike.jpg" alt="" style="--r:-3deg" data-no-lightbox>
+              <img src="assets/images/life/campus-friends.jpg" alt="" style="--r:5deg" data-no-lightbox>
+            </span>
+            <span class="muted small">Hockey, fishing, friends and the cat. <span class="arrow-link">More on About</span></span>
           </a>
         </div>
       </section>
