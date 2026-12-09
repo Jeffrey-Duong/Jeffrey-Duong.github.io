@@ -12,14 +12,16 @@ const CONFIG = {
   shortName: "JD",
   tagline: "Mechanical / Mechatronics Engineering, UBC",
   status: "Open to robotics and mechanical roles",
+  updated: "December 2026",   // ✏️ shown in the footer ("Updated ...")
 
   links: {
     linkedin: "https://www.linkedin.com/in/jeffrey-duong-ubc/",
     spotify:  "https://open.spotify.com/artist/0BN1T49jfRbf4eMqJtS5R1",
     github:   "https://github.com/Jeffrey-Duong",            // your GitHub profile
-    matlabSource: "https://github.com/Jeffrey-Duong/fem-solver", // ✏️ TODO: confirm the MATLAB solver repo name
+    matlabSource: "assets/docs/fem_solver.m",   // ✏️ the original MATLAB script (swap for a GitHub repo link if you make one)
     email:    "jeffrey.duong49@gmail.com",                          // ✏️ shown on the site (no phone number anywhere)
-    resumePdf: "assets/docs/Jeffrey_Duong_Resume.pdf",              // ✏️ swap in your web resume PDF (same filename)
+    resumePdf: "assets/docs/Jeffrey_Duong_Resume.pdf",              // ✏️ web resume (no phone number); replace the file, keep the name
+    formspree: "",   // ✏️ contact form: paste your Formspree endpoint, e.g. "https://formspree.io/f/abcdwxyz". Empty = the form opens the visitor's email app instead
   },
 
   // Feature switches. Set to false to turn a feature off site-wide.
@@ -27,7 +29,17 @@ const CONFIG = {
     bubbleCursor: true,
     submarine: true,
     easterEggs: true,
-    realtime: false,   // Stage 6: live cursors, presence, visit counter, guestbook (realtime.js)
+    seaMission: true,  // Under the sea mode: the AUV follows your cursor, find the drop zone (playground.js)
+    tank: true,        // normal mode: a little tank drives around the cards (playground.js)
+    realtime: true,    // Stage 6: live cursors, presence, visit counter, guestbook (realtime.js). Stays hidden until the Firebase config below is filled in
+  },
+
+  // ✏️ Live features (realtime.js). The Firebase web config is public by design: security comes from the
+  // database rules in database.rules.json (see README). Never put admin keys or service accounts here.
+  realtime: {
+    provider: "firebase",   // "firebase", or "local" to try the features between tabs of one browser (no server)
+    firebase: { apiKey: "", authDomain: "", databaseURL: "", projectId: "", appId: "" },
+    cursorPages: ["home", "music"],   // live cursors only here (never on Capstone or Resume)
   },
 
   // Keyboard shortcuts (press "?" on any page to see them)
@@ -36,7 +48,6 @@ const CONFIG = {
     a: { href: "about.html",          label: "About" },
     c: { href: "capstone-entry.html", label: "Capstone" },
     p: { href: "projects.html",       label: "Projects" },
-    g: { href: "playground.html",     label: "Playground" },
     m: { href: "music.html",          label: "Music" },
     r: { href: "resume.html",         label: "Resume" },
   },
@@ -52,7 +63,6 @@ const NAV = [
   { id: "projects-group", label: "Projects", children: [
       { id: "projects", label: "All Projects", href: "projects.html" },
       { id: "solver",   label: "FEM Solver",   href: "solver.html" } ] },
-  { id: "playground", label: "Playground", href: "playground.html" },
   { id: "music",      label: "Music",      href: "music.html" },
   { id: "resume",     label: "Resume",     href: "resume.html" },
   { id: "contact",    label: "Contact",    href: "contact.html" },
@@ -67,9 +77,28 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 // localStorage can throw (private mode, blocked storage), so always wrap it.
 let konamiPos = 0; // shared so the Konami code's final "a" doesn't trigger the About shortcut
 
+// Preferences also ride along in window.name, which survives page-to-page navigation in the same tab.
+// That keeps dark mode etc. consistent where localStorage is blocked or not shared between pages.
+const tabPrefs = {
+  read() { try { return (window.name || "").startsWith("jdprefs:") ? JSON.parse(window.name.slice(8)) : {}; } catch { return {}; } },
+  write(key, value) {
+    try {
+      if (window.name && !window.name.startsWith("jdprefs:")) return; // window.name belongs to someone else here
+      const p = this.read(); p[key] = value; window.name = "jdprefs:" + JSON.stringify(p);
+    } catch { /* ignore */ }
+  },
+};
 const store = {
-  get(key, fallback = null) { try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable: ignore */ } },
+  get(key, fallback = null) {
+    let v = null;
+    try { v = localStorage.getItem(key); } catch { /* storage unavailable */ }
+    if (v === null) v = tabPrefs.read()[key] ?? null;
+    return v === null ? fallback : v;
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* storage unavailable: ignore */ }
+    tabPrefs.write(key, value);
+  },
 };
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -169,7 +198,7 @@ function buildFooter() {
         </div>
       </div>
       <div class="footer-col">
-        <h4>Explore</h4>
+        <h2 class="footer-h">Explore</h2>
         <ul>
           <li><a href="capstone-entry.html">Capstone</a></li>
           <li><a href="projects.html">Projects</a></li>
@@ -179,9 +208,10 @@ function buildFooter() {
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Settings</h4>
+        <h2 class="footer-h">Settings</h2>
         <ul>
           <li><label class="toggle"><input type="checkbox" id="ocean-toggle"> Under the sea mode</label></li>
+          <li><label class="toggle"><input type="checkbox" id="fun-toggle"> Playful extras (tank, bubbles)</label></li>
           <!-- Stage 6 (realtime.js) un-hides this toggle when live features are on -->
           <li hidden id="visitors-toggle-row"><label class="toggle"><input type="checkbox" id="visitors-toggle" checked> Show other visitors</label></li>
           <li><button class="toggle" id="footer-help" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;">Keyboard shortcuts <kbd>?</kbd></button></li>
@@ -189,7 +219,7 @@ function buildFooter() {
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© ${year} ${CONFIG.name}</span>
+      <span>© ${year} ${CONFIG.name}${CONFIG.updated ? ` · Updated ${CONFIG.updated}` : ""}</span>
       <span class="footer-live">
         <!-- Stage 6 fills and un-hides these two -->
         <span id="online-count" hidden><span class="live-dot"></span><span class="n">0</span> online now</span>
@@ -334,11 +364,11 @@ function initTheme() {
   const saved = store.get("jd-theme");
   const initial = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const apply = (t) => {
-    root.dataset.theme = t;
+    root.dataset.jdTheme = t; // own attribute: hosts like the claude.ai viewer set data-theme themselves
     if (btn) { btn.innerHTML = t === "dark" ? ICONS.sun : ICONS.moon; btn.setAttribute("aria-pressed", String(t === "dark")); }
   };
   apply(initial);
-  btn?.addEventListener("click", () => { const t = root.dataset.theme === "dark" ? "light" : "dark"; apply(t); store.set("jd-theme", t); });
+  btn?.addEventListener("click", () => { const t = root.dataset.jdTheme === "dark" ? "light" : "dark"; apply(t); store.set("jd-theme", t); });
 
   // Under the sea mode (footer toggle)
   const oc = $("#ocean-toggle");
@@ -347,12 +377,52 @@ function initTheme() {
   if (ocOn) initOcean();
   if (oc) {
     oc.checked = ocOn;
-    oc.addEventListener("change", () => {
-      root.dataset.ocean = oc.checked ? "on" : "off";
-      store.set("jd-ocean", oc.checked ? "on" : "off");
-      if (oc.checked) initOcean();
+    oc.addEventListener("change", () => setOcean(oc.checked));
+  }
+
+  // Playful extras (the tank and the bubble cursor). On by default; one click turns them off site-wide.
+  const fun = $("#fun-toggle");
+  root.dataset.fun = store.get("jd-fun") === "off" ? "off" : "on";
+  if (fun) {
+    fun.checked = root.dataset.fun === "on";
+    fun.addEventListener("change", () => {
+      root.dataset.fun = fun.checked ? "on" : "off";
+      store.set("jd-fun", root.dataset.fun);
+      document.dispatchEvent(new CustomEvent("jd:fun", { detail: { on: fun.checked } }));
     });
   }
+}
+// Switch Under the sea mode on or off from anywhere (the footer toggle, the tank's "Dive in" button, [data-dive] buttons).
+// A wave of water sweeps across the screen and the mode changes while it covers the page.
+let oceanSwitching = false;
+function setOcean(on) {
+  const root = document.documentElement;
+  const oc = $("#ocean-toggle");
+  const apply = () => {
+    root.dataset.ocean = on ? "on" : "off";
+    store.set("jd-ocean", on ? "on" : "off");
+    if (on) initOcean();
+    if (oc) oc.checked = on;
+    document.dispatchEvent(new CustomEvent("jd:ocean", { detail: { on } }));
+  };
+  if ((root.dataset.ocean === "on") === on || oceanSwitching) { if (oc) oc.checked = root.dataset.ocean === "on"; return; }
+  if (prefersReducedMotion() || !document.body.animate) { apply(); return; }
+  oceanSwitching = true;
+  const c = document.createElement("div");
+  c.className = "dive-curtain";
+  c.setAttribute("aria-hidden", "true");
+  const wave = `<svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 20 Q 75 0 150 20 T 300 20 T 450 20 T 600 20 T 750 20 T 900 20 T 1050 20 T 1200 20 V40 H0Z"/></svg>`;
+  c.innerHTML = `<div class="dc-wave dc-top">${wave}</div><div class="dc-wave dc-bottom">${wave}</div>` +
+    Array.from({ length: 14 }, () => { const s = 6 + Math.random() * 16; return `<span class="dc-bubble" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${s}px;height:${s}px"></span>`; }).join("");
+  document.body.appendChild(c);
+  root.classList.add("ocean-switching");
+  document.dispatchEvent(new CustomEvent("jd:ocean-dive", { detail: { on } }));
+  // diving: water rises from below; surfacing: it drains away downward
+  const enter = on ? "translateY(110%)" : "translateY(-110%)", leave = on ? "translateY(-110%)" : "translateY(110%)";
+  c.animate([{ transform: enter }, { transform: "translateY(0)" }], { duration: 430, easing: "cubic-bezier(.55,0,.8,.3)", fill: "forwards" }).finished
+    .then(() => { apply(); return new Promise((r) => setTimeout(r, 120)); })
+    .then(() => c.animate([{ transform: "translateY(0)" }, { transform: leave }], { duration: 560, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).finished)
+    .finally(() => { c.remove(); oceanSwitching = false; root.classList.remove("ocean-switching"); });
 }
 
 /* =====================================================================
@@ -462,7 +532,7 @@ function initLightbox() {
   const lb = $("#lightbox"), img = $("img", lb), cap = $("figcaption", lb), closeBtn = $(".lb-close", lb);
   let lastFocus = null;
   const close = () => { lb.classList.remove("is-open"); lastFocus?.focus?.(); };
-  const eligible = (el) => el.tagName === "IMG" && !el.closest("[data-no-lightbox], .compare, .scrubber, .lightbox, a, button, .headshot");
+  const eligible = (el) => el.tagName === "IMG" && !el.closest("[data-no-lightbox], .compare, .scrubber, .lightbox, a, button, .headshot, [data-deck], .yt-loop");
 
   $$("img").forEach((el) => { if (eligible(el)) { el.classList.add("zoomable"); el.tabIndex = 0; } });
 
@@ -589,6 +659,8 @@ function initBubbles() {
   document.addEventListener("pointermove", (e) => {
     const now = performance.now();
     if (now - last < 70) return; // throttle: ~14 bubbles per second max
+    if (e.target.closest && e.target.closest(".fem-stage")) return; // keep the solver canvas clean
+    if (document.documentElement.dataset.fun === "off") return;        // playful extras switched off
     last = now;
     const b = document.createElement("span");
     const s = 6 + Math.random() * 8;
@@ -640,66 +712,143 @@ function initEasterEggs() {
 /* =====================================================================
    HOME ONLY: hero card deck, hero parallax, journey drag
    ===================================================================== */
-/* Hero card deck: click or swipe the front card and it goes to the back */
+/* Card deck (Home hero): click or swipe the front card and it goes to the back.
+   Works on any element with data-deck that holds .deck-card children. */
 function initDeck() {
-  const deck = $("#badge-deck");
-  if (!deck) return;
-  const cards = $$(".deck-card", deck), count = $(".deck-count", deck);
-  let order = cards.map((_, i) => i), busy = false;
-  const layout = () => {
-    order.forEach((ci, pos) => {
-      const c = cards[ci];
-      c.style.setProperty("--i", pos);
-      c.style.zIndex = String(cards.length - pos);
-      c.style.opacity = pos < 3 ? "1" : "0";
-      c.setAttribute("aria-hidden", String(pos !== 0));
-    });
-    if (count) count.textContent = `${order[0] + 1} / ${cards.length}`;
-  };
-  const next = (dir = 1) => {
-    if (busy) return;
-    const front = cards[order[0]];
-    if (prefersReducedMotion()) { order.push(order.shift()); front.style.transform = ""; layout(); return; }
-    busy = true;
-    front.classList.add("is-leaving");
-    front.style.transform = `translateX(${dir * 130}%) rotate(${dir * 12}deg)`;
-    front.style.opacity = "0";
-    setTimeout(() => {
-      order.push(order.shift());
-      front.classList.remove("is-leaving");
-      front.style.transform = "";
-      layout();
-      busy = false;
-    }, 320);
-  };
-  const prev = () => { if (busy) return; order.unshift(order.pop()); layout(); };
+  $$("[data-deck]").forEach((deck) => {
+    const cards = $$(".deck-card", deck);
+    const wrap = deck.parentElement;
+    const count = $(".deck-count", wrap);
+    if (cards.length < 2) return;
+    let order = cards.map((_, i) => i), busy = false;
+    const layout = () => {
+      order.forEach((ci, pos) => {
+        const c = cards[ci];
+        c.style.setProperty("--i", pos);
+        c.style.zIndex = String(cards.length - pos);
+        c.style.opacity = pos < 3 ? "1" : "0";
+        c.setAttribute("aria-hidden", String(pos !== 0));
+        $$("a", c).forEach((a) => (a.tabIndex = pos === 0 ? 0 : -1));
+      });
+      if (count) count.textContent = `${order[0] + 1} / ${cards.length}`;
+    };
+    const next = (dir = 1) => {
+      if (busy) return;
+      const front = cards[order[0]];
+      if (prefersReducedMotion()) { order.push(order.shift()); front.style.transform = ""; layout(); return; }
+      busy = true;
+      front.classList.remove("is-dragging");
+      front.style.transform = `translateX(${dir * 115}%) rotate(${dir * 14}deg)`;
+      front.style.opacity = "0";
+      setTimeout(() => {
+        order.push(order.shift());
+        front.style.transform = "";
+        layout();
+        busy = false;
+      }, 340);
+    };
+    const prev = () => { if (busy) return; order.unshift(order.pop()); layout(); };
 
-  // Drag / swipe the front card
-  let startX = 0, dx = 0, down = false;
-  deck.addEventListener("pointerdown", (e) => { down = true; startX = e.clientX; dx = 0; deck.setPointerCapture(e.pointerId); });
-  deck.addEventListener("pointermove", (e) => {
-    if (!down || busy) return;
-    dx = e.clientX - startX;
-    const front = cards[order[0]];
-    front.classList.add("is-dragging");
-    front.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    // Drag / swipe the front card (links inside the caption still work)
+    let startX = 0, dx = 0, down = false;
+    deck.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("a") || busy) return;
+      down = true; startX = e.clientX; dx = 0;
+      deck.setPointerCapture(e.pointerId);
+    });
+    deck.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      dx = e.clientX - startX;
+      const front = cards[order[0]];
+      front.classList.add("is-dragging");
+      front.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+    });
+    deck.addEventListener("pointerup", () => {
+      if (!down) return;
+      down = false;
+      const front = cards[order[0]];
+      front.classList.remove("is-dragging");
+      if (Math.abs(dx) > 60) next(Math.sign(dx));
+      else if (Math.abs(dx) < 6) next(1);            // a tap or click
+      else front.style.transform = "";               // not far enough: snap back
+    });
+    deck.addEventListener("pointercancel", () => { down = false; const f = cards[order[0]]; f.classList.remove("is-dragging"); f.style.transform = ""; });
+    deck.addEventListener("keydown", (e) => {
+      if (e.target.closest("a")) return;
+      if (["ArrowRight", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); prev(); }
+    });
+    $("[data-deck-next]", wrap)?.addEventListener("click", () => next(1));
+    $("[data-deck-prev]", wrap)?.addEventListener("click", prev);
+    layout();
   });
-  const end = () => {
-    if (!down) return;
-    down = false;
-    const front = cards[order[0]];
-    front.classList.remove("is-dragging");
-    if (Math.abs(dx) > 50) next(Math.sign(dx));
-    else if (Math.abs(dx) < 6) next(1);           // a tap or click
-    else front.style.transform = "";              // not far enough: snap back
+}
+
+/* About: filter the Off the clock photo wall */
+function initLifeFilter() {
+  const btns = $$("[data-life]"), more = $("#life-more");
+  if (!btns.length) return;
+  let filter = "all", expanded = false;
+  const apply = () => {
+    $$(".life-photo").forEach((p) => {
+      const match = filter === "all" || p.dataset.tag === filter;
+      p.hidden = !match || (filter === "all" && !expanded && p.classList.contains("is-extra"));
+    });
+    if (more) more.parentElement.hidden = filter !== "all" || expanded;
   };
-  deck.addEventListener("pointerup", end);
-  deck.addEventListener("pointercancel", () => { down = false; const f = cards[order[0]]; f.classList.remove("is-dragging"); f.style.transform = ""; });
-  deck.addEventListener("keydown", (e) => {
-    if (["ArrowRight", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); prev(); }
+  btns.forEach((b) => b.addEventListener("click", () => {
+    filter = b.dataset.life;
+    btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    apply();
+  }));
+  more?.addEventListener("click", () => { expanded = true; apply(); initReveal(); });
+  apply();
+}
+
+/* YouTube loops (Blender): thumbnail first, then a muted looping player while on screen.
+   <div class="yt-loop" data-yt="VIDEO_ID" data-title="..."></div>  (reduced motion: click to play) */
+function initYouTubeLoops(root = document) {
+  const boxes = $$(".yt-loop", root).filter((b) => !b.dataset.ready);
+  boxes.forEach((b) => { b.dataset.ready = "1"; });
+  if (!boxes.length) return;
+  const src = (id, auto) => `https://www.youtube-nocookie.com/embed/${id}?${auto ? "autoplay=1&mute=1&controls=0" : "autoplay=1&controls=1"}&loop=1&playlist=${id}&rel=0&playsinline=1&modestbranding=1&enablejsapi=1`;
+  const cmd = (f, func) => { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); } catch { /* ignore */ } };
+  boxes.forEach((box) => {
+    const id = box.dataset.yt, title = box.dataset.title || "Animation";
+    box.innerHTML = `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${title}" loading="lazy" data-no-lightbox><span class="yt-play" aria-hidden="true">▶</span>`;
+    const load = (auto) => {
+      if ($("iframe", box)) return $("iframe", box);
+      box.insertAdjacentHTML("beforeend", `<iframe src="${src(id, auto)}" title="${title}" allow="autoplay; encrypted-media; picture-in-picture" loading="lazy"></iframe>`);
+      box.classList.add("is-playing");
+      return $("iframe", box);
+    };
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+      box.tabIndex = 0; box.setAttribute("role", "button"); box.setAttribute("aria-label", `Play ${title}`);
+      const go = (e) => { e.preventDefault(); load(false); };
+      box.addEventListener("click", go);
+      box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") go(e); });
+      return;
+    }
+    new IntersectionObserver((entries) => entries.forEach((en) => {
+      const f = $("iframe", box);
+      if (en.isIntersecting) { if (f) cmd(f, "playVideo"); else load(true); }
+      else if (f) cmd(f, "pauseVideo");
+    }), { threshold: 0.5 }).observe(box);
   });
-  layout();
+}
+
+/* Short silent clips: <video muted loop playsinline data-inview-play> plays while on screen, pauses off screen.
+   With reduced motion it shows the poster and normal controls instead. */
+function initInViewVideos() {
+  const vids = $$("video[data-inview-play]");
+  if (!vids.length) return;
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) { vids.forEach((v) => (v.controls = true)); return; }
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    const v = en.target;
+    if (en.isIntersecting) { v.preload = "auto"; v.play().catch(() => (v.controls = true)); }
+    else v.pause();
+  }), { threshold: 0.4 });
+  vids.forEach((v) => io.observe(v));
 }
 
 function initParallax() {
@@ -1027,6 +1176,9 @@ function boot() {
   initBubbles();
   initEasterEggs();
   initDeck();
+  initLifeFilter();
+  initYouTubeLoops();
+  initInViewVideos();
   initParallax();
   initJourney();
   initTrussAnim();
@@ -1036,4 +1188,16 @@ function boot() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
 // Shared helpers for page scripts (solver.js, music.js, playground.js, realtime.js)
-window.JD = { CONFIG, store, $, $$, prefersReducedMotion, isTouch, initTilt, initCompare, initHotspots, initScrubbers, initCounters, initReveal };
+window.JD = { CONFIG, store, $, $$, prefersReducedMotion, isTouch, setOcean, initYouTubeLoops, initTilt, initCompare, initHotspots, initScrubbers, initCounters, initReveal };
+
+// Live features (Stage 6): only when switched on; anything missing just hides them
+if (CONFIG.features.realtime) {
+  const loadRt = () => { const s = document.createElement("script"); s.src = "realtime.js"; s.defer = true; document.body.appendChild(s); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadRt); else loadRt();
+}
+
+// The playground (dropper mission in Under the sea mode, the tank in normal mode) runs on every page
+if (CONFIG.features.seaMission || CONFIG.features.tank) {
+  const loadFun = () => { const s = document.createElement("script"); s.src = "playground.js"; s.defer = true; document.body.appendChild(s); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadFun); else loadFun();
+}

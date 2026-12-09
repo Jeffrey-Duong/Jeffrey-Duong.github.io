@@ -4,27 +4,144 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FEM Solver · Jeffrey Duong</title>
-  <meta name="description" content="Draw a structure, apply loads and supports, and see how it deforms.">
+  <meta name="description" content="An interactive 2D truss and frame finite element solver: draw a structure, pull on it, watch it bend, then break it.">
+  <link rel="canonical" href="https://jeffrey-duong.github.io/solver.html">
+  <meta name="theme-color" content="#F9F8F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B1E1C" media="(prefers-color-scheme: dark)">
+  <!-- Share previews (LinkedIn, iMessage, Slack...). ✏️ If the site moves, update these URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeffrey Duong">
+  <meta property="og:title" content="FEM Solver · Jeffrey Duong">
+  <meta property="og:description" content="An interactive 2D truss and frame finite element solver: draw a structure, pull on it, watch it bend, then break it.">
+  <meta property="og:url" content="https://jeffrey-duong.github.io/solver.html">
+  <meta property="og:image" content="https://jeffrey-duong.github.io/assets/images/og-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeffrey Duong, Mechanical / Mechatronics Engineering, UBC, with the Marine Robotics AUV">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;if(localStorage.getItem("jd-ocean")==="on")document.documentElement.dataset.ocean="on";}catch(e){}</script>
+  <script>(function(){var d=document.documentElement,p={};try{if((window.name||"").indexOf("jdprefs:")===0)p=JSON.parse(window.name.slice(8))}catch(e){}function g(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return v!==null?v:(p[k]!==undefined?p[k]:null)}d.dataset.jdTheme=g("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(g("jd-ocean")==="on")d.dataset.ocean="on";d.dataset.mode=g("jd-cap-mode")||"plain";})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="solver.js" defer></script>
 </head>
 <body data-page="solver">
   <div id="site-header"></div>
   <main id="main">
-    <!-- STUB: this page is built in Stage 4. -->
-    <section class="section stub">
-      <div class="container reveal">
-        <span class="eyebrow">Coming soon</span>
-        <h1 style="font-size:clamp(3rem,9vw,6.5rem)">FEM Solver</h1>
-        <p class="lead" style="margin-inline:auto">Draw a structure, apply loads and supports, and see how it deforms.</p>
-        <div class="btn-row" style="justify-content:center">
-          <a class="btn btn-primary" href="index.html">Back to home</a>
-          <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+    <section class="fem-hero">
+      <div class="container">
+        <span class="eyebrow">Interactive · Finite element analysis</span>
+        <h1 style="font-size:clamp(3rem,9vw,6.5rem)">Bend it, break it</h1>
+        <p class="lead">A 2D truss and frame solver I first wrote in MATLAB, rebuilt to run in your browser. Draw a structure, pull on it, and watch it bend. <span class="t-blue">Blue</span> members are being stretched, <span class="t-red">red</span> ones are being squeezed.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="#fem-app" data-preset-link="challenge">Try the bridge challenge</a>
+          <a class="btn" href="#fem-how">How it works</a>
+          <a class="btn" href="assets/docs/fem_solver.m" data-matlab-link target="_blank" rel="noopener">Original MATLAB code</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" aria-label="Solver">
+      <div class="container fem-container">
+        <h2 class="visually-hidden">Solver</h2>
+        <div class="fem-app" id="fem-app">
+          <div class="fem-toolbar" role="toolbar" aria-label="Solver tools">
+            <div class="fem-tools" id="fem-tools"></div>
+            <div class="fem-group">
+              <label class="fem-select"><span class="visually-hidden">Preset</span><select id="fem-preset" aria-label="Preset structure"></select></label>
+              <button type="button" class="fem-icon-btn" id="fem-undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+              <button type="button" class="fem-icon-btn" id="fem-redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+              <button type="button" class="fem-icon-btn" id="fem-zoom-out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+              <button type="button" class="fem-icon-btn" id="fem-zoom-in" title="Zoom in (or Ctrl + scroll)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+              <button type="button" class="fem-icon-btn" id="fem-fit" title="Fit to screen" aria-label="Fit to screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+            </div>
+          </div>
+
+          <div class="fem-body">
+            <div class="fem-stage" id="fem-stage" data-tool="move">
+              <svg id="fem-svg" role="img" aria-label="Structure drawing. Use the tools above, or the panel to edit by number." data-no-lightbox>
+                <g id="fem-layer"></g>
+              </svg>
+              <div class="fem-tooltip" id="fem-tooltip" hidden></div>
+              <div class="fem-result-pop" id="fem-result-pop" role="status" hidden></div>
+              <p class="fem-tip" id="fem-tip"></p>
+              <div class="fem-legend" aria-hidden="true">
+                <span class="lg-t">tension</span><span class="lg-c">compression</span><span class="lg-l">load</span><span class="lg-r">reaction</span>
+              </div>
+            </div>
+
+            <aside class="fem-panel" aria-label="Results and inspector">
+              <div class="fem-status" id="fem-status" aria-live="polite"></div>
+              <dl class="fem-stats" id="fem-stats"></dl>
+              <button type="button" class="btn btn-primary fem-test-btn" id="fem-test">Load test: push it until it breaks</button>
+              <div class="fem-challenge" id="fem-challenge" hidden></div>
+              <div class="fem-inspector" id="fem-inspector"></div>
+            </aside>
+          </div>
+
+          <div class="fem-controls">
+            <label class="fem-check"><input type="checkbox" data-opt="deformed"> Deformed shape</label>
+            <label class="fem-check"><input type="checkbox" data-opt="wiggle"> Wiggle</label>
+            <label class="fem-check"><input type="checkbox" data-opt="numbers"> Numbers</label>
+            <label class="fem-check"><input type="checkbox" data-opt="reactions"> Reactions</label>
+            <label class="fem-select">Colour by
+              <select data-opt="color"><option value="force">Tension / compression</option><option value="util">How close to failing</option></select>
+            </label>
+            <label class="fem-range">Exaggerate <input type="range" min="0" max="4" step="0.1" data-opt="exag"> <output id="fem-exag-out">—</output></label>
+            <label class="fem-range">Loads <input type="range" min="0" max="3" step="0.05" data-opt="loadMult"> <output id="fem-mult-out">×1</output></label>
+          </div>
+          <p class="visually-hidden" id="fem-live" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container fem-container">
+        <details class="fem-details" open>
+          <summary><h2>The numbers</h2><span>Displacements, reactions and member forces for whatever is on the canvas.</span></summary>
+          <div class="btn-row fem-export">
+            <button type="button" class="btn btn-sm" id="fem-copy-matlab">Copy as MATLAB input</button>
+            <button type="button" class="btn btn-sm" id="fem-show-console">Show MATLAB-style output</button>
+            <button type="button" class="btn btn-sm" id="fem-copy-csv">Copy member forces (CSV)</button>
+            <button type="button" class="btn btn-sm" id="fem-copy-link">Copy share link</button>
+          </div>
+          <textarea class="fem-export-text" id="fem-export-text" rows="10" readonly hidden aria-label="Export text"></textarea>
+          <div class="fem-tables" id="fem-tables"></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section fem-how" id="fem-how">
+      <div class="container fem-container">
+        <span class="eyebrow">Under the hood</span>
+        <h2>How it works</h2>
+        <div class="fem-how-grid">
+          <ol class="fem-steps">
+            <li><strong>Number the unknowns.</strong> Every node can slide in x and y. Nodes touched by a frame member can also rotate, so they get a third degree of freedom. Truss-only nodes are hinges and don't.</li>
+            <li><strong>Build each member's stiffness.</strong> A truss member only resists stretching (EA/L). A frame member also resists bending (12EI/L³, 6EI/L², 4EI/L). Each one is rotated from its own axis into global x–y.</li>
+            <li><strong>Add them up.</strong> All the member matrices go into one big global stiffness matrix <b>K</b>. The loads go into a force vector <b>F</b>.</li>
+            <li><strong>Hold it down.</strong> Supports lock some unknowns. Rollers on a slope rotate that node's axes first, so the roller blocks motion normal to the slope only.</li>
+            <li><strong>Solve K·d = F.</strong> If the matrix is singular the structure is a mechanism. Instead of a cryptic warning, the page shows you the motion it's free to make.</li>
+            <li><strong>Work backwards.</strong> Displacements give the member forces (f = k·T·d), the reactions, and the bent shape (cubic Hermite curves for frames).</li>
+          </ol>
+          <div class="fem-eq" aria-hidden="true">
+            <div class="fem-eq-big">K · d = F</div>
+            <p>stiffness × displacement = force</p>
+            <p class="fem-note">The capacity check (and the load test) is a simplified extra I added for the browser version: axial plus bending stress against yield, and Euler buckling for members in compression. Section and material values are rounded. Fine for playing, not for designing a real bridge.</p>
+          </div>
+        </div>
+
+        <div class="fem-verify" id="fem-verify">
+          <h3>Checked against the original</h3>
+          <p>The engine in this page is a line-for-line port of my MATLAB script. Below, the test case from that script is solved by this page and compared with the reference output from the same equations run outside the browser.</p>
+          <p data-verify-result>Checking…</p>
+          <div class="fem-verify-cols">
+            <div><h4>This page</h4><pre data-verify-js></pre></div>
+            <div><h4>Reference</h4><pre data-verify-ref></pre></div>
+          </div>
         </div>
       </div>
     </section>

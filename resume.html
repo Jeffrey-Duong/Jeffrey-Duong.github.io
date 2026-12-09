@@ -4,27 +4,201 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resume · Jeffrey Duong</title>
-  <meta name="description" content="Interactive timeline and PDF">
+  <meta name="description" content="Resume of Jeffrey Duong: INVISTA co-op, Okanagan Marine Robotics, Kal Tire capstone and UBC mechanical engineering. Interactive timeline and PDF.">
+  <link rel="canonical" href="https://jeffrey-duong.github.io/resume.html">
+  <meta name="theme-color" content="#F9F8F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B1E1C" media="(prefers-color-scheme: dark)">
+  <!-- Share previews (LinkedIn, iMessage, Slack...). ✏️ If the site moves, update these URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeffrey Duong">
+  <meta property="og:title" content="Resume · Jeffrey Duong">
+  <meta property="og:description" content="Resume of Jeffrey Duong: INVISTA co-op, Okanagan Marine Robotics, Kal Tire capstone and UBC mechanical engineering. Interactive timeline and PDF.">
+  <meta property="og:url" content="https://jeffrey-duong.github.io/resume.html">
+  <meta property="og:image" content="https://jeffrey-duong.github.io/assets/images/og-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeffrey Duong, Mechanical / Mechatronics Engineering, UBC, with the Marine Robotics AUV">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;if(localStorage.getItem("jd-ocean")==="on")document.documentElement.dataset.ocean="on";}catch(e){}</script>
+  <script>(function(){var d=document.documentElement,p={};try{if((window.name||"").indexOf("jdprefs:")===0)p=JSON.parse(window.name.slice(8))}catch(e){}function g(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return v!==null?v:(p[k]!==undefined?p[k]:null)}d.dataset.jdTheme=g("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(g("jd-ocean")==="on")d.dataset.ocean="on";d.dataset.mode=g("jd-cap-mode")||"plain";})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="projects.js" defer></script>
 </head>
 <body data-page="resume">
   <div id="site-header"></div>
   <main id="main">
-    <!-- STUB: this page is built in Stage 3. -->
-    <section class="section stub">
-      <div class="container reveal">
-        <span class="eyebrow">Coming soon</span>
+    <section class="resume-hero">
+      <div class="container">
+        <span class="eyebrow">Jeffrey Duong · Class of 2027</span>
         <h1 style="font-size:clamp(3rem,9vw,6.5rem)">Resume</h1>
-        <p class="lead" style="margin-inline:auto">Interactive timeline and PDF</p>
-        <div class="btn-row" style="justify-content:center">
-          <a class="btn btn-primary" href="index.html">Back to home</a>
-          <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+        <p class="lead">Mechanical / Mechatronics Engineering, UBC, graduating April 2027. Looking for robotics and mechatronics roles, and open to mechanical ones.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="assets/docs/Jeffrey_Duong_Resume.pdf" download data-resume-pdf>Download PDF</a>
+          <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener" data-linkedin>LinkedIn</a>
+          <a class="btn" href="contact.html">Contact</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" aria-label="Skills">
+      <div class="container">
+        <h2 class="visually-hidden">Skills</h2>
+        <div class="resume-skills-grid reveal">
+          <div><h3>CAD &amp; Analysis</h3><p>SolidWorks (FEA), Creo, MATLAB, Blender, OpenLCA</p></div>
+          <div><h3>Controls &amp; Automation</h3><p>PLC programming (CODESYS, Ladder Logic, Structured Text), HMI design, PID control design, sensor and motor selection, Arduino, Raspberry Pi</p></div>
+          <div><h3>Data &amp; Software</h3><p>Power BI, Power Query, Power Apps, SQL, PI System (PI Vision, Asset Framework), Python, C++, JavaScript, SAP</p></div>
+          <div><h3>Fabrication</h3><p>Lathe, CNC milling, welding, soldering, 3D printing, metrology (CMM, micrometers, calipers)</p></div>
+        </div>
+        <div class="chip-row skill-row" id="resume-skills" role="group" aria-label="Highlight a skill"></div>
+        <p class="filter-status" id="resume-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="section-tight" aria-label="Timeline">
+      <div class="container resume-timeline" id="resume-timeline">
+        <!-- ✏️ Each role: data-skills = comma-separated skills (used by the skill chips), then bullets. -->
+        <div class="rt-group reveal">
+          <h2 class="rt-group-title">Experience</h2>
+          <ol class="rt-list">
+          <li class="rt-item" data-skills="Creo, Flow analysis, Power BI, Power Apps, SQL, PI System, Risk assessment">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Apr 2025 – Aug 2026 · 16 months</span>
+              <span class="rt-title">Mechanical Process Engineering Intern</span>
+              <span class="rt-org">INVISTA · Spinning Technical Team · Kingston, ON</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Analyzed where spin finish built up on nylon 66 airbag-yarn spinning machines, then designed a parametric Creo drip tray (iterated per machine, built in-house) that cut yellow-stain defects by ~70% and resolved an EH&amp;S concern.</li><li>Designed a quench chamber air deflection plate in Creo and worked with BGM Metalworks to fabricate it: even airflow across filaments and ~30% fewer filament breaks.</li><li>Migrated the FibreVision broken-filament detection system to a new plant-specific AVEVA PI System asset template, with no disruption to live production.</li><li>Built Power BI dashboards (SQL, Power Query, SharePoint) for machine runtime and fault trends, and Power Apps HMIs that gave supervisors downtime and filament-quality data per machine.</li><li>Led hazard analysis meetings and completed risk assessments and MOC reviews with designers, operators, first-line leaders and automation engineers.</li></ul><a class="arrow-link rt-link" href="projects.html?project=invista">INVISTA project details</a><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="3D printing, FEA, Flow analysis, Prototyping, Leadership">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Sept 2026 – present</span>
+              <span class="rt-title">Design Team Lead, Dropper System</span>
+              <span class="rt-org">Okanagan Marine Robotics, UBC</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Lead a 3-person subteam (50-member club) responsible for design, prototyping, testing and integration of the AUV payload dropper to RoboSub specifications.</li><li>Prototyped with 3D printing and used flow FEA to optimize for low weight, compactness, a straight vertical drop and jam resistance.</li></ul><a class="arrow-link rt-link" href="projects.html?project=dropper">Dropper details</a><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="SolidWorks, CAD, Structural design">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Sept 2024 – June 2025</span>
+              <span class="rt-title">Lead Mechanical Engineer</span>
+              <span class="rt-org">Okanagan Marine Robotics, UBC</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Designed the frame and shell in SolidWorks and optimized thruster placement for manoeuvrability and structural strength.</li><li>Team placed 3rd in Canada and 15th internationally at RoboSub.</li></ul><a class="arrow-link rt-link" href="projects.html?project=auv">AUV details</a><p class="rt-tags"></p></div></div>
+          </li>
+          </ol>
+        </div>
+        <div class="rt-group reveal">
+          <h2 class="rt-group-title">Projects</h2>
+          <ol class="rt-list">
+          <li class="rt-item" data-skills="Concept design, Prototyping, Project management, Risk assessment">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Sept 2026 – present</span>
+              <span class="rt-title">Capstone: Tire Cutting Tool for Kal Tire</span>
+              <span class="rt-org">UBC</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Designing a tool to cut mining truck tires; defined evaluation criteria around cut time and percentage improvement over the current method.</li><li>Site visits and prototypes to develop the design; also building the project plan, risk matrix with mitigations and Gantt chart.</li></ul><a class="arrow-link rt-link" href="capstone-entry.html">Capstone project entry</a><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="MATLAB, JavaScript, FEA">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">2026</span>
+              <span class="rt-title">Frame / Truss FEM Solver</span>
+              <span class="rt-org">Personal project</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Wrote a general 2D truss + frame direct stiffness solver in MATLAB, including inclined supports.</li><li>Ported it to an interactive browser tool, checked against the MATLAB method.</li></ul><a class="arrow-link rt-link" href="solver.html">Try the solver</a><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="Lathe, CNC, CMM, Metrology, Leadership">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Sept 2024 – June 2025</span>
+              <span class="rt-title">Manufacturing Processes: Aluminium Tank</span>
+              <span class="rt-org">UBC</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Team leader: designed and led the manufacturing process (lathe and CNC turning, milling, drilling).</li><li>Verified tolerances with a CMM, micrometers and calipers.</li></ul><a class="arrow-link rt-link" href="projects.html?project=tank">Tank details</a><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="SolidWorks, Python, Arduino, OpenLCA, Leadership">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Sept 2022 – Apr 2023</span>
+              <span class="rt-title">SuperComposter</span>
+              <span class="rt-org">CAD/CAM &amp; Sustainable Engineering Design, UBC</span>
+            </button>
+            <div class="rt-body"><div><ul><li>As CEO, led the design of a renewable-energy composter (SolidWorks, Python, Arduino), showcased at a UBC design competition.</li><li>Ran an OpenLCA life cycle analysis of an eddy current sorting system.</li></ul><a class="arrow-link rt-link" href="projects.html?project=supercomposter">SuperComposter details</a><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="Fabrication, Automotive">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">June 2019 – present</span>
+              <span class="rt-title">1965 Shelby Cobra MK4 Replica</span>
+              <span class="rt-org">Personal project</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Assembling a kit car replica.</li><li>Improved engine cooling by adding oil cooling in tandem with the standard cooling system.</li></ul><p class="rt-tags"></p></div></div>
+          </li>
+          </ol>
+        </div>
+        <div class="rt-group reveal">
+          <h2 class="rt-group-title">Education</h2>
+          <ol class="rt-list">
+          <li class="rt-item" data-skills="FEA, MATLAB, PLC, CODESYS, Ladder Logic, Structured Text, Arduino, Controls">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Expected April 2027</span>
+              <span class="rt-title">Bachelor of Applied Science, Mechanical Engineering</span>
+              <span class="rt-org">University of British Columbia</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Coursework: Finite Element Methods, Modern Control, Industrial Automation, Mechatronics.</li><li>PLC programming in CODESYS with Ladder Logic and Structured Text; HMI design; PID control design; sensor and motor selection.</li><li>Scholarship: Beedie Luminaries.</li></ul><p class="rt-tags"></p></div></div>
+          </li>
+          </ol>
+        </div>
+        <div class="rt-group reveal">
+          <h2 class="rt-group-title">Other experience</h2>
+          <ol class="rt-list">
+          <li class="rt-item" data-skills="Leadership, Safety">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Mar 2019 – present</span>
+              <span class="rt-title">Lifeguard and Swim Instructor</span>
+              <span class="rt-org">City of Surrey</span>
+            </button>
+            <div class="rt-body"><div><ul><li>National Lifeguard, WSI, First Aid and CPR-C.</li></ul><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="Leadership">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Sept 2023 – June 2025</span>
+              <span class="rt-title">Residence Advisor and Innovation &amp; Tech LLC Leader</span>
+              <span class="rt-org">UBC</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Residence Advisor, and leader of the Innovation &amp; Tech LLC.</li></ul><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="Automotive, Fabrication">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Jan 2019 – Sept 2021</span>
+              <span class="rt-title">Automotive Mechanic Assistant</span>
+              <span class="rt-org">Hung and Sons' Auto Repair</span>
+            </button>
+            <div class="rt-body"><div><ul><li>1,000+ apprenticeship hours.</li></ul><p class="rt-tags"></p></div></div>
+          </li>
+          <li class="rt-item" data-skills="Leadership, Robotics">
+            <button type="button" class="rt-head" aria-expanded="false">
+              <span class="rt-date">Sept 2018 – June 2022</span>
+              <span class="rt-title">Founder and Team Leader</span>
+              <span class="rt-org">Kwantlen Park Robotics (FTC)</span>
+            </button>
+            <div class="rt-body"><div><ul><li>Founded the school's FTC robotics team; 3rd place, League 1.</li></ul><p class="rt-tags"></p></div></div>
+          </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" aria-label="Awards">
+      <div class="container"><p class="resume-awards reveal"><strong>Awards &amp; certifications:</strong> BC District Authority &amp; ITA Scholarships · DELF (French) · National Lifeguard, WSI, First Aid &amp; CPR-C · BC Class 5 License</p></div>
+    </section>
+
+    <section class="section" aria-labelledby="pdf-h">
+      <div class="container">
+        <div class="section-head"><h2 id="pdf-h">The one-page PDF</h2><a class="btn btn-sm btn-primary" href="assets/docs/Jeffrey_Duong_Resume.pdf" download>Download</a></div>
+        <div class="pdf-frame">
+          <object data="assets/docs/Jeffrey_Duong_Resume.pdf#view=FitH" type="application/pdf" aria-label="Resume PDF">
+            <div class="pdf-fallback"><p>Your browser can't show the PDF here.</p><a class="btn btn-primary" href="assets/docs/Jeffrey_Duong_Resume.pdf" download>Download the PDF</a></div>
+          </object>
         </div>
       </div>
     </section>

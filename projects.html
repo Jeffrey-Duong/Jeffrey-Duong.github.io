@@ -4,30 +4,105 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects · Jeffrey Duong</title>
-  <meta name="description" content="Robotics, manufacturing, design, co-op and code">
+  <meta name="description" content="Projects by Jeffrey Duong: marine robotics AUV and dropper, INVISTA co-op, Kal Tire capstone, FEM solver, SuperComposter, machined aluminium tank and more.">
+  <link rel="canonical" href="https://jeffrey-duong.github.io/projects.html">
+  <meta name="theme-color" content="#F9F8F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B1E1C" media="(prefers-color-scheme: dark)">
+  <!-- Share previews (LinkedIn, iMessage, Slack...). ✏️ If the site moves, update these URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeffrey Duong">
+  <meta property="og:title" content="Projects · Jeffrey Duong">
+  <meta property="og:description" content="Projects by Jeffrey Duong: marine robotics AUV and dropper, INVISTA co-op, Kal Tire capstone, FEM solver, SuperComposter, machined aluminium tank and more.">
+  <meta property="og:url" content="https://jeffrey-duong.github.io/projects.html">
+  <meta property="og:image" content="https://jeffrey-duong.github.io/assets/images/og-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeffrey Duong, Mechanical / Mechatronics Engineering, UBC, with the Marine Robotics AUV">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;if(localStorage.getItem("jd-ocean")==="on")document.documentElement.dataset.ocean="on";}catch(e){}</script>
+  <script>(function(){var d=document.documentElement,p={};try{if((window.name||"").indexOf("jdprefs:")===0)p=JSON.parse(window.name.slice(8))}catch(e){}function g(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return v!==null?v:(p[k]!==undefined?p[k]:null)}d.dataset.jdTheme=g("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(g("jd-ocean")==="on")d.dataset.ocean="on";d.dataset.mode=g("jd-cap-mode")||"plain";})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="projects.js" defer></script>
 </head>
 <body data-page="projects">
   <div id="site-header"></div>
   <main id="main">
-    <!-- STUB: this page is built in Stage 3. -->
-    <section class="section stub">
-      <div class="container reveal">
-        <span class="eyebrow">Coming soon</span>
-        <h1 style="font-size:clamp(3rem,9vw,6.5rem)">Projects</h1>
-        <p class="lead" style="margin-inline:auto">Robotics, manufacturing, design, co-op and code</p>
-        <div class="btn-row" style="justify-content:center">
-          <a class="btn btn-primary" href="index.html">Back to home</a>
-          <a class="btn" href="https://www.linkedin.com/in/jeffrey-duong-ubc/" target="_blank" rel="noopener">LinkedIn</a>
+    <section class="proj-hero">
+      <div class="container">
+        <span class="eyebrow">Projects</span>
+        <h1 style="font-size:clamp(3rem,9vw,6.5rem)">Things I've built</h1>
+        <p class="lead">Robots, machined parts, co-op work and a few things made for fun. Filter by type, highlight a skill, or click any card for the problem, what I did and how it turned out.</p>
+      </div>
+    </section>
+
+    <section class="section-tight proj-filters" aria-label="Filters">
+      <div class="container">
+        <div class="chip-row" id="project-cats" role="group" aria-label="Project type"></div>
+        <div class="chip-row skill-row" id="project-skills" role="group" aria-label="Highlight a skill"></div>
+        <p class="filter-status" id="project-status" aria-live="polite"></p>
+        <button type="button" class="btn btn-sm print-btn" id="print-portfolio-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2"/></svg> Save as a PDF portfolio</button>
+      </div>
+    </section>
+
+    <section class="section-tight" aria-label="Projects">
+      <div class="container">
+        <h2 class="visually-hidden">All projects</h2>
+        <!-- Cards are built from assets/data/projects.json (✏️ edit projects there) -->
+        <div class="proj-grid" id="project-grid"><p class="muted">Loading projects…</p></div>
+      </div>
+    </section>
+
+    <section class="section split-alt" aria-labelledby="s2r">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Drag the sliders</span><h2 id="s2r">Sketch to reality</h2></div><p class="muted" style="max-width:46ch;margin:0">How a few of these went from an idea to a real part.</p></div>
+        <div class="s2r-grid">
+          <figure class="reveal">
+            <div class="scrubber" data-alt="SuperComposter" data-frames='[{"src":"assets/images/projects/supercomposter-lego-prototype.jpg","label":"Lego","caption":"Lego prototype to prove the mechanism."},{"src":"assets/images/projects/supercomposter-cad.jpg","label":"CAD","caption":"SolidWorks model."},{"src":"assets/images/projects/supercomposter.jpg","label":"Showcase","caption":"At the UBC design competition."}]'></div>
+            <figcaption><strong>SuperComposter</strong> · Lego prototype → CAD → showcase</figcaption>
+          </figure>
+          <figure class="reveal" data-delay="1">
+            <div class="compare" data-label-before="CAD" data-label-after="Machined">
+              <img loading="lazy" decoding="async" width="635" height="536" src="assets/images/projects/aluminium-tank-cad.jpg" alt="CAD model of the aluminium tank">
+              <img loading="lazy" decoding="async" width="1200" height="1600" src="assets/images/projects/aluminium-tank.jpg" alt="The machined aluminium tank">
+            </div>
+            <figcaption><strong>Aluminium tank</strong> · CAD vs the machined part</figcaption>
+          </figure>
+          <figure class="reveal" data-delay="2">
+            <div class="compare" data-label-before="CAD" data-label-after="In the water">
+              <img loading="lazy" decoding="async" width="635" height="488" src="assets/images/home/auv-cad-render.jpg" alt="SolidWorks render of the AUV frame">
+              <img loading="lazy" decoding="async" width="635" height="687" src="assets/images/home/auv-pool-wide.jpg" alt="The built AUV in the pool">
+            </div>
+            <figcaption><strong>Marine Robotics AUV</strong> · CAD vs pool test</figcaption>
+          </figure>
         </div>
       </div>
     </section>
+
+    <section class="section cta-band">
+      <div class="container" style="text-align:center">
+        <h2>Want the short version?</h2>
+        <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="resume.html">See my resume</a><a class="btn" href="contact.html">Get in touch</a></div>
+      </div>
+    </section>
+
+    <!-- Print-only portfolio: one project per page (filled by projects.js, shown only when printing) -->
+    <div class="print-portfolio" id="print-portfolio" aria-hidden="true"></div>
+
+    <!-- Detail panel (filled by projects.js) -->
+    <div class="proj-panel" id="proj-panel" role="dialog" aria-modal="true" aria-labelledby="proj-panel-title" hidden>
+      <div class="proj-panel-inner">
+        <div class="pp-bar">
+          <button type="button" class="icon-btn" id="pp-prev" aria-label="Previous project">←</button>
+          <button type="button" class="icon-btn" id="pp-next" aria-label="Next project">→</button>
+          <button type="button" class="icon-btn" id="pp-close" aria-label="Close">✕</button>
+        </div>
+        <div id="proj-panel-body"></div>
+      </div>
+    </div>
   </main>
   <div id="site-footer"></div>
 </body>

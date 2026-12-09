@@ -1,0 +1,46 @@
+# Changelog
+
+## Cleanup pass (December 9, 2026)
+
+A full audit of every page at desktop and phone sizes, in light, dark and Under the sea mode, followed by fixes and finishing details.
+Before and after this pass there were **no JavaScript errors** on any page.
+
+### Fixed
+- **Photos not loading on phones (About page).** In the "Off the clock" wall, several photos never loaded on mobile and showed up as empty caption cards. Every image now has its real `width`/`height`, so the browser reserves the space and loads it properly. This also stops the page from jumping around while photos load on every page (64 images).
+- **Colour contrast.** White text on the sage green was 3.17:1, below the 4.5:1 accessibility minimum. Filled buttons, active filters, the current nav item and tags now use the deeper sage (`--fill`, 4.96:1). Dark mode and Under the sea mode use dark text on their lighter accents.
+- **Heading order** (screen readers and search engines): footer headings, Projects, Resume, Solver and the capstone option cards no longer skip levels.
+- **Placeholder code on Home.** The "Mechatronics & code" band showed made-up Arduino code. It now shows the real core of the MATLAB solver (inclined supports, solve, reactions), and the SuperComposter side shows a photo of the Lego prototype until a real code snippet is added.
+- **Home capstone card** used a placeholder image; it now shows the real site-visit photo.
+- **Solver output** no longer prints `-0.0000` in the MATLAB-style console.
+- **Wording:** "PowerBI / PowerApps" → "Power BI / Power Apps"; the Resume page no longer says "Resume" twice; outdated "Stage 3/6" notes in comments updated.
+- Removed two unused placeholder images; two real SuperComposter Lego photos that weren't shown anywhere now appear in its project gallery.
+
+### Added
+- **"Save as a PDF portfolio"** on the Projects page: printing produces a cover page with an index, then one project per page with photos, role, Problem / What I did / Results, skills and a link back. (Some hiring managers prefer a PDF they can attach to the resume.)
+- **Print-friendly resume page** (every role expanded, no buttons or chips) and cleaner printing on every page (no nav, footer, tank or sea creatures; web links printed in full).
+- **"At a glance" row** at the top of every project panel: my role, tools, key result, when. Reviewers often give a project 30 to 60 seconds.
+- **"Playful extras" switch** in the footer: turns off the tank and bubble cursor site-wide (remembered), for anyone who just wants the content.
+- **Share previews:** an `og-card.jpg` (1200×630) and Open Graph / Twitter tags on every page, so links pasted into LinkedIn, iMessage, Slack or Discord show a proper card. Also canonical URLs and light/dark `theme-color`.
+- **Structured data** (schema.org `Person`) on Home: name, UBC, skills and profile links, for search engines.
+- **404 page** ("This page sank"), `robots.txt` and `sitemap.xml`.
+- **"Updated December 2026"** in the footer (`CONFIG.updated` in `script.js`).
+
+### Documentation
+- README "Where to edit things" rewritten for the finished site (every data file and config block), image-swapping notes, and the remaining placeholders.
+
+### Still needs you
+- Float plane project details (course, role, dates, what you did) in `assets/data/projects.json`.
+- Music: top track, latest release, followers/streams, playlist ID (`music.js`, `assets/data/music-stats.json`).
+- Formspree endpoint(s), Firebase config, and optionally the Spotify Worker (see README).
+- A real SuperComposter code snippet (optional), and a short AUV pool-test video if you have one: a moving robot is the strongest proof on a robotics portfolio.
+- Confirmations: Kal Tire photos/clips/team names OK to show publicly; MATLAB source OK to be public.
+- If you swap a photo for one with a different shape, update its `width`/`height` in the HTML (or remove them).
+
+## Earlier
+
+- Stage 1: shared design, navigation, Home, About.
+- Stage 2: Capstone Project Entry and Reflection.
+- Stage 3: Projects, Resume, Contact.
+- Stage 4: interactive FEM solver; playground built into the site (dropper mission in Under the sea mode, parachuting tank in normal mode).
+- Stage 5: Music page and the Spotify Worker.
+- Stage 6: live features (presence, visit counter, live cursors, guestbook) with Firebase security rules.
