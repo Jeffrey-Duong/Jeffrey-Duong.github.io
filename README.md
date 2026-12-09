@@ -22,7 +22,9 @@ block that from `file://`.
 | Colors, fonts, spacing, corner radius | `:root` block at the top of `style.css` |
 | Links (LinkedIn, Spotify, GitHub, email, resume PDF), feature switches, keyboard shortcuts | `CONFIG` at the top of `script.js` |
 | Nav menu items | `NAV` in `script.js` (the header and footer are built from it on every page) |
-| Home section order for Recruiter / Professor / Engineer | `PERSONAS` in `script.js` (keys match `data-key` in `index.html`) |
+| Home section order | Move the `<section>` blocks inside `#home-sections` in `index.html` |
+| Hero card deck (swipe/click) | `.deck-card` items in `index.html` |
+| Under the sea mode creatures | `CREATURES` and `SEA_SVG` in `script.js` |
 | Home and About text | `index.html`, `about.html` (look for `✏️` comments) |
 | Skills and "where I used it" tooltips | `about.html`, skills grid |
 | Resume PDF | Replace `assets/docs/Jeffrey_Duong_Resume.pdf`, keeping the same filename |
@@ -69,6 +71,8 @@ Other helpers: add `class="reveal"` to fade in on scroll, `class="tilt"` to tilt
 
 ## Keyboard shortcuts
 `h` Home · `a` About · `c` Capstone · `p` Projects · `g` Playground · `m` Music · `r` Resume · `?` help
+
+Under the sea mode: toggle it in the footer (tug boat, fish, jellyfish, bubbles).
 
 Easter eggs: click the logo gear several times quickly, or type the Konami code (↑ ↑ ↓ ↓ ← → ← → B A).
 

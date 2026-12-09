@@ -181,7 +181,7 @@ function buildFooter() {
       <div class="footer-col">
         <h4>Settings</h4>
         <ul>
-          <li><label class="toggle"><input type="checkbox" id="blueprint-toggle"> Blueprint mode</label></li>
+          <li><label class="toggle"><input type="checkbox" id="ocean-toggle"> Under the sea mode</label></li>
           <!-- Stage 6 (realtime.js) un-hides this toggle when live features are on -->
           <li hidden id="visitors-toggle-row"><label class="toggle"><input type="checkbox" id="visitors-toggle" checked> Show other visitors</label></li>
           <li><button class="toggle" id="footer-help" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;">Keyboard shortcuts <kbd>?</kbd></button></li>
@@ -208,6 +208,87 @@ function submarineSVG() {
     <circle cx="28" cy="17" r="3" fill="#F9F8F1"/><circle cx="40" cy="17" r="3" fill="#F9F8F1"/><circle cx="52" cy="17" r="3" fill="#F9F8F1"/>
     <path d="M8 18 L1 11 L1 25 Z" fill="currentColor"/>
   </svg>`;
+}
+
+/* =====================================================================
+   UNDER THE SEA MODE: creature layer + robotic tug boat on the surface.
+   Built once, the first time the mode is switched on. CSS shows or hides it.
+   ✏️ Add or remove creatures in the CREATURES list.
+   ===================================================================== */
+const SEA_SVG = {
+  fish: (c) => `<svg viewBox="0 0 60 30"><path d="M8 15 C18 2 40 2 50 15 C40 28 18 28 8 15Z" fill="${c}"/><path d="M8 15 L0 6 L1 24Z" fill="${c}"/><circle cx="42" cy="12" r="2.2" fill="#062033"/><path d="M28 6 C31 10 31 20 28 24" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/></svg>`,
+  school: (c) => `<svg viewBox="0 0 130 60">${[[0,10],[40,0],[30,32],[75,20],[90,44]].map(([x,y]) => `<g transform="translate(${x} ${y})"><path d="M6 8 C12 1 24 1 30 8 C24 15 12 15 6 8Z" fill="${c}"/><path d="M6 8 L0 3 L0 13Z" fill="${c}"/><circle cx="25" cy="6.5" r="1.3" fill="#062033"/></g>`).join("")}</svg>`,
+  turtle: () => `<svg viewBox="0 0 120 70"><ellipse cx="58" cy="36" rx="34" ry="22" fill="#3E7D5A"/><path d="M34 30 L58 18 L82 30 L74 50 L42 50Z" fill="none" stroke="#2C5E43" stroke-width="2.5"/><ellipse cx="100" cy="34" rx="12" ry="9" fill="#7FB08A"/><circle cx="105" cy="31" r="1.8" fill="#062033"/><path d="M78 18 Q92 2 102 10 Q90 18 80 24Z" fill="#7FB08A"/><path d="M78 54 Q92 70 102 62 Q90 54 80 48Z" fill="#7FB08A"/><path d="M30 22 Q18 10 12 16 Q22 24 32 28Z" fill="#7FB08A"/><path d="M30 50 Q18 62 12 56 Q22 48 32 44Z" fill="#7FB08A"/></svg>`,
+  ray: () => `<svg viewBox="0 0 160 70"><path d="M80 10 C100 12 130 22 158 40 C125 42 100 50 80 60 C60 50 35 42 2 40 C30 22 60 12 80 10Z" fill="#0C2E48"/><path d="M80 58 Q78 66 60 70" stroke="#0C2E48" stroke-width="2" fill="none"/></svg>`,
+  jelly: () => `<svg viewBox="0 0 70 120"><path d="M5 40 C5 10 65 10 65 40 C55 46 15 46 5 40Z" fill="rgba(255,170,210,.75)"/><path d="M14 30 C20 18 50 18 56 30" stroke="rgba(255,255,255,.5)" stroke-width="2" fill="none"/><g class="tentacles" stroke="rgba(255,190,220,.75)" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M15 44 C10 64 20 80 12 104"/><path d="M27 46 C24 70 32 86 26 116"/><path d="M40 46 C44 70 36 86 42 112"/><path d="M53 44 C58 62 50 80 57 100"/></g></svg>`,
+  crab: () => `<svg viewBox="0 0 70 40"><ellipse cx="35" cy="24" rx="18" ry="11" fill="#E0664F"/><circle cx="29" cy="11" r="3" fill="#E0664F"/><circle cx="41" cy="11" r="3" fill="#E0664F"/><circle cx="29" cy="10" r="1.3" fill="#062033"/><circle cx="41" cy="10" r="1.3" fill="#062033"/><path d="M17 20 Q6 14 6 6 M53 20 Q64 14 64 6" stroke="#E0664F" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M20 30 L10 38 M24 33 L18 40 M50 30 L60 38 M46 33 L52 40" stroke="#E0664F" stroke-width="3" stroke-linecap="round"/></svg>`,
+  kelp: (h) => `<svg viewBox="0 0 40 ${h}" width="40" height="${h}"><path d="M20 ${h} C8 ${h * .75} 32 ${h * .5} 18 ${h * .25} C10 ${h * .12} 24 6 20 0" stroke="#2F7A5A" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="${h * .6}" rx="9" ry="4" fill="#3B8F68" transform="rotate(-30 28 ${h * .6})"/><ellipse cx="11" cy="${h * .38}" rx="9" ry="4" fill="#3B8F68" transform="rotate(30 11 ${h * .38})"/></svg>`,
+};
+
+// kind, extra class, top (vh), width (px), duration (s), delay (s), opacity, color
+const CREATURES = [
+  ["ray",    "swim-right", 18, 150, 95, -20, .45],
+  ["school", "swim-right", 34, 110, 38, -5,  .85, "#F2C14E"],
+  ["fish",   "swim-left",  52, 54,  30, -12, .9,  "#F28C38"],
+  ["turtle", "swim-left",  70, 110, 80, -40, .85],
+  ["fish",   "swim-right", 82, 40,  24, -3,  .8,  "#7FD1E8"],
+  ["school", "swim-left",  62, 90,  46, -30, .7,  "#C6E8F2"],
+];
+
+function tugSVG() {
+  return `<svg viewBox="0 0 150 90" aria-hidden="true">
+    <g class="sonar-ring"><circle cx="75" cy="62" r="14" fill="none" stroke="#BFF2E9" stroke-width="2"/></g>
+    <g class="sonar-ring"><circle cx="75" cy="62" r="14" fill="none" stroke="#BFF2E9" stroke-width="2"/></g>
+    <path d="M10 40 H140 L128 60 H24 Z" fill="#E4572E"/>
+    <path d="M10 40 H140 L138 44 H12 Z" fill="#2B2D2C"/>
+    <rect x="14" y="30" width="14" height="5" rx="2" fill="#2B2D2C"/>
+    <rect x="50" y="18" width="48" height="22" rx="5" fill="#F4F1E8"/>
+    <rect x="56" y="23" width="36" height="9" rx="4" fill="#163B55"/>
+    <circle cx="66" cy="27.5" r="2.6" fill="#6FD3C1"/><circle cx="82" cy="27.5" r="2.6" fill="#6FD3C1"/>
+    <rect x="104" y="26" width="18" height="14" rx="3" fill="#F4F1E8"/>
+    <circle cx="113" cy="22" r="6" fill="#D6DEE3" stroke="#2B2D2C" stroke-width="1.5"/>
+    <path d="M62 18 V6 M86 18 V10" stroke="#2B2D2C" stroke-width="2"/>
+    <circle class="led" cx="62" cy="5" r="2.8" fill="#FF5A4E"/>
+    <rect x="82" y="7" width="8" height="4" rx="1" fill="#2B2D2C"/>
+    <path d="M24 60 H128" stroke="#9E3A1F" stroke-width="2"/>
+    <circle cx="122" cy="50" r="3" fill="#F4F1E8"/>
+    <text x="34" y="54" font-family="Bebas Neue, sans-serif" font-size="9" fill="#F4F1E8" letter-spacing="1">TUG-01</text>
+  </svg>`;
+}
+
+function initOcean() {
+  if ($(".ocean-layer")) return;
+  const layer = document.createElement("div");
+  layer.className = "ocean-layer";
+  layer.setAttribute("aria-hidden", "true");
+  let html = `<div class="ocean-rays"></div>`;
+  CREATURES.forEach(([kind, cls, top, w, dur, delay, op, color]) => {
+    html += `<div class="creature ${cls}" style="top:${top}vh;width:${w}px;opacity:${op};animation-duration:${dur}s;animation-delay:${delay}s">${SEA_SVG[kind](color)}</div>`;
+  });
+  html += `<div class="creature jelly" style="top:40vh;left:86vw;width:54px;opacity:.8">${SEA_SVG.jelly()}</div>`;
+  html += `<div class="creature jelly" style="top:22vh;left:8vw;width:38px;opacity:.55;animation-delay:-3s">${SEA_SVG.jelly()}</div>`;
+  [[3, 170], [6, 120], [93, 190], [96, 130]].forEach(([x, h], i) => {
+    html += `<div class="kelp" style="left:${x}vw;opacity:.7;animation-delay:${-i * 1.3}s">${SEA_SVG.kelp(h)}</div>`;
+  });
+  for (let i = 0; i < 16; i++) {
+    const s = 5 + Math.random() * 14;
+    html += `<span class="ocean-bubble" style="left:${Math.random() * 100}vw;width:${s}px;height:${s}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s"></span>`;
+  }
+  layer.innerHTML = html;
+  document.body.prepend(layer);
+
+  // Surface band with the robotic tug boat, placed just above the page content
+  const surface = document.createElement("div");
+  surface.className = "ocean-surface";
+  surface.setAttribute("aria-hidden", "true");
+  const wave = "M0 10 " + Array.from({ length: 80 }, (_, i) => `Q ${i * 30 + 15} ${i % 2 ? 16 : 4} ${i * 30 + 30} 10`).join(" ") + " L2400 20 L0 20 Z";
+  surface.innerHTML = `<div class="tug"><div class="tug-inner">${tugSVG()}</div></div>
+    <div class="waves"><svg viewBox="0 0 2400 20" preserveAspectRatio="none"><path d="${wave}" fill="currentColor"/></svg></div>`;
+  const main = $("main");
+  main?.parentNode.insertBefore(surface, $(".mode-bar") || main);
+
+  // A crab walks along the footer's sea floor
+  $(".footer-water")?.insertAdjacentHTML("beforeend", `<div class="creature crab" aria-hidden="true" style="width:46px">${SEA_SVG.crab()}</div>`);
 }
 
 /* =====================================================================
@@ -259,14 +340,17 @@ function initTheme() {
   apply(initial);
   btn?.addEventListener("click", () => { const t = root.dataset.theme === "dark" ? "light" : "dark"; apply(t); store.set("jd-theme", t); });
 
-  const bp = $("#blueprint-toggle");
-  const bpOn = store.get("jd-blueprint") === "on";
-  if (bpOn) root.dataset.blueprint = "on";
-  if (bp) {
-    bp.checked = bpOn;
-    bp.addEventListener("change", () => {
-      root.dataset.blueprint = bp.checked ? "on" : "off";
-      store.set("jd-blueprint", bp.checked ? "on" : "off");
+  // Under the sea mode (footer toggle)
+  const oc = $("#ocean-toggle");
+  const ocOn = store.get("jd-ocean") === "on";
+  root.dataset.ocean = ocOn ? "on" : "off";
+  if (ocOn) initOcean();
+  if (oc) {
+    oc.checked = ocOn;
+    oc.addEventListener("change", () => {
+      root.dataset.ocean = oc.checked ? "on" : "off";
+      store.set("jd-ocean", oc.checked ? "on" : "off");
+      if (oc.checked) initOcean();
     });
   }
 }
@@ -554,33 +638,68 @@ function initEasterEggs() {
 }
 
 /* =====================================================================
-   HOME ONLY: persona chooser, hero parallax, journey drag
+   HOME ONLY: hero card deck, hero parallax, journey drag
    ===================================================================== */
-/* ✏️ Section order per persona. Keys match data-key on each .home-section in index.html.
-   `highlight` adds a sage outline to those elements (by id) for that persona. */
-const PERSONAS = {
-  recruiter: { order: ["stats", "robotics", "resume", "highlights", "more", "code", "journey", "beyond"], highlight: ["stats-grid"] },
-  professor: { order: ["highlights", "journey", "robotics", "stats", "resume", "code", "more", "beyond"], highlight: ["card-capstone"] },
-  engineer:  { order: ["code", "robotics", "highlights", "more", "stats", "journey", "resume", "beyond"], highlight: ["card-fem"] },
-};
-
-function initPersona() {
-  const wrap = $("#home-sections"), chips = $$("[data-persona]");
-  if (!wrap || !chips.length) return;
-  const apply = (p, scroll) => {
-    const cfg = PERSONAS[p] || PERSONAS.recruiter;
-    cfg.order.forEach((key) => { const s = $(`.home-section[data-key="${key}"]`, wrap); if (s) wrap.appendChild(s); });
-    $$(".home-section", wrap).forEach((s) => s.classList.toggle("is-priority", cfg.order.indexOf(s.dataset.key) < 2));
-    $$(".is-highlight").forEach((el) => el.classList.remove("is-highlight"));
-    cfg.highlight.forEach((id) => $("#" + id)?.classList.add("is-highlight"));
-    chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.persona === p)));
-    const note = $("#persona-note");
-    if (note) note.textContent = { recruiter: "Showing stats, robotics and resume first.", professor: "Showing the capstone first.", engineer: "Showing code and technical work first." }[p];
-    if (scroll) wrap.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+/* Hero card deck: click or swipe the front card and it goes to the back */
+function initDeck() {
+  const deck = $("#badge-deck");
+  if (!deck) return;
+  const cards = $$(".deck-card", deck), count = $(".deck-count", deck);
+  let order = cards.map((_, i) => i), busy = false;
+  const layout = () => {
+    order.forEach((ci, pos) => {
+      const c = cards[ci];
+      c.style.setProperty("--i", pos);
+      c.style.zIndex = String(cards.length - pos);
+      c.style.opacity = pos < 3 ? "1" : "0";
+      c.setAttribute("aria-hidden", String(pos !== 0));
+    });
+    if (count) count.textContent = `${order[0] + 1} / ${cards.length}`;
   };
-  const saved = store.get("jd-persona", "recruiter");
-  apply(PERSONAS[saved] ? saved : "recruiter", false);
-  chips.forEach((c) => c.addEventListener("click", () => { store.set("jd-persona", c.dataset.persona); apply(c.dataset.persona, false); }));
+  const next = (dir = 1) => {
+    if (busy) return;
+    const front = cards[order[0]];
+    if (prefersReducedMotion()) { order.push(order.shift()); front.style.transform = ""; layout(); return; }
+    busy = true;
+    front.classList.add("is-leaving");
+    front.style.transform = `translateX(${dir * 130}%) rotate(${dir * 12}deg)`;
+    front.style.opacity = "0";
+    setTimeout(() => {
+      order.push(order.shift());
+      front.classList.remove("is-leaving");
+      front.style.transform = "";
+      layout();
+      busy = false;
+    }, 320);
+  };
+  const prev = () => { if (busy) return; order.unshift(order.pop()); layout(); };
+
+  // Drag / swipe the front card
+  let startX = 0, dx = 0, down = false;
+  deck.addEventListener("pointerdown", (e) => { down = true; startX = e.clientX; dx = 0; deck.setPointerCapture(e.pointerId); });
+  deck.addEventListener("pointermove", (e) => {
+    if (!down || busy) return;
+    dx = e.clientX - startX;
+    const front = cards[order[0]];
+    front.classList.add("is-dragging");
+    front.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+  });
+  const end = () => {
+    if (!down) return;
+    down = false;
+    const front = cards[order[0]];
+    front.classList.remove("is-dragging");
+    if (Math.abs(dx) > 50) next(Math.sign(dx));
+    else if (Math.abs(dx) < 6) next(1);           // a tap or click
+    else front.style.transform = "";              // not far enough: snap back
+  };
+  deck.addEventListener("pointerup", end);
+  deck.addEventListener("pointercancel", () => { down = false; const f = cards[order[0]]; f.classList.remove("is-dragging"); f.style.transform = ""; });
+  deck.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); prev(); }
+  });
+  layout();
 }
 
 function initParallax() {
@@ -889,24 +1008,6 @@ function initCapstone() {
 }
 
 /* =====================================================================
-   REFLECTION: live word counter (counts .refl-body text only)
-   ===================================================================== */
-function initWordCounter() {
-  const out = $("#wc-n");
-  if (!out) return;
-  const target = +(out.dataset.target || 300);
-  const count = () => $$(".refl-body").reduce((n, el) => n + (el.innerText.trim().match(/[A-Za-z0-9’'-]+/g) || []).length, 0);
-  const n = count();
-  const fill = $(".wc-fill");
-  // count up as the page loads, then stay live if text is edited in the browser
-  if (prefersReducedMotion()) out.textContent = n;
-  else { let i = 0; const step = () => { i = Math.min(n, i + Math.ceil(n / 40)); out.textContent = i; if (fill) fill.style.width = Math.min(100, (i / target) * 100) + "%"; if (i < n) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-  if (fill) fill.style.width = Math.min(100, (n / target) * 100) + "%";
-  const mo = new MutationObserver(() => { const m = count(); out.textContent = m; if (fill) fill.style.width = Math.min(100, (m / target) * 100) + "%"; });
-  $$(".refl-body").forEach((el) => mo.observe(el, { characterData: true, subtree: true, childList: true }));
-}
-
-/* =====================================================================
    BOOT
    ===================================================================== */
 document.documentElement.classList.remove("no-js");
@@ -925,12 +1026,11 @@ function boot() {
   initLightbox();
   initBubbles();
   initEasterEggs();
-  initPersona();
+  initDeck();
   initParallax();
   initJourney();
   initTrussAnim();
   initCapstone();
-  initWordCounter();
   if (prefersReducedMotion()) document.documentElement.classList.add("reduce-motion");
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
