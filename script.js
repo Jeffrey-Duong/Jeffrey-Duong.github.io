@@ -17,7 +17,7 @@ const CONFIG = {
     linkedin: "https://www.linkedin.com/in/jeffrey-duong-ubc/",
     spotify:  "https://open.spotify.com/artist/0BN1T49jfRbf4eMqJtS5R1",
     github:   "https://github.com/Jeffrey-Duong",            // your GitHub profile
-    matlabSource: "https://github.com/Jeffrey-Duong/fem-solver", // ✏️ TODO: confirm the MATLAB solver repo name
+    matlabSource: "assets/docs/fem_solver.m",   // ✏️ the original MATLAB script (swap for a GitHub repo link if you make one)
     email:    "jeffrey.duong49@gmail.com",                          // ✏️ shown on the site (no phone number anywhere)
     resumePdf: "assets/docs/Jeffrey_Duong_Resume.pdf",              // ✏️ swap in your web resume PDF (same filename)
   },
@@ -608,6 +608,7 @@ function initBubbles() {
   document.addEventListener("pointermove", (e) => {
     const now = performance.now();
     if (now - last < 70) return; // throttle: ~14 bubbles per second max
+    if (e.target.closest && e.target.closest(".fem-stage")) return; // keep the solver canvas clean
     last = now;
     const b = document.createElement("span");
     const s = 6 + Math.random() * 8;

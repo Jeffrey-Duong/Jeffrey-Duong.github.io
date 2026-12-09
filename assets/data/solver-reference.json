@@ -1,0 +1,117 @@
+{
+ "alpha_node3": 0.0,
+ "source": "numpy port of the MATLAB script's example (same equations, same input)",
+ "displacements": [
+  {
+   "node": 1,
+   "u": 0.0,
+   "v": 0.0
+  },
+  {
+   "node": 2,
+   "u": 8.999999999999999e-07,
+   "v": -3.4455844122715713e-06
+  },
+  {
+   "node": 3,
+   "u": 1.7999999999999997e-06,
+   "v": 0.0
+  },
+  {
+   "node": 4,
+   "u": 9e-07,
+   "v": -1.4e-06,
+   "rot": -8.511396103067894e-06
+  },
+  {
+   "node": 5,
+   "u": 9e-07,
+   "v": -3.4455844122715713e-06,
+   "rot": 7.488603896932108e-06
+  }
+ ],
+ "reactions": [
+  {
+   "node": 1,
+   "comp": "Rx",
+   "value": -7.105427357601002e-15
+  },
+  {
+   "node": 1,
+   "comp": "Ry",
+   "value": 230.0
+  },
+  {
+   "node": 3,
+   "comp": "Ry",
+   "value": 90.0
+  }
+ ],
+ "members": [
+  {
+   "element": 1,
+   "type": "truss",
+   "N": 89.99999999999999
+  },
+  {
+   "element": 2,
+   "type": "truss",
+   "N": 89.99999999999999
+  },
+  {
+   "element": 3,
+   "type": "truss",
+   "N": -127.27922061357852
+  },
+  {
+   "element": 4,
+   "type": "truss",
+   "N": 0.0
+  },
+  {
+   "element": 5,
+   "type": "truss",
+   "N": -127.27922061357853
+  },
+  {
+   "element": 6,
+   "type": "frame",
+   "f": [
+    0.0,
+    0.0,
+    -40.00000000000001,
+    0.0,
+    0.0,
+    40.00000000000001
+   ]
+  },
+  {
+   "element": 7,
+   "type": "truss",
+   "N": -140.0
+  }
+ ],
+ "console": [
+  "=== NODAL DISPLACEMENTS (global axes) ===",
+  "Node 1:  u = 0.000000e+00  v = 0.000000e+00",
+  "Node 2:  u = 9.000000e-07  v = -3.445584e-06",
+  "Node 3:  u = 1.800000e-06  v = 0.000000e+00",
+  "Node 4:  u = 9.000000e-07  v = -1.400000e-06  rot = -8.511396e-06",
+  "Node 5:  u = 9.000000e-07  v = -3.445584e-06  rot = 7.488604e-06",
+  "",
+  "=== SUPPORT REACTIONS (along support axes) ===",
+  "Node 1:  Rx =      -0.0000",
+  "Node 1:  Ry =     230.0000",
+  "Node 3:  Ry =      90.0000",
+  "",
+  "=== MEMBER FORCES (local axes, forces on the element ends) ===",
+  "Element 1 (truss): N =    90.0000 (tension)",
+  "Element 2 (truss): N =    90.0000 (tension)",
+  "Element 3 (truss): N =  -127.2792 (compression)",
+  "Element 4 (truss): N =     0.0000 (tension)",
+  "Element 5 (truss): N =  -127.2792 (compression)",
+  "Element 6 (frame): N1=    0.0000 V1=    0.0000 M1=  -40.0000 | N2=    0.0000 V2=    0.0000 M2=   40.0000",
+  "Element 7 (truss): N =  -140.0000 (compression)"
+ ],
+ "note": "Node 3 roller set to alpha = 0 (flat ground). With alpha = 90 as in the original input, node 3 only blocks sideways motion, the whole structure can rotate about node 1, and rcond(Kfree) is about 2e-18 (MATLAB warns 'Structure looks unstable')."
+}

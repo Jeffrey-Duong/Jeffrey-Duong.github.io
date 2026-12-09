@@ -83,10 +83,20 @@ Easter eggs: click the logo gear several times quickly, or type the Konami code 
 3. Repo **Settings → Pages → Build and deployment → Deploy from a branch → main / (root)**.
 4. After a minute the site is live. Update `CONFIG.links.github` in `script.js` to your profile.
 
+## FEM solver (solver.html + solver.js)
+
+- **Engine:** the top half of `solver.js` (`femSolve`) is a straight port of the MATLAB script in `assets/docs/fem_solver.m`: same DOF numbering (frame nodes 3 DOFs, truss-only nodes 2), same element matrices, same inclined-support rotation, same sign conventions. Units are kN, m, kN·m.
+- **Presets, materials, sections:** edit `PRESETS`, `MATERIALS` and `SECTIONS` near the top of Part 2 in `solver.js`. Coordinates in m, loads in kN, y up.
+- **Verification:** `assets/data/solver-reference.json` holds the output of the MATLAB test case (roller at node 3 on flat ground, `alpha = 0`), produced by a numpy port of the same script. The page solves the same case and shows the largest difference. If you run the real `.m` file, you can paste MATLAB's printed numbers into that file (same field names) to compare against MATLAB itself.
+- **Mechanisms:** when the stiffness matrix is singular, the solver uses the factorisation it already has to work out the motion the structure is free to make, and animates it.
+- **Capacity check / load test:** a simplified extra, not part of the MATLAB version (axial + bending stress vs yield, Euler buckling with K = 1). Numbers are rounded.
+- **Share links:** the structure is stored in the URL after `#s=` so any drawing can be shared. `solver.html?preset=challenge` opens a preset directly.
+- **Copy as MATLAB input** writes the canvas out as the INPUT DATA block of the original script.
+
 ## Coming in later stages
 - Stage 2: Capstone Project Entry and Reflection
 - Stage 3: Projects (from `assets/data/projects.json`), Resume and Contact
-- Stage 4: FEM Solver (`solver.js`) and Playground (`playground.js`)
+- Stage 4 (rest): Playground (`playground.js`)
 - Stage 5: Music (`music.js`) and the Spotify Cloudflare Worker (`worker/spotify-worker.js`)
 - Stage 6: Live features (`realtime.js`, Firebase), with security rules documented here
 
