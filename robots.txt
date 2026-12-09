@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jeffrey-duong.github.io/sitemap.xml

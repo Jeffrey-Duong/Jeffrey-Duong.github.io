@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Capstone: Mining Truck Tire Cutting Tool · Jeffrey Duong</title>
   <meta name="description" content="UBC ENGR 499 capstone for Kal Tire: a portable, power-assisted tool with depth control for removing separated tread rubber from mining haul truck tires.">
+  <link rel="canonical" href="https://jeffrey-duong.github.io/capstone-entry.html">
+  <meta name="theme-color" content="#F9F8F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B1E1C" media="(prefers-color-scheme: dark)">
+  <!-- Share previews (LinkedIn, iMessage, Slack...). ✏️ If the site moves, update these URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeffrey Duong">
+  <meta property="og:title" content="Capstone: Mining Truck Tire Cutting Tool · Jeffrey Duong">
+  <meta property="og:description" content="UBC ENGR 499 capstone for Kal Tire: a portable, power-assisted tool with depth control for removing separated tread rubber from mining haul truck tires.">
+  <meta property="og:url" content="https://jeffrey-duong.github.io/capstone-entry.html">
+  <meta property="og:image" content="https://jeffrey-duong.github.io/assets/images/og-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeffrey Duong, Mechanical / Mechatronics Engineering, UBC, with the Marine Robotics AUV">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <script>(function(){var d=document.documentElement,p={};try{if((window.name||"").indexOf("jdprefs:")===0)p=JSON.parse(window.name.slice(8))}catch(e){}function g(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return v!==null?v:(p[k]!==undefined?p[k]:null)}d.dataset.jdTheme=g("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(g("jd-ocean")==="on")d.dataset.ocean="on";d.dataset.mode=g("jd-cap-mode")||"plain";})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +60,7 @@
           </div>
         </div>
         <figure class="photo-card reveal from-right">
-          <img src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Kal Tire technicians repairing a mining haul truck tire that stands taller than them in the shop">
+          <img loading="lazy" decoding="async" width="1200" height="1600" src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Kal Tire technicians repairing a mining haul truck tire that stands taller than them in the shop">
           <figcaption class="visually-hidden">Kamloops site visit, Dec 2026: Kal Tire technicians repairing a mining haul truck tire. The tire is roughly twice the height of the technicians.</figcaption>
         </figure>
       </div>
@@ -85,9 +99,9 @@
           <p data-mode="plain">Kal Tire services the tires on mining haul trucks. When tread starts to separate, technicians have three options today, and none is good:</p>
           <p data-mode="eng">Current solutions and their limitations (Design Brief, Table 2):</p>
           <div class="option-cards">
-            <div class="option-card"><span class="num">1</span><div><h4>Freehand reciprocating saw</h4><p>Fast, but hard to control. The blade can reach the steel belts.</p></div></div>
-            <div class="option-card"><span class="num">2</span><div><h4>Ship the tire to a repair shop</h4><p>Controlled, but the truck is out of service and the tire may be replaced.</p></div></div>
-            <div class="option-card"><span class="num">3</span><div><h4>Leave it untreated</h4><p>The separation keeps growing and heat risk rises.</p></div></div>
+            <div class="option-card"><span class="num">1</span><div><h3>Freehand reciprocating saw</h3><p>Fast, but hard to control. The blade can reach the steel belts.</p></div></div>
+            <div class="option-card"><span class="num">2</span><div><h3>Ship the tire to a repair shop</h3><p>Controlled, but the truck is out of service and the tire may be replaced.</p></div></div>
+            <div class="option-card"><span class="num">3</span><div><h3>Leave it untreated</h3><p>The separation keeps growing and heat risk rises.</p></div></div>
           </div>
         </div>
         <div class="depth-demo reveal from-right" id="depth-demo">
@@ -216,14 +230,14 @@
         <div class="reveal from-left">
           <div class="hotspots">
             <!-- ✏️ Move dots with --x / --y (percent of the photo) -->
-            <img src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Mining haul truck tire on a shop stand with repair areas, dust extraction arms and two technicians">
+            <img loading="lazy" decoding="async" width="1200" height="1600" src="assets/images/capstone/site-visit-mining-tire.jpg" alt="Mining haul truck tire on a shop stand with repair areas, dust extraction arms and two technicians">
             <button class="hotspot" style="--x:63%;--y:30%" data-note="Scale: the tire is about twice a technician's height. Any tool has to reach a huge, curved surface.">1</button>
             <button class="hotspot" style="--x:37%;--y:47%" data-note="Repair area: damaged rubber is cut out and the spot is prepared and filled. Cutting that rubber out cleanly is the step our tool targets.">2</button>
             <button class="hotspot" style="--x:15%;--y:36%" data-note="Dust extraction arms: cutting rubber makes debris, which is why debris capture is one of our criteria.">3</button>
             <button class="hotspot" style="--x:52%;--y:84%" data-note="In the shop the tire sits on a stand with full power. At a mine it may still be on the truck, far from power, so portability carries 25% of the score.">4</button>
           </div>
           <figure style="margin-top:var(--space-3)">
-            <img class="photo-card" src="assets/images/capstone/site-visit-tread-walkthrough.jpg" alt="Kal Tire staff member pointing out tread damage on worn haul-truck tires" style="border-radius:var(--radius-lg);aspect-ratio:4/3;object-fit:cover;width:100%">
+            <img loading="lazy" decoding="async" width="1050" height="1400" class="photo-card" src="assets/images/capstone/site-visit-tread-walkthrough.jpg" alt="Kal Tire staff member pointing out tread damage on worn haul-truck tires" style="border-radius:var(--radius-lg);aspect-ratio:4/3;object-fit:cover;width:100%">
             <figcaption>Kal Tire walking us through tread damage on worn haul-truck tires.</figcaption>
           </figure>
         </div>
@@ -326,7 +340,7 @@
               <h3 style="font-size:1.6rem">Sketch vs prototype</h3>
               <div class="compare" data-label-before="Sketch" data-label-after="Prototype 1">
                 <img src="assets/images/capstone/sketch-1-linear-depth-stop.svg" alt="Concept sketch of the depth stop">
-                <img src="assets/images/capstone/evo-3-prototype-1.jpg" alt="Prototype 1 (placeholder)">
+                <img loading="lazy" decoding="async" width="1600" height="1000" src="assets/images/capstone/evo-3-prototype-1.jpg" alt="Prototype 1 (placeholder)">
               </div>
             </div>
             <div class="reveal">
@@ -345,7 +359,7 @@
               <button class="chip" type="button" data-layer="displacement" aria-pressed="true">Displacement</button>
               <button class="chip" type="button" data-layer="stress" aria-pressed="false">Stress</button>
             </div>
-            <div class="scr-stage" style="border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:16/10;background:var(--bg-alt)"><img id="fea-img" src="assets/images/capstone/fea-case1-displacement.jpg" alt="FEA result" style="width:100%;height:100%;object-fit:cover"></div>
+            <div class="scr-stage" style="border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:16/10;background:var(--bg-alt)"><img loading="lazy" decoding="async" width="1600" height="1000" id="fea-img" src="assets/images/capstone/fea-case1-displacement.jpg" alt="FEA result" style="width:100%;height:100%;object-fit:cover"></div>
             <label style="display:grid;gap:.3rem;margin-top:.8rem"><span class="small"><strong>Load case <span id="fea-case-n">1</span></strong> · <span id="fea-case-name">Cutting force at full depth</span></span><input type="range" id="fea-case" min="1" max="3" value="1" style="accent-color:var(--accent)"></label>
           </div>
           <figure class="reveal">

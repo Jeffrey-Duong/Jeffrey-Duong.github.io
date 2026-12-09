@@ -803,7 +803,7 @@ loads = [${lds.join(";\n         ") || ""}];
   function matlabConsole(r = result) {
     if (!r || !r.ok) return "Structure is unstable (MATLAB would warn: rcond < 1e-12).";
     const e = (v) => { const s = v.toExponential(6).replace(/e([+-])(\d)$/, "e$10$2"); return s.padStart(12); };
-    const f4 = (v, w) => v.toFixed(4).padStart(w);
+    const f4 = (v, w) => (Math.abs(v) < 5e-5 ? 0 : v).toFixed(4).padStart(w);   // no "-0.0000"
     const out = ["=== NODAL DISPLACEMENTS (global axes) ==="];
     for (let i = 0; i < r.nn; i++) { const f = r.first[i]; out.push(r.hasRot[i] ? `Node ${i + 1}:  u = ${e(r.d[f])}  v = ${e(r.d[f + 1])}  rot = ${e(r.d[f + 2])}` : `Node ${i + 1}:  u = ${e(r.d[f])}  v = ${e(r.d[f + 1])}`); }
     out.push("", "=== SUPPORT REACTIONS (along support axes) ===");

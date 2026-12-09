@@ -119,8 +119,14 @@
         <header class="pp-head">
           <div class="meta">${(p.category || []).map((c) => `<span class="tag">${esc(c)}</span>`).join("")}${p.badge ? `<span class="tag tag-accent">${esc(p.badge)}</span>` : ""}</div>
           <h2 id="proj-panel-title">${esc(p.title)}</h2>
-          <p class="muted">${[p.role, p.org, p.date].filter(Boolean).map(esc).join(" · ")}</p>
+          <p class="muted">${[p.role, p.org, p.date].filter((x) => x && !String(x).includes("✏️")).map(esc).join(" · ")}</p>
         </header>
+        <dl class="pp-glance" aria-label="At a glance">
+          ${p.role && !p.role.includes("✏️") ? `<div><dt>My role</dt><dd>${esc(p.role)}</dd></div>` : ""}
+          <div><dt>Tools</dt><dd>${skillsOf(p).slice(0, 4).map(esc).join(", ")}</dd></div>
+          ${(p.results || [])[0] ? `<div><dt>Result</dt><dd>${esc(p.results[0])}</dd></div>` : ""}
+          ${p.date && !p.date.includes("✏️") ? `<div><dt>When</dt><dd>${esc(p.date)}</dd></div>` : ""}
+        </dl>
         ${imgs.length ? `<div class="pp-gallery">${imgs.map((m, k) => `<figure class="${k ? "" : "pp-main"}"><img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy"><figcaption class="visually-hidden">${esc(m.alt)}</figcaption></figure>`).join("")}</div>` : ""}
         ${p.youtube ? `<div class="pp-yt">${p.youtube.map((y, k) => `<div class="yt-loop" data-yt="${esc(y)}" data-title="${esc(p.title)} loop ${k + 1}"></div>`).join("")}</div>` : ""}
         <div class="pp-pdr">
@@ -175,6 +181,21 @@
         else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
       }
     });
+    // Print / "Save as PDF": every project on its own page, with photos, role and results
+    const pp = $("#print-portfolio");
+    if (pp) {
+      const site = "jeffrey-duong.github.io";
+      pp.innerHTML = `<section class="pp-cover"><p class="pp-cover-name">Jeffrey Duong</p><p>Mechanical / Mechatronics Engineering, UBC · Graduating April 2027</p><p>${esc((JD.CONFIG && JD.CONFIG.links && JD.CONFIG.links.email) || "")} · linkedin.com/in/jeffrey-duong-ubc · ${site}</p><ol>${projects.map((p) => `<li><strong>${esc(p.title)}</strong> · ${esc(p.short)}</li>`).join("")}</ol></section>` +
+        projects.map((p) => `<section class="pp-page">
+          <header><h2>${esc(p.title)}</h2><p>${[p.role, p.org, p.date].filter((x) => x && !String(x).includes("✏️")).map(esc).join(" · ")}</p></header>
+          ${(p.images || []).length ? `<div class="pp-print-imgs">${p.images.slice(0, 3).map((m) => `<img src="${esc(m.src)}" alt="${esc(m.alt)}">`).join("")}</div>` : ""}
+          <div class="pp-print-cols"><div><h3>Problem</h3><p>${esc(p.problem)}</p></div><div><h3>What I did</h3><ul>${(p.did || []).filter((t) => !t.includes("✏️")).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div><div><h3>Results</h3><ul>${(p.results || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></div>
+          <p class="pp-print-skills">Skills: ${skillsOf(p).map(esc).join(", ")}</p>
+          <footer>${site}/projects.html?project=${esc(p.id)}</footer>
+        </section>`).join("");
+    }
+    $("#print-portfolio-btn")?.addEventListener("click", () => window.print());
+
     if (params.get("project")) openPanel(params.get("project"));
     else if (skill) $("#project-skills").scrollIntoView({ block: "center" });
   }

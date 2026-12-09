@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects · Jeffrey Duong</title>
   <meta name="description" content="Projects by Jeffrey Duong: marine robotics AUV and dropper, INVISTA co-op, Kal Tire capstone, FEM solver, SuperComposter, machined aluminium tank and more.">
+  <link rel="canonical" href="https://jeffrey-duong.github.io/projects.html">
+  <meta name="theme-color" content="#F9F8F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B1E1C" media="(prefers-color-scheme: dark)">
+  <!-- Share previews (LinkedIn, iMessage, Slack...). ✏️ If the site moves, update these URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeffrey Duong">
+  <meta property="og:title" content="Projects · Jeffrey Duong">
+  <meta property="og:description" content="Projects by Jeffrey Duong: marine robotics AUV and dropper, INVISTA co-op, Kal Tire capstone, FEM solver, SuperComposter, machined aluminium tank and more.">
+  <meta property="og:url" content="https://jeffrey-duong.github.io/projects.html">
+  <meta property="og:image" content="https://jeffrey-duong.github.io/assets/images/og-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeffrey Duong, Mechanical / Mechatronics Engineering, UBC, with the Marine Robotics AUV">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <script>(function(){var d=document.documentElement,p={};try{if((window.name||"").indexOf("jdprefs:")===0)p=JSON.parse(window.name.slice(8))}catch(e){}function g(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return v!==null?v:(p[k]!==undefined?p[k]:null)}d.dataset.jdTheme=g("jd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(g("jd-ocean")==="on")d.dataset.ocean="on";d.dataset.mode=g("jd-cap-mode")||"plain";})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,11 +44,13 @@
         <div class="chip-row" id="project-cats" role="group" aria-label="Project type"></div>
         <div class="chip-row skill-row" id="project-skills" role="group" aria-label="Highlight a skill"></div>
         <p class="filter-status" id="project-status" aria-live="polite"></p>
+        <button type="button" class="btn btn-sm print-btn" id="print-portfolio-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2"/></svg> Save as a PDF portfolio</button>
       </div>
     </section>
 
     <section class="section-tight" aria-label="Projects">
       <div class="container">
+        <h2 class="visually-hidden">All projects</h2>
         <!-- Cards are built from assets/data/projects.json (✏️ edit projects there) -->
         <div class="proj-grid" id="project-grid"><p class="muted">Loading projects…</p></div>
       </div>
@@ -50,15 +66,15 @@
           </figure>
           <figure class="reveal" data-delay="1">
             <div class="compare" data-label-before="CAD" data-label-after="Machined">
-              <img src="assets/images/projects/aluminium-tank-cad.jpg" alt="CAD model of the aluminium tank">
-              <img src="assets/images/projects/aluminium-tank.jpg" alt="The machined aluminium tank">
+              <img loading="lazy" decoding="async" width="635" height="536" src="assets/images/projects/aluminium-tank-cad.jpg" alt="CAD model of the aluminium tank">
+              <img loading="lazy" decoding="async" width="1200" height="1600" src="assets/images/projects/aluminium-tank.jpg" alt="The machined aluminium tank">
             </div>
             <figcaption><strong>Aluminium tank</strong> · CAD vs the machined part</figcaption>
           </figure>
           <figure class="reveal" data-delay="2">
             <div class="compare" data-label-before="CAD" data-label-after="In the water">
-              <img src="assets/images/home/auv-cad-render.jpg" alt="SolidWorks render of the AUV frame">
-              <img src="assets/images/home/auv-pool-wide.jpg" alt="The built AUV in the pool">
+              <img loading="lazy" decoding="async" width="635" height="488" src="assets/images/home/auv-cad-render.jpg" alt="SolidWorks render of the AUV frame">
+              <img loading="lazy" decoding="async" width="635" height="687" src="assets/images/home/auv-pool-wide.jpg" alt="The built AUV in the pool">
             </div>
             <figcaption><strong>Marine Robotics AUV</strong> · CAD vs pool test</figcaption>
           </figure>
@@ -72,6 +88,9 @@
         <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="resume.html">See my resume</a><a class="btn" href="contact.html">Get in touch</a></div>
       </div>
     </section>
+
+    <!-- Print-only portfolio: one project per page (filled by projects.js, shown only when printing) -->
+    <div class="print-portfolio" id="print-portfolio" aria-hidden="true"></div>
 
     <!-- Detail panel (filled by projects.js) -->
     <div class="proj-panel" id="proj-panel" role="dialog" aria-modal="true" aria-labelledby="proj-panel-title" hidden>

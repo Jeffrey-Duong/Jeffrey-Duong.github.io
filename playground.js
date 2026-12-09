@@ -556,11 +556,13 @@
   /* ===================================================================
      MODE SWITCHING
      =================================================================== */
+  const funOn = () => html.dataset.fun !== "off";
   function sync() {
     if (oceanOn()) { stopTank(); startSea(); }
-    else { hideSea(); startTank(); }
+    else { hideSea(); if (funOn()) startTank(); else stopTank(); }
   }
   document.addEventListener("jd:ocean", sync);
+  document.addEventListener("jd:fun", sync);
   // the dive starts: the tank leaves and the sub is already there, riding in over the wave
   document.addEventListener("jd:ocean-dive", (e) => {
     if (!e.detail.on) return;

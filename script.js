@@ -12,6 +12,7 @@ const CONFIG = {
   shortName: "JD",
   tagline: "Mechanical / Mechatronics Engineering, UBC",
   status: "Open to robotics and mechanical roles",
+  updated: "December 2026",   // ✏️ shown in the footer ("Updated ...")
 
   links: {
     linkedin: "https://www.linkedin.com/in/jeffrey-duong-ubc/",
@@ -197,7 +198,7 @@ function buildFooter() {
         </div>
       </div>
       <div class="footer-col">
-        <h4>Explore</h4>
+        <h2 class="footer-h">Explore</h2>
         <ul>
           <li><a href="capstone-entry.html">Capstone</a></li>
           <li><a href="projects.html">Projects</a></li>
@@ -207,9 +208,10 @@ function buildFooter() {
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Settings</h4>
+        <h2 class="footer-h">Settings</h2>
         <ul>
           <li><label class="toggle"><input type="checkbox" id="ocean-toggle"> Under the sea mode</label></li>
+          <li><label class="toggle"><input type="checkbox" id="fun-toggle"> Playful extras (tank, bubbles)</label></li>
           <!-- Stage 6 (realtime.js) un-hides this toggle when live features are on -->
           <li hidden id="visitors-toggle-row"><label class="toggle"><input type="checkbox" id="visitors-toggle" checked> Show other visitors</label></li>
           <li><button class="toggle" id="footer-help" style="background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;">Keyboard shortcuts <kbd>?</kbd></button></li>
@@ -217,7 +219,7 @@ function buildFooter() {
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© ${year} ${CONFIG.name}</span>
+      <span>© ${year} ${CONFIG.name}${CONFIG.updated ? ` · Updated ${CONFIG.updated}` : ""}</span>
       <span class="footer-live">
         <!-- Stage 6 fills and un-hides these two -->
         <span id="online-count" hidden><span class="live-dot"></span><span class="n">0</span> online now</span>
@@ -376,6 +378,18 @@ function initTheme() {
   if (oc) {
     oc.checked = ocOn;
     oc.addEventListener("change", () => setOcean(oc.checked));
+  }
+
+  // Playful extras (the tank and the bubble cursor). On by default; one click turns them off site-wide.
+  const fun = $("#fun-toggle");
+  root.dataset.fun = store.get("jd-fun") === "off" ? "off" : "on";
+  if (fun) {
+    fun.checked = root.dataset.fun === "on";
+    fun.addEventListener("change", () => {
+      root.dataset.fun = fun.checked ? "on" : "off";
+      store.set("jd-fun", root.dataset.fun);
+      document.dispatchEvent(new CustomEvent("jd:fun", { detail: { on: fun.checked } }));
+    });
   }
 }
 // Switch Under the sea mode on or off from anywhere (the footer toggle, the tank's "Dive in" button, [data-dive] buttons).
@@ -646,6 +660,7 @@ function initBubbles() {
     const now = performance.now();
     if (now - last < 70) return; // throttle: ~14 bubbles per second max
     if (e.target.closest && e.target.closest(".fem-stage")) return; // keep the solver canvas clean
+    if (document.documentElement.dataset.fun === "off") return;        // playful extras switched off
     last = now;
     const b = document.createElement("span");
     const s = 6 + Math.random() * 8;

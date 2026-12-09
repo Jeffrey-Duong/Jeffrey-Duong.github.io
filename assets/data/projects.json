@@ -5,8 +5,15 @@
       "id": "auv",
       "title": "Marine Robotics AUV",
       "short": "Frame, shell and thruster layout for a RoboSub competition sub.",
-      "category": ["Robotics", "Design"],
-      "skills": ["SolidWorks", "CAD", "Structural design"],
+      "category": [
+        "Robotics",
+        "Design"
+      ],
+      "skills": [
+        "SolidWorks",
+        "CAD",
+        "Structural design"
+      ],
       "org": "Okanagan Marine Robotics, UBC",
       "role": "Lead Mechanical Engineer",
       "date": "Sept 2024 – June 2025",
@@ -16,20 +23,45 @@
         "Designed the structural frame and shell in SolidWorks.",
         "Optimized thruster placement for manoeuvrability and structural strength."
       ],
-      "results": ["Team placed 3rd in Canada and 15th internationally at RoboSub."],
-      "images": [
-        { "src": "assets/images/home/hero-auv-pool.jpg", "alt": "The AUV underwater during pool testing" },
-        { "src": "assets/images/home/auv-cad-render.jpg", "alt": "SolidWorks render of the AUV frame and thrusters" },
-        { "src": "assets/images/home/auv-pool-wide.jpg", "alt": "The built AUV in the pool, top view" }
+      "results": [
+        "Team placed 3rd in Canada and 15th internationally at RoboSub."
       ],
-      "compare": { "before": "assets/images/home/auv-cad-render.jpg", "after": "assets/images/home/auv-pool-wide.jpg", "labelBefore": "CAD", "labelAfter": "In the water" }
+      "images": [
+        {
+          "src": "assets/images/home/hero-auv-pool.jpg",
+          "alt": "The AUV underwater during pool testing"
+        },
+        {
+          "src": "assets/images/home/auv-cad-render.jpg",
+          "alt": "SolidWorks render of the AUV frame and thrusters"
+        },
+        {
+          "src": "assets/images/home/auv-pool-wide.jpg",
+          "alt": "The built AUV in the pool, top view"
+        }
+      ],
+      "compare": {
+        "before": "assets/images/home/auv-cad-render.jpg",
+        "after": "assets/images/home/auv-pool-wide.jpg",
+        "labelBefore": "CAD",
+        "labelAfter": "In the water"
+      }
     },
     {
       "id": "dropper",
       "title": "AUV Dropper System",
       "short": "Leading a 3-person subteam on the payload dropper for next year's RoboSub.",
-      "category": ["Robotics", "Design", "Analysis/Code"],
-      "skills": ["3D printing", "FEA", "Flow analysis", "Prototyping"],
+      "category": [
+        "Robotics",
+        "Design",
+        "Analysis/Code"
+      ],
+      "skills": [
+        "3D printing",
+        "FEA",
+        "Flow analysis",
+        "Prototyping"
+      ],
       "org": "Okanagan Marine Robotics, UBC",
       "role": "Design Team Lead",
       "date": "Sept 2026 – present",
@@ -39,18 +71,36 @@
         "Lead a 3-person subteam (in a ~50-member club) responsible for everything on the dropper except the code: design, prototyping, testing and integration.",
         "Prototyped with 3D printing and used flow FEA to optimize for low weight, compactness, a straight vertical drop and jam resistance."
       ],
-      "results": ["Prototypes in testing. The competition is next year."],
-      "images": [
-        { "src": "assets/images/projects/dropper-prototype.jpg", "alt": "3D-printed dropper prototype" }
+      "results": [
+        "Prototypes in testing. The competition is next year."
       ],
-      "links": [{ "label": "Try the dropper mission (Under the sea mode)", "dive": true }]
+      "images": [
+        {
+          "src": "assets/images/projects/dropper-prototype.jpg",
+          "alt": "3D-printed dropper prototype"
+        }
+      ],
+      "links": [
+        {
+          "label": "Try the dropper mission (Under the sea mode)",
+          "dive": true
+        }
+      ]
     },
     {
       "id": "invista",
       "title": "INVISTA Quench Air Deflector Plate",
       "short": "Evening out airflow in a nylon spinning machine's quench chamber.",
-      "category": ["Co-op", "Design", "Analysis/Code"],
-      "skills": ["Creo", "Flow analysis", "Fabrication"],
+      "category": [
+        "Co-op",
+        "Design",
+        "Analysis/Code"
+      ],
+      "skills": [
+        "Creo",
+        "Flow analysis",
+        "Fabrication"
+      ],
       "org": "INVISTA (Koch), Kingston ON",
       "role": "Mechanical Process Engineering Intern",
       "date": "2025 – 2026",
@@ -61,25 +111,46 @@
         "Worked with BGM Metalworks to fabricate it.",
         "Installed the deflectors on the spinning machines, where they worked as intended."
       ],
-      "results": ["Even airflow across the filaments.", "An estimated 30% reduction in filament breaks."],
+      "results": [
+        "Even airflow across the filaments.",
+        "An estimated 30% reduction in filament breaks."
+      ],
       "also": [
         "Spin finish drip tray: a parametric Creo tray, iterated per machine and built in-house. About 70% fewer yellow-stain defects and a resolved EH&S concern.",
         "FibreVision migration: moved the broken-filament detection system to a new plant-specific AVEVA PI System asset template with no disruption to production.",
         "Power BI dashboards and Power Apps HMIs for machine runtime, faults and downtime."
       ],
       "alsoTitle": "Also at INVISTA (details covered by NDA)",
-      "extraSkills": ["Power BI", "Power Apps", "SQL", "PI System"],
+      "extraSkills": [
+        "Power BI",
+        "Power Apps",
+        "SQL",
+        "PI System"
+      ],
       "images": [
-        { "src": "assets/images/home/card-invista-deflector.jpg", "alt": "Quench air deflector plate designed at INVISTA" },
-        { "src": "assets/images/projects/invista-airflow-check.jpg", "alt": "Checking airflow at the spinning machine" }
+        {
+          "src": "assets/images/home/card-invista-deflector.jpg",
+          "alt": "Quench air deflector plate designed at INVISTA"
+        },
+        {
+          "src": "assets/images/projects/invista-airflow-check.jpg",
+          "alt": "Checking airflow at the spinning machine"
+        }
       ]
     },
     {
       "id": "capstone",
       "title": "Capstone: Tire Cutting Tool",
       "short": "A faster, safer way to cut end-of-life mining truck tires, for Kal Tire.",
-      "category": ["Design"],
-      "skills": ["Concept design", "Prototyping", "Project management", "Risk assessment"],
+      "category": [
+        "Design"
+      ],
+      "skills": [
+        "Concept design",
+        "Prototyping",
+        "Project management",
+        "Risk assessment"
+      ],
       "org": "Kal Tire, UBC",
       "role": "Deliverable Lead",
       "date": "Sept 2026 – present",
@@ -90,18 +161,38 @@
         "Site visits and prototypes to develop the design.",
         "Built the project plan, Gantt chart and risk matrix with mitigations."
       ],
-      "results": ["Concept selection with the client in progress. The full story is on the capstone pages."],
-      "images": [
-        { "src": "assets/images/capstone/site-visit-mining-tire.jpg", "alt": "A mining truck tire at the Kal Tire site visit" }
+      "results": [
+        "Concept selection with the client in progress. The full story is on the capstone pages."
       ],
-      "links": [{ "label": "Project entry", "href": "capstone-entry.html" }, { "label": "Reflection", "href": "capstone-reflection.html" }]
+      "images": [
+        {
+          "src": "assets/images/capstone/site-visit-mining-tire.jpg",
+          "alt": "A mining truck tire at the Kal Tire site visit"
+        }
+      ],
+      "links": [
+        {
+          "label": "Project entry",
+          "href": "capstone-entry.html"
+        },
+        {
+          "label": "Reflection",
+          "href": "capstone-reflection.html"
+        }
+      ]
     },
     {
       "id": "solver",
       "title": "Frame / Truss FEM Solver",
       "short": "My MATLAB direct stiffness solver, rebuilt to run in the browser.",
-      "category": ["Analysis/Code"],
-      "skills": ["MATLAB", "JavaScript", "FEA"],
+      "category": [
+        "Analysis/Code"
+      ],
+      "skills": [
+        "MATLAB",
+        "JavaScript",
+        "FEA"
+      ],
       "org": "Personal project",
       "role": "Author",
       "date": "2026",
@@ -112,18 +203,40 @@
         "Ported it to JavaScript with an editor: draw, drag, pull, load-test and break structures in the browser.",
         "Added mechanism detection that shows how an unstable structure would move."
       ],
-      "results": ["The browser version matches the MATLAB method to about 1e-16 on the test case."],
-      "images": [
-        { "src": "assets/images/projects/fem-solver.svg", "alt": "A truss coloured by tension and compression" }
+      "results": [
+        "The browser version matches the MATLAB method to about 1e-16 on the test case."
       ],
-      "links": [{ "label": "Open the solver", "href": "solver.html" }, { "label": "MATLAB source", "href": "assets/docs/fem_solver.m" }]
+      "images": [
+        {
+          "src": "assets/images/projects/fem-solver.svg",
+          "alt": "A truss coloured by tension and compression"
+        }
+      ],
+      "links": [
+        {
+          "label": "Open the solver",
+          "href": "solver.html"
+        },
+        {
+          "label": "MATLAB source",
+          "href": "assets/docs/fem_solver.m"
+        }
+      ]
     },
     {
       "id": "supercomposter",
       "title": "SuperComposter",
       "short": "A renewable-energy composter, from Lego prototype to CAD to the design competition.",
-      "category": ["Design", "Analysis/Code"],
-      "skills": ["SolidWorks", "Python", "Arduino", "OpenLCA"],
+      "category": [
+        "Design",
+        "Analysis/Code"
+      ],
+      "skills": [
+        "SolidWorks",
+        "Python",
+        "Arduino",
+        "OpenLCA"
+      ],
       "org": "CAD/CAM & Sustainable Engineering Design, UBC",
       "role": "CEO",
       "date": "Sept 2022 – April 2023",
@@ -133,27 +246,75 @@
         "As CEO, led the design using SolidWorks, Python and an Arduino.",
         "Ran a life cycle analysis in OpenLCA covering risk, social and environmental impact, and cost-benefit for a theoretical crusher and hydration system."
       ],
-      "results": ["Showcased at a UBC design competition."],
+      "results": [
+        "Showcased at a UBC design competition."
+      ],
       "images": [
-        { "src": "assets/images/projects/supercomposter.jpg", "alt": "The SuperComposter team at the UBC design competition" },
-        { "src": "assets/images/projects/supercomposter-lego-prototype.jpg", "alt": "Lego prototype of the composter" },
-        { "src": "assets/images/projects/supercomposter-lego-crank.jpg", "alt": "Lego prototype crank mechanism" },
-        { "src": "assets/images/projects/supercomposter-cad.jpg", "alt": "SolidWorks model of the composter" },
-        { "src": "assets/images/projects/supercomposter-cad-exploded.jpg", "alt": "Exploded SolidWorks view of the composter" }
+        {
+          "src": "assets/images/projects/supercomposter.jpg",
+          "alt": "The SuperComposter team at the UBC design competition"
+        },
+        {
+          "src": "assets/images/projects/supercomposter-lego-prototype.jpg",
+          "alt": "Lego prototype of the composter"
+        },
+        {
+          "src": "assets/images/projects/supercomposter-lego-crank.jpg",
+          "alt": "Lego prototype crank mechanism"
+        },
+        {
+          "src": "assets/images/projects/supercomposter-lego-closed.jpg",
+          "alt": "Lego prototype of the composter, closed"
+        },
+        {
+          "src": "assets/images/projects/supercomposter-lego-top.jpg",
+          "alt": "Lego prototype of the composter, top view"
+        },
+        {
+          "src": "assets/images/projects/supercomposter-cad.jpg",
+          "alt": "SolidWorks model of the composter"
+        },
+        {
+          "src": "assets/images/projects/supercomposter-cad-exploded.jpg",
+          "alt": "Exploded SolidWorks view of the composter"
+        }
       ],
       "frames": [
-        { "src": "assets/images/projects/supercomposter-lego-prototype.jpg", "label": "Lego", "caption": "First prototype in Lego to prove the mechanism." },
-        { "src": "assets/images/projects/supercomposter-cad.jpg", "label": "CAD", "caption": "SolidWorks model." },
-        { "src": "assets/images/projects/supercomposter-cad-exploded.jpg", "label": "Exploded", "caption": "How the parts go together." },
-        { "src": "assets/images/projects/supercomposter.jpg", "label": "Showcase", "caption": "At the UBC design competition." }
+        {
+          "src": "assets/images/projects/supercomposter-lego-prototype.jpg",
+          "label": "Lego",
+          "caption": "First prototype in Lego to prove the mechanism."
+        },
+        {
+          "src": "assets/images/projects/supercomposter-cad.jpg",
+          "label": "CAD",
+          "caption": "SolidWorks model."
+        },
+        {
+          "src": "assets/images/projects/supercomposter-cad-exploded.jpg",
+          "label": "Exploded",
+          "caption": "How the parts go together."
+        },
+        {
+          "src": "assets/images/projects/supercomposter.jpg",
+          "label": "Showcase",
+          "caption": "At the UBC design competition."
+        }
       ]
     },
     {
       "id": "tank",
       "title": "Aluminium Tank",
       "short": "Designed and machined, then checked on a CMM.",
-      "category": ["Manufacturing"],
-      "skills": ["Lathe", "CNC", "CMM", "Metrology"],
+      "category": [
+        "Manufacturing"
+      ],
+      "skills": [
+        "Lathe",
+        "CNC",
+        "CMM",
+        "Metrology"
+      ],
       "org": "Manufacturing Processes, UBC",
       "role": "Team leader",
       "date": "Sept 2024 – June 2025",
@@ -163,49 +324,100 @@
         "Designed the part and led the manufacturing process: lathe and CNC turning, milling and drilling.",
         "Verified dimensions and tolerances with micrometers, calipers and a coordinate measuring machine (CMM)."
       ],
-      "results": ["Finished part within the checked tolerances."],
-      "images": [
-        { "src": "assets/images/projects/aluminium-tank.jpg", "alt": "The machined aluminium tank" },
-        { "src": "assets/images/projects/aluminium-tank-cad.jpg", "alt": "CAD model of the aluminium tank, isometric view" },
-        { "src": "assets/images/projects/aluminium-tank-cad-side.jpg", "alt": "CAD model of the aluminium tank, side view" },
-        { "src": "assets/images/projects/aluminium-tank-cad-top.jpg", "alt": "CAD model of the aluminium tank, top view" }
+      "results": [
+        "Finished part within the checked tolerances."
       ],
-      "compare": { "before": "assets/images/projects/aluminium-tank-cad.jpg", "after": "assets/images/projects/aluminium-tank.jpg", "labelBefore": "CAD", "labelAfter": "Machined" }
+      "images": [
+        {
+          "src": "assets/images/projects/aluminium-tank.jpg",
+          "alt": "The machined aluminium tank"
+        },
+        {
+          "src": "assets/images/projects/aluminium-tank-cad.jpg",
+          "alt": "CAD model of the aluminium tank, isometric view"
+        },
+        {
+          "src": "assets/images/projects/aluminium-tank-cad-side.jpg",
+          "alt": "CAD model of the aluminium tank, side view"
+        },
+        {
+          "src": "assets/images/projects/aluminium-tank-cad-top.jpg",
+          "alt": "CAD model of the aluminium tank, top view"
+        }
+      ],
+      "compare": {
+        "before": "assets/images/projects/aluminium-tank-cad.jpg",
+        "after": "assets/images/projects/aluminium-tank.jpg",
+        "labelBefore": "CAD",
+        "labelAfter": "Machined"
+      }
     },
     {
       "id": "floatplane",
       "title": "Float Plane Concept",
       "short": "Extendable floats with wheels, so one plane can land on water or a runway.",
-      "category": ["Design", "3D"],
-      "skills": ["CAD", "Concept design"],
+      "category": [
+        "Design",
+        "3D"
+      ],
+      "skills": [
+        "CAD",
+        "Concept design"
+      ],
       "org": "✏️ add the course or context",
       "role": "✏️ add your role",
       "date": "✏️ add dates",
       "badge": "Concept",
       "problem": "A float plane can only land on water. Extendable floats with wheels would let it use a runway too.",
-      "did": ["✏️ Add what you did on this project (the portfolio PDF repeats the aluminium tank text here)."],
-      "results": ["Concept model shown in the renders."],
+      "did": [
+        "✏️ Add what you did on this project (the portfolio PDF repeats the aluminium tank text here)."
+      ],
+      "results": [
+        "Concept model shown in the renders."
+      ],
       "images": [
-        { "src": "assets/images/projects/float-plane.jpg", "alt": "Float plane concept render, isometric view" },
-        { "src": "assets/images/projects/float-plane-side.jpg", "alt": "Float plane concept render, side view" },
-        { "src": "assets/images/projects/float-plane-top.jpg", "alt": "Float plane concept render, top view" }
+        {
+          "src": "assets/images/projects/float-plane.jpg",
+          "alt": "Float plane concept render, isometric view"
+        },
+        {
+          "src": "assets/images/projects/float-plane-side.jpg",
+          "alt": "Float plane concept render, side view"
+        },
+        {
+          "src": "assets/images/projects/float-plane-top.jpg",
+          "alt": "Float plane concept render, top view"
+        }
       ]
     },
     {
       "id": "blender",
       "title": "Blender Loops",
       "short": "3D modelling and looped animations, made for fun.",
-      "category": ["3D"],
-      "skills": ["Blender"],
+      "category": [
+        "3D"
+      ],
+      "skills": [
+        "Blender"
+      ],
       "org": "Personal",
       "role": "Modelling and animation",
       "date": "Ongoing",
       "badge": "3D",
       "problem": "Practice modelling, lighting and timing by making short loops.",
-      "did": ["Modelled, lit and animated each scene in Blender."],
-      "results": ["Four loops so far."],
+      "did": [
+        "Modelled, lit and animated each scene in Blender."
+      ],
+      "results": [
+        "Four loops so far."
+      ],
       "images": [],
-      "youtube": ["GoE9cDRbp8E", "ErU15aw1eOM", "N7uYg6IuRLI", "d-xRSe7ewf0"]
+      "youtube": [
+        "GoE9cDRbp8E",
+        "ErU15aw1eOM",
+        "N7uYg6IuRLI",
+        "d-xRSe7ewf0"
+      ]
     }
   ]
 }

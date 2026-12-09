@@ -3,8 +3,8 @@
 Personal portfolio site for recruiters (robotics / mechatronics roles) and my UBC capstone ePortfolio.
 Plain HTML, CSS and JavaScript. No frameworks, no build step.
 
-> **Build status:** Stage 1 of 6 is done (shared design, navigation, Home, About).
-> The other pages are placeholder pages, so every nav link already works.
+> **Build status:** all six stages are built. What changed in the cleanup pass, and what still needs your input,
+> is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Run locally
 
@@ -19,28 +19,34 @@ block that from `file://`.
 
 | What | Where |
 |---|---|
-| Colors, fonts, spacing, corner radius | `:root` block at the top of `style.css` |
-| Links (LinkedIn, Spotify, GitHub, email, resume PDF), feature switches, keyboard shortcuts | `CONFIG` at the top of `script.js` |
+| Colors, fonts, spacing, corner radius | `:root` block at the top of `style.css` (`--fill` is the accessible button/pill green) |
+| Links, email, resume PDF, Formspree, feature switches, "Updated" date, Firebase config | `CONFIG` at the top of `script.js` |
 | Nav menu items | `NAV` in `script.js` (the header and footer are built from it on every page) |
-| Home section order | Move the `<section>` blocks inside `#home-sections` in `index.html` |
+| Home section order and text | `index.html` (move the `<section>` blocks inside `#home-sections`; look for `✏️`) |
 | Hero card deck (swipe/click) | `.deck-card` items in `index.html` |
-| Under the sea mode creatures | `CREATURES` and `SEA_SVG` in `script.js` |
-| Home and About text | `index.html`, `about.html` (look for `✏️` comments) |
-| Skills and "where I used it" tooltips | `about.html`, skills grid |
+| About text, skills and "where I used it" tooltips | `about.html` |
+| Capstone entry and reflection | `capstone-entry.html`, `capstone-reflection.html`, schedule/risks in `assets/data/capstone.json` |
+| Projects (cards and detail panels) | `assets/data/projects.json` |
+| Resume timeline | `resume.html` (each role's bullets and `data-skills`) |
 | Resume PDF | Replace `assets/docs/Jeffrey_Duong_Resume.pdf`, keeping the same filename |
+| Music IDs, playlist and Worker endpoints | `MUSIC` at the top of `music.js` |
+| Music stats | `assets/data/music-stats.json` (by hand, monthly) |
+| FEM solver presets, materials, sections | top of Part 2 in `solver.js` |
+| Tank, sub and drop-zone behaviour | `SEA`, `TANK`, `BOX_SEL` in `playground.js` |
+| Under the sea mode creatures | `CREATURES` and `SEA_SVG` in `script.js` |
+| Share preview image (LinkedIn, iMessage...) | `assets/images/og-card.jpg` (1200×630) and the `og:` tags in each page's `<head>` |
+| Search engines | `sitemap.xml`, `robots.txt` (update the dates/URLs if pages change) |
 
 ### Swapping images
-Every placeholder image is labelled with its filename and size. To replace one, save your photo
-**with the same filename** in the same folder and it shows up automatically (JPG, ~1600px wide max, under 400 KB).
+To replace a photo, save yours **with the same filename** in the same folder and it shows up automatically
+(JPG, about 1600 px on the long side, under 400 KB). Images in the HTML have `width`/`height` attributes so the page
+doesn't jump while they load: if you swap in a photo with a different shape, update those two numbers too
+(or delete them).
 
+Placeholders still waiting for real files:
 ```
-assets/images/home/hero-auv-pool.jpg        Home hero (portrait, 1200×1500)
-assets/images/home/auv-pool-wide.jpg        Robotics hotspots + compare "after"
-assets/images/home/auv-cad-render.jpg       Compare "before" (match the pool photo's framing)
-assets/images/home/card-capstone-kaltire.jpg
-assets/images/home/card-invista-deflector.jpg
-assets/images/projects/*.jpg                More-projects strip
-assets/images/about/headshot-1.jpg / -2.jpg About (second one shows on hover)
+assets/images/capstone/evo-*.jpg, fea-case*.jpg, turntable/frame-###.jpg   Capstone (planned, added as the project progresses)
+assets/images/capstone/video-test-1-poster.jpg                           Capstone test video poster
 ```
 
 ## Reusable components (use them on any page)
