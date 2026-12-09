@@ -71,7 +71,12 @@ let konamiPos = 0; // shared so the Konami code's final "a" doesn't trigger the 
 // That keeps dark mode etc. consistent where localStorage is blocked or not shared between pages.
 const tabPrefs = {
   read() { try { return (window.name || "").startsWith("jdprefs:") ? JSON.parse(window.name.slice(8)) : {}; } catch { return {}; } },
-  write(key, value) { try { const p = this.read(); p[key] = value; window.name = "jdprefs:" + JSON.stringify(p); } catch { /* ignore */ } },
+  write(key, value) {
+    try {
+      if (window.name && !window.name.startsWith("jdprefs:")) return; // window.name belongs to someone else here
+      const p = this.read(); p[key] = value; window.name = "jdprefs:" + JSON.stringify(p);
+    } catch { /* ignore */ }
+  },
 };
 const store = {
   get(key, fallback = null) {
@@ -348,11 +353,11 @@ function initTheme() {
   const saved = store.get("jd-theme");
   const initial = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const apply = (t) => {
-    root.dataset.theme = t;
+    root.dataset.jdTheme = t; // own attribute: hosts like the claude.ai viewer set data-theme themselves
     if (btn) { btn.innerHTML = t === "dark" ? ICONS.sun : ICONS.moon; btn.setAttribute("aria-pressed", String(t === "dark")); }
   };
   apply(initial);
-  btn?.addEventListener("click", () => { const t = root.dataset.theme === "dark" ? "light" : "dark"; apply(t); store.set("jd-theme", t); });
+  btn?.addEventListener("click", () => { const t = root.dataset.jdTheme === "dark" ? "light" : "dark"; apply(t); store.set("jd-theme", t); });
 
   // Under the sea mode (footer toggle)
   const oc = $("#ocean-toggle");
