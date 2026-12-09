@@ -93,10 +93,15 @@ Easter eggs: click the logo gear several times quickly, or type the Konami code 
 - **Share links:** the structure is stored in the URL after `#s=` so any drawing can be shared. `solver.html?preset=challenge` opens a preset directly.
 - **Copy as MATLAB input** writes the canvas out as the INPUT DATA block of the original script.
 
+## Playground (playground.html + playground.js)
+
+- Three demos, each with a "Plain English" / "For engineers" caption: gear ratios (drag the driver gear to crank it), the dropper drop (RK4 with drag and buoyancy for a 4 cm sphere, Cd = 0.47), and Pilot the AUV (canvas game).
+- Tunable numbers (gate and buoy positions, penalties, idler size, ball size, Cd) sit in a `CONFIG` block at the top of each demo in `playground.js`.
+- The game never starts on its own, has a visible Pause button, and pauses itself when scrolled off screen or when the tab is hidden. Best time is kept in the browser (`jd-auv-best`). While a run is active, WASD and arrow keys go to the game, not to the site's page shortcuts.
+
 ## Coming in later stages
 - Stage 2: Capstone Project Entry and Reflection
 - Stage 3: Projects (from `assets/data/projects.json`), Resume and Contact
-- Stage 4 (rest): Playground (`playground.js`)
 - Stage 5: Music (`music.js`) and the Spotify Cloudflare Worker (`worker/spotify-worker.js`)
 - Stage 6: Live features (`realtime.js`, Firebase), with security rules documented here
 
