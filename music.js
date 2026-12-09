@@ -14,7 +14,8 @@ const MUSIC = {
   // Worker endpoints (worker/spotify-worker.js). Leave empty to show only the "suggest a song" form.
   SEARCH_ENDPOINT: "https://spotify-worker.jeffrey-duong49.workers.dev/search",          // e.g. "https://spotify-worker.yourname.workers.dev/search"
   ADD_ENDPOINT: "https://spotify-worker.jeffrey-duong49.workers.dev/add",             // e.g. "https://spotify-worker.yourname.workers.dev/add"
-  RECENT_ENDPOINT: "https://spotify-worker.jeffrey-duong49.workers.dev/recent",          // e.g. "https://spotify-worker.yourname.workers.dev/recent"
+  RECENT_ENDPOINT: "https://spotify-worker.jeffrey-duong49.workers.dev/recent",
+  LISTENING_ENDPOINT: "https://spotify-worker.jeffrey-duong49.workers.dev/listening", // "On my headphones" card; empty = hidden          // e.g. "https://spotify-worker.yourname.workers.dev/recent"
   SUGGEST_ENDPOINT: "",         // Formspree URL for song suggestions; empty = opens an email instead
   TURNSTILE_SITE_KEY: "",       // Cloudflare Turnstile site key (public). Empty = no captcha widget
   BLOCK_EXPLICIT: false,        // hide the Add button on explicit songs (the Worker enforces it too)
@@ -109,7 +110,39 @@ const MUSIC = {
     });
   }
 
-  /* ---------------- Add to the playlist ---------------- */
+  /* ---------------- On my headphones (now playing / last played) ---------------- */
+  function ago(iso) {
+    const sec = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (sec < 90) return "just now";
+    const m = Math.round(sec / 60); if (m < 60) return `${m} min ago`;
+    const h = Math.round(m / 60); if (h < 24) return `${h} hour${h > 1 ? "s" : ""} ago`;
+    const d = Math.round(h / 24); return `${d} day${d > 1 ? "s" : ""} ago`;
+  }
+  const trackLink = (t) => `https://open.spotify.com/track/${encodeURIComponent(t.id)}`;
+  async function loadListening() {
+    const box = $("#listening"); if (!box) return;
+    if (!MUSIC.LISTENING_ENDPOINT) { box.hidden = true; return; }
+    try {
+      const d = await (await fetch(MUSIC.LISTENING_ENDPOINT)).json();
+      const recent = d.recent || [], main = d.now || recent[0];
+      if (!main) { box.hidden = true; return; }
+      const rest = recent.filter((t) => t !== main).slice(0, 4);
+      const when = d.now ? `<span class="live-dot" aria-hidden="true"></span>Playing right now` : `Last played ${esc(ago(main.played_at))}`;
+      box.innerHTML = `
+        <span class="listen-title">On my headphones</span>
+        <a class="listen-main" href="${trackLink(main)}" target="_blank" rel="noopener">
+          ${main.image ? `<img src="${esc(main.image)}" alt="" width="64" height="64" loading="lazy">` : ""}
+          <span class="listen-text"><span class="listen-when">${when}</span><strong>${esc(main.name)}</strong><span class="muted">${esc((main.artists || []).join(", "))}</span></span>
+        </a>
+        ${rest.length ? `<ol class="listen-list">${rest.map((t) => `<li><a href="${trackLink(t)}" target="_blank" rel="noopener">${esc(t.name)}</a> <span class="muted">${esc((t.artists || []).join(", "))} · ${esc(ago(t.played_at))}</span></li>`).join("")}</ol>` : ""}`;
+      box.classList.toggle("is-live", !!d.now);
+      box.hidden = false;
+    } catch { box.hidden = true; }
+  }
+  loadListening();
+  setInterval(() => { if (!document.hidden) loadListening(); }, 60000);
+
+  /* ---------------- Add to my playlist ---------------- */
   const pl = $("#playlist-embed");
   if (pl) pl.innerHTML = MUSIC.PLAYLIST_ID
     ? `<iframe title="Visitor playlist" src="https://open.spotify.com/embed/playlist/${MUSIC.PLAYLIST_ID}?utm_source=generator" width="100%" height="452" loading="lazy" allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"></iframe>`
@@ -123,7 +156,7 @@ const MUSIC = {
     try { const r = await fetch(MUSIC.SEARCH_ENDPOINT + "?q=ab", { method: "GET" }); if (!r.ok && r.status >= 500) throw 0; setupSearch(); }
     catch { showSuggestOnly(); }
   }
-  function showSuggestOnly() { if (searchBox) searchBox.hidden = true; if (suggestBox) suggestBox.hidden = false; $("#suggest-intro") && ($("#suggest-intro").textContent = "Adding straight to the playlist isn't switched on right now, but you can still suggest a song and I'll add it by hand."); }
+  function showSuggestOnly() { if (searchBox) searchBox.hidden = true; if (suggestBox) suggestBox.hidden = false; $("#suggest-intro") && ($("#suggest-intro").textContent = "Adding straight to my playlist isn't available here right now, but you can still suggest a song and I'll add it myself."); }
 
   let turnstileToken = "";
   function setupTurnstile() {

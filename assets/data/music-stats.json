@@ -2,7 +2,7 @@
   "_readme": "✏️ Update these by hand about once a month from Spotify for Artists (no scraping, no API calls). Leave a value as null to show a dash. as_of_date is shown on the page as 'as of ...'.",
   "artist_name": "ThePieces",
   "monthly_listeners": 225,
-  "followers": null,
+  "followers": 73,
   "top_track_title": "TEXT2STAY",
   "top_track_streams": 17124,
   "as_of_date": "2026-12-09"

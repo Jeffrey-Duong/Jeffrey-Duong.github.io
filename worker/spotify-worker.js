@@ -14,7 +14,8 @@
      SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN, TURNSTILE_SECRET (optional)
    Plain variables (wrangler.toml [vars])
      PLAYLIST_ID, ALLOWED_ORIGIN (e.g. https://jeffrey-duong.github.io), BLOCK_EXPLICIT ("true"/"false"),
-     MAX_PLAYLIST (default 300), ADDS_PER_HOUR (per visitor, default 5)
+     MAX_PLAYLIST (default 300), ADDS_PER_HOUR (per visitor, default 5),
+     SHOW_LISTENING ("true"/"false", default true: share what I'm playing and played last)
    Optional KV binding
      RATE: stores hourly counters under a SHA-256 hash of the visitor's IP (the IP itself is never stored)
        and the cached access token. Without it, limits are per Worker instance only.
@@ -49,6 +50,7 @@ export default {
     try {
       if (url.pathname === "/search" && request.method === "GET") return json(await search(env, url.searchParams.get("q") || ""));
       if (url.pathname === "/recent" && request.method === "GET") return json(await recent(env));
+      if (url.pathname === "/listening" && request.method === "GET") return json(await listening(env));
       if (url.pathname === "/add" && request.method === "POST") {
         let body = {};
         try { body = await request.json(); } catch { return json({ error: "bad_request" }, 400); }
@@ -110,6 +112,28 @@ async function playlistItems(env) {
 async function recent(env) {
   const items = await playlistItems(env);
   return { tracks: items.filter((i) => i.track).sort((a, b) => (a.added_at < b.added_at ? 1 : -1)).slice(0, 10).map((i) => ({ id: i.track.id, name: i.track.name, artists: (i.track.artists || []).map((a) => a.name), added_at: i.added_at })) };
+}
+
+// What I'm playing now and what I played last (needs the user-read-currently-playing and
+// user-read-recently-played scopes on the refresh token). Only song, artist, cover and time go out.
+async function listening(env) {
+  if (String(env.SHOW_LISTENING || "true") !== "true") return { now: null, recent: [] };
+  let now = null;
+  const recentList = [];
+  try {
+    const cur = await sp(env, "/me/player/currently-playing");      // empty reply = nothing playing
+    if (cur && cur.is_playing && cur.item && cur.currently_playing_type === "track") now = simplify(cur.item);
+  } catch { /* missing scope or nothing to show */ }
+  try {
+    const d = await sp(env, "/me/player/recently-played?limit=10");
+    const seen = new Set();
+    for (const i of d.items || []) {
+      if (!i.track || seen.has(i.track.id) || (now && i.track.id === now.id)) continue;
+      seen.add(i.track.id); recentList.push({ ...simplify(i.track), played_at: i.played_at });
+      if (recentList.length >= 5) break;
+    }
+  } catch { /* missing scope */ }
+  return { now, recent: recentList };
 }
 
 async function add(env, request, body) {

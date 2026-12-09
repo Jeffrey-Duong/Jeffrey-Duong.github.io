@@ -5,6 +5,12 @@
 - **Kal Tire confirmed** the site-visit photos, clips and team names are OK to show publicly.
 - **Confirmed wording:** "extendable floats" stays, and the course is listed as "APSC 171 team project".
 
+## Music goes live (December 9, 2026)
+- Latest release (3AM), top track (TEXT2STAY, 17,124 streams), 73 followers, and a playlist visitors can add to.
+- The Spotify Worker is deployed and connected. It uses Spotify's renamed `/playlists/{id}/items` endpoints (February 2026 change).
+- New "On my headphones" card: what I'm playing right now, or what I played last and when, plus the few songs before it. Refreshes every minute.
+- "Add to the playlist" is now "Add a song to my playlist". Stat numbers fit on phones.
+
 ## Tank: rounded corners and pick-up (December 9, 2026)
 - The tank now follows each card's corner radius, curving around corners instead of cutting across them.
 - You can grab the tank and drag it anywhere. It complains while held ("Ahh!", "Put me down!") and swings with your motion; let go and it opens its parachute ("Wheee!"), steers toward the nearest card below and lands on its flat top.
