@@ -7,10 +7,10 @@
    ===================================================================== */
 const MUSIC = {
   ARTIST_ID: "0BN1T49jfRbf4eMqJtS5R1",
-  LATEST_RELEASE_ID: "",        // ✏️ Spotify album or single ID for "Latest release" (the part after /album/ in the link)
-  LATEST_RELEASE_TYPE: "album", // "album" (singles are albums on Spotify) or "track"
-  TOP_TRACK_ID: "",             // ✏️ Spotify track ID for the spotlight card (after /track/ in the link)
-  PLAYLIST_ID: "",              // ✏️ public playlist visitors can add to
+  LATEST_RELEASE_ID: "0jNHkR9Kw6gpH7ixiJs6kB",        // ✏️ Spotify album or single ID for "Latest release" (the part after /album/ in the link)
+  LATEST_RELEASE_TYPE: "track", // "album" (singles are albums on Spotify) or "track"
+  TOP_TRACK_ID: "257CiqWhMMUgrYO3xA6w6l",             // ✏️ Spotify track ID for the spotlight card (after /track/ in the link)
+  PLAYLIST_ID: "5IbigcxhE7QxFrISlZoNxS",              // ✏️ public playlist visitors can add to
   // Worker endpoints (worker/spotify-worker.js). Leave empty to show only the "suggest a song" form.
   SEARCH_ENDPOINT: "",          // e.g. "https://spotify-worker.yourname.workers.dev/search"
   ADD_ENDPOINT: "",             // e.g. "https://spotify-worker.yourname.workers.dev/add"
