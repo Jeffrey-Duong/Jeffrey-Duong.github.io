@@ -1474,3 +1474,7 @@ html[data-ocean="on"] .pp-bar { background: linear-gradient(#06243D 70%, transpa
 .pp-glance div { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: .5rem .7rem; }
 .pp-glance dt { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-soft); }
 .pp-glance dd { margin: .1rem 0 0; font-weight: 600; font-size: .9rem; }
+
+.pp-video { margin: 1.2rem 0 0; }
+.pp-video video { width: 100%; display: block; border-radius: var(--radius); background: #dfe2ee; }
+.pp-video figcaption { margin-top: .4rem; }
