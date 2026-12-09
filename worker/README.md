@@ -11,9 +11,10 @@ with the endpoints left empty in `music.js`, visitors only see the "Suggest a so
 
 ## 2. Authorize once to get a refresh token
 1. In a browser, open (replace `CLIENT_ID`):
-   `https://accounts.spotify.com/authorize?client_id=CLIENT_ID&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8888%2Fcallback&scope=playlist-modify-public%20playlist-read-private`
+   `https://accounts.spotify.com/authorize?client_id=CLIENT_ID&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8888%2Fcallback&scope=playlist-modify-public%20playlist-read-private%20user-read-recently-played%20user-read-currently-playing`
+   (The last two let the Music page show "On my headphones": what you're playing now and played last. Set `SHOW_LISTENING` to `false` to turn that off.)
 2. Log in with the account that owns the playlist and approve.
-3. The browser goes to `http://127.0.0.1:8888/callback?code=...` (the page won't load, that's fine). Copy the `code`.
+3. Copy only the part after `code=` and before any `&`. The browser goes to `http://127.0.0.1:8888/callback?code=...` (the page won't load, that's fine). Copy the `code`.
 4. Swap it for tokens in a terminal (replace the three values):
    ```bash
    curl -X POST https://accounts.spotify.com/api/token \

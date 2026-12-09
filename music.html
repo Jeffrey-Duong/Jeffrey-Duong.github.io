@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Music · Jeffrey Duong</title>
-  <meta name="description" content="Music by Jeffrey Duong (ThePieces): listen on Spotify, see the stats, and add a song to the visitor playlist.">
+  <meta name="description" content="Music by Jeffrey Duong (ThePieces): listen on Spotify, see what I'm listening to, and add a song to my playlist.">
   <link rel="canonical" href="https://jeffrey-duong.github.io/music.html">
   <meta name="theme-color" content="#F9F8F1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1B1E1C" media="(prefers-color-scheme: dark)">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Jeffrey Duong">
   <meta property="og:title" content="Music · Jeffrey Duong">
-  <meta property="og:description" content="Music by Jeffrey Duong (ThePieces): listen on Spotify, see the stats, and add a song to the visitor playlist.">
+  <meta property="og:description" content="Music by Jeffrey Duong (ThePieces): listen on Spotify, see what I'm listening to, and add a song to my playlist.">
   <meta property="og:url" content="https://jeffrey-duong.github.io/music.html">
   <meta property="og:image" content="https://jeffrey-duong.github.io/assets/images/og-card.jpg">
   <meta property="og:image:width" content="1200">
@@ -67,6 +67,7 @@
           <div class="stat"><div class="stat-num" data-stat="top_track_streams">—</div><div class="stat-label">top track streams</div></div>
         </div>
         <p class="small muted stats-asof"><span id="stats-asof"></span> · Fun fact: Spotify Wrapped says I'm in the top 0.005% of Camila Cabello listeners.</p>
+        <div class="listening" id="listening" aria-label="On my headphones" hidden></div>
       </div>
     </section>
 
@@ -95,7 +96,7 @@
 
     <section class="section split-alt" id="add-song" aria-labelledby="add-h">
       <div class="container">
-        <div class="section-head"><div><span class="eyebrow">Your turn</span><h2 id="add-h">Add to the playlist</h2></div><div class="record-stack" id="record-stack" aria-hidden="true"><span class="stack-disc"></span><span class="stack-disc"></span></div></div>
+        <div class="section-head"><div><span class="eyebrow">Your turn</span><h2 id="add-h">Add a song to my playlist</h2></div><div class="record-stack" id="record-stack" aria-hidden="true"><span class="stack-disc"></span><span class="stack-disc"></span></div></div>
         <div class="recent-wrap" hidden><span class="recent-label">Recently added</span><div class="ticker" id="recent-ticker"></div></div>
         <div class="add-grid">
           <div class="embed-box" id="playlist-embed"></div>
