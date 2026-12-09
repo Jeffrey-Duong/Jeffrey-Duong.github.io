@@ -98,17 +98,18 @@ async function search(env, q) {
 }
 
 async function playlistItems(env) {
-  const items = []; let next = `/playlists/${env.PLAYLIST_ID}/tracks?fields=items(added_at,track(id,name,artists(name))),next&limit=100`;
+  // Spotify renamed /playlists/{id}/tracks to /items in February 2026 (each entry's song is now under "item")
+  const items = []; let next = `/playlists/${env.PLAYLIST_ID}/items?limit=50`;
   while (next && items.length < 2000) {
     const d = await sp(env, next);
-    items.push(...(d.items || []));
+    for (const i of d.items || []) items.push({ added_at: i.added_at, track: i.item || i.track || null });
     next = d.next ? d.next.replace(API, "") : null;
   }
   return items;
 }
 async function recent(env) {
   const items = await playlistItems(env);
-  return { tracks: items.filter((i) => i.track).sort((a, b) => (a.added_at < b.added_at ? 1 : -1)).slice(0, 10).map((i) => ({ id: i.track.id, name: i.track.name, artists: i.track.artists.map((a) => a.name), added_at: i.added_at })) };
+  return { tracks: items.filter((i) => i.track).sort((a, b) => (a.added_at < b.added_at ? 1 : -1)).slice(0, 10).map((i) => ({ id: i.track.id, name: i.track.name, artists: (i.track.artists || []).map((a) => a.name), added_at: i.added_at })) };
 }
 
 async function add(env, request, body) {
@@ -136,7 +137,7 @@ async function add(env, request, body) {
   if (items.some((i) => i.track && i.track.id === id)) return { error: "already_added" };
   if (items.length >= +(env.MAX_PLAYLIST || 300)) return { error: "playlist_full" };
 
-  await sp(env, `/playlists/${env.PLAYLIST_ID}/tracks`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uris: [`spotify:track:${id}`] }) });
+  await sp(env, `/playlists/${env.PLAYLIST_ID}/items`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uris: [`spotify:track:${id}`] }) });
   if (env.RATE) await env.RATE.put(key, String(used + 1), { expirationTtl: 3700 }); else memRate.set(key, used + 1);
   return { ok: true };
 }

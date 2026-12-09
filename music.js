@@ -12,9 +12,9 @@ const MUSIC = {
   TOP_TRACK_ID: "257CiqWhMMUgrYO3xA6w6l",             // ✏️ Spotify track ID for the spotlight card (after /track/ in the link)
   PLAYLIST_ID: "5IbigcxhE7QxFrISlZoNxS",              // ✏️ public playlist visitors can add to
   // Worker endpoints (worker/spotify-worker.js). Leave empty to show only the "suggest a song" form.
-  SEARCH_ENDPOINT: "",          // e.g. "https://spotify-worker.yourname.workers.dev/search"
-  ADD_ENDPOINT: "",             // e.g. "https://spotify-worker.yourname.workers.dev/add"
-  RECENT_ENDPOINT: "",          // e.g. "https://spotify-worker.yourname.workers.dev/recent"
+  SEARCH_ENDPOINT: "https://spotify-worker.jeffrey-duong49.workers.dev/search",          // e.g. "https://spotify-worker.yourname.workers.dev/search"
+  ADD_ENDPOINT: "https://spotify-worker.jeffrey-duong49.workers.dev/add",             // e.g. "https://spotify-worker.yourname.workers.dev/add"
+  RECENT_ENDPOINT: "https://spotify-worker.jeffrey-duong49.workers.dev/recent",          // e.g. "https://spotify-worker.yourname.workers.dev/recent"
   SUGGEST_ENDPOINT: "",         // Formspree URL for song suggestions; empty = opens an email instead
   TURNSTILE_SITE_KEY: "",       // Cloudflare Turnstile site key (public). Empty = no captcha widget
   BLOCK_EXPLICIT: false,        // hide the Add button on explicit songs (the Worker enforces it too)
