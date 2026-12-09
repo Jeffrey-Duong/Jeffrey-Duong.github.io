@@ -379,7 +379,7 @@
     // steer toward the closest box top below the drop point, so letting go over empty space still lands somewhere
     let tx = null, best = Infinity;
     for (const el of spots) {
-      const r = el.getBoundingClientRect(), rad = Math.min(radOf(el), r.width / 2), m = Math.max(20, rad + 8);
+      const r = el.getBoundingClientRect(), rad = Math.min(radOf(el), r.width / 2, r.height / 2), m = Math.max(20, rad + 8);
       if (r.top < y + 10 || r.width < 2 * m) continue;
       const cx = Math.min(Math.max(x, r.left + m), r.right - m), d = Math.hypot(cx - x, (r.top - y) * 0.6);
       if (d < best) { best = d; tx = cx; }
@@ -407,6 +407,19 @@
   const perimLen = (r, rad) => { rad = Math.max(0, Math.min(rad, r.width / 2, r.height / 2)); return 2 * (r.width + r.height) - 8 * rad + 2 * Math.PI * rad; };
   // Point on the outside of a box's perimeter, clockwise from the start of the top edge, following rounded corners
   // (a = which way is "up" for the tank, in degrees)
+  // Perimeter distance of the point on a box's top edge (flat part or upper corner arcs) closest to screen x
+  function topSpot(r, rad, x) {
+    rad = Math.max(0, Math.min(rad, r.width / 2, r.height / 2));
+    const P = perimLen(r, rad), q = Math.PI * rad / 2, w = r.width - 2 * rad;
+    if (x >= r.left + rad && x <= r.right - rad) return x - r.left - rad;      // flat part: exact
+    const from = x < r.left + rad ? -q : w;                                     // top-left or top-right corner arc
+    let best = from, bd = Infinity;
+    for (let i = 0; i <= 24; i++) {
+      const sv = from + q * i / 24, d = Math.abs(perim(r, sv, rad).x - x);
+      if (d < bd) { bd = d; best = sv; }
+    }
+    return ((best % P) + P) % P;
+  }
   function perim(r, s, rad = 0) {
     rad = Math.max(0, Math.min(rad, r.width / 2, r.height / 2));
     const w = r.width - 2 * rad, h = r.height - 2 * rad, q = Math.PI * rad / 2, P = 2 * (w + h) + 4 * q;
@@ -474,13 +487,15 @@
     for (const el of c.spots) {
       const r = el.getBoundingClientRect(), d = c.y - r.top, prev = c.last.get(el);
       c.last.set(el, d);
-      const rad = el === foot ? 0 : Math.min(radOf(el), r.width / 2);
+      const rad = el === foot ? 0 : Math.min(radOf(el), r.width / 2, r.height / 2);
       if (prev !== undefined && prev < 0 && d >= 0 && x > r.left + 4 && x < r.right - 4) {   // touched down
         // a treads-width overlap is enough; then settle onto the flat part of the top so it never sits on a rounded corner
-        const lo = r.left + rad + 2, hi = r.right - rad - 2, lx = lo < hi ? Math.min(Math.max(x, lo), hi) : (r.left + r.right) / 2;
-        tank.chute = null; tank.box = el; tank.footer = el === foot; tank.s = el === foot ? lx - r.left : Math.max(0, lx - r.left - rad); tank.lap = 0; tank.dir = 1; tank.ang = 0;
+        // land exactly where it touched: on the flat top, or partway round a rounded corner
+        let s0 = x - r.left, p0 = { x, y: r.top, a: 0 };
+        if (el !== foot) { s0 = topSpot(r, rad, x); p0 = perim(r, s0, rad); }
+        tank.chute = null; tank.box = el; tank.footer = el === foot; tank.s = s0; tank.lap = 0; tank.dir = 1; tank.ang = p0.a;
         tank.el.classList.remove("is-chuting"); tank.el.classList.remove("is-landed"); void tank.el.offsetWidth; tank.el.classList.add("is-landed");
-        draw(lx, r.top, 0, 1);
+        draw(p0.x, p0.y, p0.a, 1);
         return;
       }
     }
