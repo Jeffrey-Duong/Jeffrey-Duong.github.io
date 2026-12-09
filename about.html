@@ -140,8 +140,12 @@
               <div><h3>Hockey</h3><p>Rec league hockey with the LUG team.</p></div>
             </div>
             <div class="interest">
-              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12c4-6 12-6 16 0-4 6-12 6-16 0Z"/><path d="M19 12l3-3v6l-3-3Z"/><circle cx="7.5" cy="11" r=".8" fill="currentColor"/></svg></span>
-              <div><h3>Fishing</h3><p>Lake days and the occasional pike.</p></div>
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 20 6-11 4 7 3-4 5 8H3Z"/><circle cx="17" cy="6" r="2"/></svg></span>
+              <div><h3>Outdoors</h3><p>Hikes, camping, ski trips and the occasional pike.</p></div>
+            </div>
+            <div class="interest">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
+              <div><h3>Travel</h3><p>Most recently Japan and Québec City.</p></div>
             </div>
           </div>
         </div>
@@ -170,50 +174,97 @@
       <div class="container">
         <div class="section-head">
           <div><span class="eyebrow">Off the clock</span><h2 id="life-h">The non-engineering stuff</h2></div>
-          <p class="muted small" style="margin:0;max-width:38ch">Friends, family, hockey, fishing and one very serious cat. Click any photo to enlarge it.</p>
+          <p class="muted small" style="margin:0;max-width:40ch">Friends, family, travel, the outdoors and one very serious cat. Click any photo to enlarge it.</p>
+        </div>
+        <div class="btn-row life-filters" role="group" aria-label="Filter photos">
+          <button class="chip" type="button" data-life="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-life="friends" aria-pressed="false">Friends &amp; family</button>
+          <button class="chip" type="button" data-life="outdoors" aria-pressed="false">Outdoors</button>
+          <button class="chip" type="button" data-life="travel" aria-pressed="false">Travel</button>
+          <button class="chip" type="button" data-life="cat" aria-pressed="false">The cat</button>
         </div>
         <div class="life-wall">
-          <figure class="life-photo reveal" style="--r:-2deg">
-            <img src="assets/images/life/cat-portrait.jpg" alt="Black cat sitting on a bed, looking at the camera" loading="lazy">
-            <figcaption>The real boss of the house.</figcaption>
+          <figure class="life-photo reveal" data-tag="cat" style="--r:-2deg">
+            <img src="assets/images/life/kitten.jpg" alt="Holding a small black kitten outside a front door" loading="lazy">
+            <figcaption>Where it started: the cat, day one.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:1.5deg">
+          <figure class="life-photo reveal" data-tag="outdoors" style="--r:1.5deg">
+            <img src="assets/images/life/mountain-view.jpg" alt="Standing on a rock outcrop above a forested valley with snowy peaks" loading="lazy">
+            <figcaption>Taking in the view from the top.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="friends" style="--r:-1deg">
             <img src="assets/images/life/hockey-team.jpg" alt="Rec hockey team photo on the ice in red jerseys" loading="lazy">
             <figcaption>Rec hockey with the LUG team.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:-1deg">
-            <img src="assets/images/life/fishing-pike.jpg" alt="Holding a northern pike on a dock" loading="lazy">
-            <figcaption>A pike off the dock.</figcaption>
+          <figure class="life-photo reveal" data-tag="travel" style="--r:2deg">
+            <img src="assets/images/life/osaka-castle-family.jpg" alt="Family in kimono in front of Osaka Castle" loading="lazy">
+            <figcaption>Family trip to Japan: kimono day at Osaka Castle.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:2deg">
+          <figure class="life-photo reveal" data-tag="friends" style="--r:-1.5deg">
             <img src="assets/images/life/campus-friends.jpg" alt="Four friends laughing on the UBC Okanagan campus lawn" loading="lazy">
             <figcaption>Campus day at UBC Okanagan.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:-1.5deg">
-            <img src="assets/images/life/night-cranes.jpg" alt="Night street scene with lit-up construction cranes and a SkyTrain" loading="lazy">
-            <figcaption>Night walk. Yes, I stopped to look at the cranes.</figcaption>
+          <figure class="life-photo reveal" data-tag="cat" style="--r:1deg">
+            <img src="assets/images/life/cat-portrait.jpg" alt="Black cat sitting on a bed, looking at the camera" loading="lazy">
+            <figcaption>The real boss of the house.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:1deg">
+          <figure class="life-photo reveal" data-tag="outdoors" style="--r:-2.5deg">
+            <img src="assets/images/life/ski-trip.jpg" alt="Group of friends with skis and snowboards on a snowy hill at a ski village" loading="lazy">
+            <figcaption>Ski trip crew, mid-snowfall.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="travel" style="--r:1.8deg">
+            <img src="assets/images/life/umbrella-alley.jpg" alt="Walking under colourful umbrellas hung over a stone alley" loading="lazy">
+            <figcaption>Under the umbrellas in Old Québec.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="outdoors" style="--r:-1deg">
+            <img src="assets/images/life/fishing-pike.jpg" alt="Holding a northern pike on a dock" loading="lazy">
+            <figcaption>A pike off the dock.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="friends" style="--r:2.2deg">
             <img src="assets/images/life/formal.jpg" alt="Three friends in white shirts and black ties on a decorated swing" loading="lazy">
             <figcaption>Dressed up for a formal.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:-2.5deg">
+          <figure class="life-photo reveal" data-tag="travel" style="--r:-1.6deg">
+            <img src="assets/images/life/quebec-parliament.jpg" alt="Standing in front of Québec's Parliament Building" loading="lazy">
+            <figcaption>Striking a pose at Québec's Parliament.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="outdoors" style="--r:-2deg">
+            <img src="assets/images/life/campfire.jpg" alt="Campfire with sparks by a lake at dusk" loading="lazy">
+            <figcaption>Campfire by the lake.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="friends" style="--r:1.5deg">
             <img src="assets/images/life/family-polaroid.jpg" alt="Instant photo of a family birthday with an 80th birthday cake" loading="lazy">
             <figcaption>A family 80th, on instant film.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:1.8deg">
+          <figure class="life-photo reveal" data-tag="travel" style="--r:-1deg">
+            <img src="assets/images/life/museum-pose.jpg" alt="Posing in a historic military jacket at a museum" loading="lazy">
+            <figcaption>Trying on history at a Québec museum.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="outdoors" style="--r:2deg">
+            <img src="assets/images/life/lake-day.jpg" alt="Friends at the edge of a calm lake surrounded by forest" loading="lazy">
+            <figcaption>Lake day with friends.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="friends" style="--r:-1.5deg">
+            <img src="assets/images/life/night-cranes.jpg" alt="Night street scene with lit-up construction cranes and a SkyTrain" loading="lazy">
+            <figcaption>Night walk. Yes, I stopped to look at the cranes.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="friends" style="--r:1deg">
             <img src="assets/images/life/dinner-friends.jpg" alt="Friends around a long table at a restaurant" loading="lazy">
             <figcaption>Dinner with the crew.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:-1deg">
+          <figure class="life-photo reveal" data-tag="outdoors" style="--r:-2.5deg">
+            <img src="assets/images/life/window-sunset.jpg" alt="Orange sunset over the valley seen through a dark bedroom window" loading="lazy">
+            <figcaption>Okanagan sunset from my window.</figcaption>
+          </figure>
+          <figure class="life-photo reveal" data-tag="friends" style="--r:1.8deg">
             <img src="assets/images/life/bunny-ears.jpg" alt="Two friends trying on bunny ears in a costume shop" loading="lazy">
             <figcaption>Costume shopping. No regrets.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:2.2deg">
+          <figure class="life-photo reveal" data-tag="friends" style="--r:-1deg">
             <img src="assets/images/life/food-court.jpg" alt="Friends eating takeout at a food court table" loading="lazy">
             <figcaption>Late food-court debrief.</figcaption>
           </figure>
-          <figure class="life-photo reveal" style="--r:-1.6deg">
+          <figure class="life-photo reveal" data-tag="cat" style="--r:2.2deg">
             <img src="assets/images/life/cat-night.jpg" alt="Black cat with big eyes in low light" loading="lazy">
             <figcaption>Night shift supervisor.</figcaption>
           </figure>

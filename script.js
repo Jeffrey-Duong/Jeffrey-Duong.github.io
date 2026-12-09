@@ -712,6 +712,17 @@ function initDeck() {
   });
 }
 
+/* About: filter the Off the clock photo wall */
+function initLifeFilter() {
+  const btns = $$("[data-life]");
+  if (!btns.length) return;
+  btns.forEach((b) => b.addEventListener("click", () => {
+    const f = b.dataset.life;
+    btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $$(".life-photo").forEach((p) => { p.hidden = f !== "all" && p.dataset.tag !== f; });
+  }));
+}
+
 function initParallax() {
   const el = $("[data-parallax]");
   if (!el || prefersReducedMotion() || isTouch()) return;
@@ -1037,6 +1048,7 @@ function boot() {
   initBubbles();
   initEasterEggs();
   initDeck();
+  initLifeFilter();
   initParallax();
   initJourney();
   initTrussAnim();

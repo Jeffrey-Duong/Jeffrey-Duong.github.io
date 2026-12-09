@@ -897,3 +897,6 @@ html[data-ocean="on"] .ocean-layer .jelly { opacity: .45 !important; }
 .off-clock .snaps { display: flex; }
 .off-clock .snaps img { width: 26%; aspect-ratio: 1; object-fit: cover; border: 4px solid #fff; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,.18); margin-right: -4%; transform: rotate(var(--r)); transition: transform .25s ease; }
 .off-clock:hover .snaps img { transform: rotate(0) translateY(-4px); }
+
+.life-filters { margin-bottom: var(--space-3); }
+.life-photo[hidden] { display: none; }
