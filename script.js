@@ -462,7 +462,7 @@ function initLightbox() {
   const lb = $("#lightbox"), img = $("img", lb), cap = $("figcaption", lb), closeBtn = $(".lb-close", lb);
   let lastFocus = null;
   const close = () => { lb.classList.remove("is-open"); lastFocus?.focus?.(); };
-  const eligible = (el) => el.tagName === "IMG" && !el.closest("[data-no-lightbox], .compare, .scrubber, .lightbox, a, button, .headshot, [data-deck]");
+  const eligible = (el) => el.tagName === "IMG" && !el.closest("[data-no-lightbox], .compare, .scrubber, .lightbox, a, button, .headshot, [data-deck], .yt-loop");
 
   $$("img").forEach((el) => { if (eligible(el)) { el.classList.add("zoomable"); el.tabIndex = 0; } });
 
@@ -731,6 +731,37 @@ function initLifeFilter() {
   }));
   more?.addEventListener("click", () => { expanded = true; apply(); initReveal(); });
   apply();
+}
+
+/* YouTube loops (Blender): thumbnail first, then a muted looping player while on screen.
+   <div class="yt-loop" data-yt="VIDEO_ID" data-title="..."></div>  (reduced motion: click to play) */
+function initYouTubeLoops() {
+  const boxes = $$(".yt-loop");
+  if (!boxes.length) return;
+  const src = (id, auto) => `https://www.youtube-nocookie.com/embed/${id}?${auto ? "autoplay=1&mute=1&controls=0" : "autoplay=1&controls=1"}&loop=1&playlist=${id}&rel=0&playsinline=1&modestbranding=1&enablejsapi=1`;
+  const cmd = (f, func) => { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); } catch { /* ignore */ } };
+  boxes.forEach((box) => {
+    const id = box.dataset.yt, title = box.dataset.title || "Animation";
+    box.innerHTML = `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${title}" loading="lazy" data-no-lightbox><span class="yt-play" aria-hidden="true">▶</span>`;
+    const load = (auto) => {
+      if ($("iframe", box)) return $("iframe", box);
+      box.insertAdjacentHTML("beforeend", `<iframe src="${src(id, auto)}" title="${title}" allow="autoplay; encrypted-media; picture-in-picture" loading="lazy"></iframe>`);
+      box.classList.add("is-playing");
+      return $("iframe", box);
+    };
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+      box.tabIndex = 0; box.setAttribute("role", "button"); box.setAttribute("aria-label", `Play ${title}`);
+      const go = (e) => { e.preventDefault(); load(false); };
+      box.addEventListener("click", go);
+      box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") go(e); });
+      return;
+    }
+    new IntersectionObserver((entries) => entries.forEach((en) => {
+      const f = $("iframe", box);
+      if (en.isIntersecting) { if (f) cmd(f, "playVideo"); else load(true); }
+      else if (f) cmd(f, "pauseVideo");
+    }), { threshold: 0.5 }).observe(box);
+  });
 }
 
 function initParallax() {
@@ -1059,6 +1090,7 @@ function boot() {
   initEasterEggs();
   initDeck();
   initLifeFilter();
+  initYouTubeLoops();
   initParallax();
   initJourney();
   initTrussAnim();

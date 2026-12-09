@@ -902,3 +902,13 @@ html[data-ocean="on"] .ocean-layer .jelly { opacity: .45 !important; }
 .life-photo[hidden] { display: none; }
 .life-more { text-align: center; margin-top: var(--space-2); }
 .life-more[hidden] { display: none; }
+
+/* YouTube loop tiles (Blender) */
+.yt-loop { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); background: #111; }
+.card-media .yt-loop { aspect-ratio: auto; height: 100%; border-radius: 0; }
+.yt-loop img, .yt-loop iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.yt-loop iframe { pointer-events: none; }
+.yt-loop .yt-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; font-size: 1.1rem; transition: opacity .3s; }
+.yt-loop.is-playing .yt-play { opacity: 0; }
+html.reduce-motion .yt-loop { cursor: pointer; }
+html.reduce-motion .yt-loop iframe { pointer-events: auto; }
