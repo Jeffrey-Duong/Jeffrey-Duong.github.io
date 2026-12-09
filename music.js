@@ -156,7 +156,7 @@ const MUSIC = {
     try { const r = await fetch(MUSIC.SEARCH_ENDPOINT + "?q=ab", { method: "GET" }); if (!r.ok && r.status >= 500) throw 0; setupSearch(); }
     catch { showSuggestOnly(); }
   }
-  function showSuggestOnly() { if (searchBox) searchBox.hidden = true; if (suggestBox) suggestBox.hidden = false; $("#suggest-intro") && ($("#suggest-intro").textContent = "Adding straight to the playlist isn't switched on right now, but you can still suggest a song and I'll add it by hand."); }
+  function showSuggestOnly() { if (searchBox) searchBox.hidden = true; if (suggestBox) suggestBox.hidden = false; $("#suggest-intro") && ($("#suggest-intro").textContent = "Adding straight to my playlist isn't available here right now, but you can still suggest a song and I'll add it myself."); }
 
   let turnstileToken = "";
   function setupTurnstile() {
