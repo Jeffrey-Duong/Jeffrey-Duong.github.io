@@ -67,9 +67,23 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 // localStorage can throw (private mode, blocked storage), so always wrap it.
 let konamiPos = 0; // shared so the Konami code's final "a" doesn't trigger the About shortcut
 
+// Preferences also ride along in window.name, which survives page-to-page navigation in the same tab.
+// That keeps dark mode etc. consistent where localStorage is blocked or not shared between pages.
+const tabPrefs = {
+  read() { try { return (window.name || "").startsWith("jdprefs:") ? JSON.parse(window.name.slice(8)) : {}; } catch { return {}; } },
+  write(key, value) { try { const p = this.read(); p[key] = value; window.name = "jdprefs:" + JSON.stringify(p); } catch { /* ignore */ } },
+};
 const store = {
-  get(key, fallback = null) { try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable: ignore */ } },
+  get(key, fallback = null) {
+    let v = null;
+    try { v = localStorage.getItem(key); } catch { /* storage unavailable */ }
+    if (v === null) v = tabPrefs.read()[key] ?? null;
+    return v === null ? fallback : v;
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* storage unavailable: ignore */ }
+    tabPrefs.write(key, value);
+  },
 };
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
