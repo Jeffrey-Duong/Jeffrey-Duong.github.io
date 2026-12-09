@@ -1135,3 +1135,36 @@ html.sea-playing a, html.sea-playing button, html.sea-playing input, html.sea-pl
 .tank-dive { font: 700 .8rem var(--font-body); background: #1B1E1C; color: #fff; border: 0; border-radius: 999px; padding: .45rem .9rem; cursor: pointer; }
 .tank-bubble-x { position: absolute; top: .25rem; right: .45rem; background: none; border: 0; font-size: 1.2rem; line-height: 1; cursor: pointer; color: #1B1E1C; }
 @media (prefers-reduced-motion: reduce) { .tank, .tank-bubble { display: none !important; } .sea-ring, .sea-sweep { animation: none; } }
+
+/* Mode switch: a wave of water sweeps the screen (script.js → setOcean) */
+.dive-curtain { position: fixed; inset: 0; z-index: 990; pointer-events: none; background: linear-gradient(180deg, #2C88A8 0%, #0F5F80 45%, #06243D 100%); will-change: transform; }
+.dc-wave { position: absolute; left: 0; right: 0; height: 40px; color: #2C88A8; }
+.dc-wave svg { width: 100%; height: 100%; display: block; max-width: none; fill: currentColor; }
+.dc-top { top: -39px; }
+.dc-bottom { bottom: -39px; color: #06243D; transform: scaleY(-1); }
+.dc-bubble { position: absolute; border-radius: 50%; border: 1.5px solid rgba(210,245,255,.6); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(255,255,255,.05) 60%); }
+/* tank: fade instead of popping, aiming gun, target practice */
+.tank { transition: opacity .35s ease; }
+.tank.is-gone { opacity: 0; }
+.tank svg { transform-origin: 50% 50%; }
+.tank.is-firing svg { animation: tk-recoil .18s ease-out; }
+@keyframes tk-recoil { 40% { translate: -3px 0; } }
+.tank-target { width: 36px; height: 52px; padding: 0; border: 0; background: none; cursor: crosshair; pointer-events: auto; transform-origin: 18px 52px; }
+.tank-target svg { width: 36px; height: 52px; display: block; transform-origin: 18px 52px; transition: transform .35s cubic-bezier(.5,-0.4,.7,1); }
+.tank-target:hover svg circle:first-of-type { stroke: #D23B2F; stroke-width: 2.5; }
+.tank-target.is-new svg { animation: tgt-pop .4s cubic-bezier(.2,1.6,.4,1); }
+@keyframes tgt-pop { from { transform: scaleY(0); } }
+.tank-target.is-down svg { transform: rotate(80deg); }
+.tank-target:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.tank-shell { width: 8px; height: 8px; border-radius: 50%; background: #2B2D2C; box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
+.tank-flash { width: 0; height: 0; }
+.tank-flash::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #FFF3B0, #F2A93B 55%, transparent 70%); animation: tk-flash .25s ease-out forwards; }
+@keyframes tk-flash { to { transform: scale(1.8); opacity: 0; } }
+.tank-boom { width: 0; height: 0; }
+.tank-boom i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #F2A93B; animation: tk-spark .7s ease-out forwards; }
+.tank-boom i:nth-child(1) { --dx: -34px; --dy: -22px; } .tank-boom i:nth-child(2) { --dx: 30px; --dy: -28px; background: #D23B2F; } .tank-boom i:nth-child(3) { --dx: -24px; --dy: 18px; background: #FFF3B0; }
+.tank-boom i:nth-child(4) { --dx: 36px; --dy: 12px; } .tank-boom i:nth-child(5) { --dx: 2px; --dy: -40px; background: #D23B2F; } .tank-boom i:nth-child(6) { --dx: -6px; --dy: 30px; background: #FFF3B0; }
+@keyframes tk-spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+.tank-boom b { position: absolute; left: 0; top: -38px; transform: translateX(-50%); white-space: nowrap; font: 700 .8rem var(--font-body); color: #1B1E1C; background: #fff; border: 2px solid #1B1E1C; border-radius: 999px; padding: .15rem .55rem; box-shadow: 2px 2px 0 #1B1E1C; animation: tk-score 1.1s ease-out forwards; }
+@keyframes tk-score { 0% { transform: translate(-50%, 6px) scale(.6); opacity: 0; } 20% { transform: translate(-50%, 0) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tank-target { display: none !important; } }

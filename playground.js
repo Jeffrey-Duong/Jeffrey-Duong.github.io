@@ -22,6 +22,7 @@
   const oceanOn = () => html.dataset.ocean === "on";
   const navH = () => ($(".site-header")?.getBoundingClientRect().bottom || 68);
   const fmt = (v, dp = 1) => v.toLocaleString("en-CA", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  const nudge = (dy) => scrollBy({ top: dy, behavior: "instant" });   // the site uses smooth scrolling; game scrolling must not queue animations
   const INTERACTIVE = "a, button, input, textarea, select, label, summary, [contenteditable], [role='button'], .fem-stage, canvas";
 
   // ✏️ Cards and boxes the tank drives around (and the drop zone can sit on)
@@ -50,7 +51,8 @@
     hitR: 18,             // sub collision radius
     zoneR: 46,            // a drop counts if the marker lands within this many px of the zone centre
     maxFall: 340,         // px the marker can fall; deeper than that is a miss
-    maxSpeed: 560, keyAccel: 1500, follow: 9, damping: 5,
+    maxSpeed: 430, keyAccel: 1500, follow: 3.2, damping: 3.3,   // gentle glide toward the cursor
+    edge: 80, edgeSpeed: 900,   // cursor this close to the top/bottom edge scrolls the page (px, px/s)
     bestKey: "jd-sea-best", parkedKey: "jd-sea-parked",
   };
   const sea = { built: false, active: false, sub: null, el: {}, keys: new Set(), mode: "mouse", target: null, zone: null, t: 0, bumps: 0, lastBump: -9, drops: 0, marker: null, raf: 0, last: 0 };
@@ -86,8 +88,13 @@
 
     addEventListener("pointermove", (e) => {
       if (!sea.active || e.pointerType !== "mouse") return;
-      sea.target = { x: e.clientX, y: e.clientY }; sea.mode = "mouse";
+      sea.target = { x: e.clientX, y: e.clientY }; sea.mode = "mouse"; sea.pointerIn = true;
+      sea.overUI = !!(e.target.closest && e.target.closest(".sea-hud, .resume-fab, .site-header, .subtabs, a, button, input, select, textarea, label, .fem-app"));
     }, { passive: true });
+    document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) sea.pointerIn = false; });
+    // Scrolling moves the page under the sub: it keeps its spot in the page, then glides back to the cursor
+    let lastY = scrollY;
+    addEventListener("scroll", () => { const dy = scrollY - lastY; lastY = scrollY; if (sea.active && sea.sub && !sea.edgeScrolling) sea.sub.y -= dy; }, { passive: true });
     addEventListener("pointerdown", (e) => {
       if (!sea.active || e.pointerType === "mouse" || e.target.closest(INTERACTIVE)) return;
       sea.target = { x: e.clientX, y: e.clientY }; sea.mode = "mouse";
@@ -225,9 +232,17 @@
     s.x += s.vx * dt; s.y += s.vy * dt;
 
     // arrow keys at the top/bottom edge scroll the page, so the whole site is reachable by keyboard
+    sea.edgeScrolling = false;
     if (sea.mode === "keys") {
-      if (s.y > bottom - 30 && sea.keys.has("d")) scrollBy(0, 560 * dt);
-      if (s.y < top + 30 && sea.keys.has("u")) scrollBy(0, -560 * dt);
+      if (s.y > bottom - 30 && sea.keys.has("d")) { sea.edgeScrolling = true; nudge(560 * dt); }
+      if (s.y < top + 30 && sea.keys.has("u")) { sea.edgeScrolling = true; nudge(-560 * dt); }
+    } else if (sea.pointerIn && !sea.overUI && sea.target) {
+      // cursor resting near the top or bottom edge scrolls the page (speeds up the closer you get)
+      const my = sea.target.y, nh = navH();
+      let v = 0;
+      if (my > innerHeight - SEA.edge) v = (my - (innerHeight - SEA.edge)) / SEA.edge;
+      else if (my < nh + SEA.edge && my > nh) v = -(nh + SEA.edge - my) / SEA.edge;
+      if (v) { sea.edgeScrolling = true; nudge(Math.sign(v) * Math.min(1, v * v) * SEA.edgeSpeed * dt); }
     }
     if (s.x < left) { s.x = left; s.vx = Math.abs(s.vx) * 0.3; } if (s.x > right) { s.x = right; s.vx = -Math.abs(s.vx) * 0.3; }
     if (s.y < top) { s.y = top; s.vy = Math.abs(s.vy) * 0.3; } if (s.y > bottom) { s.y = bottom; s.vy = -Math.abs(s.vy) * 0.3; }
@@ -284,27 +299,36 @@
   /* ===================================================================
      TANK (normal mode)
      =================================================================== */
-  const TANK = { speed: 52, w: 46, h: 28, jumpTime: 0.8 };
-  const tank = { built: false, on: false, el: null, bubble: null, box: null, s: 0, lap: 0, ang: 0, jump: null, raf: 0, last: 0, footer: false, footerVisible: false, dir: 1, told: false, idle: 0, pos: { x: -100, y: -100 } };
+  const TANK = { speed: 52, w: 46, h: 28, shotSpeed: 1400, hitsKey: "jd-tank-hits" };
+  const tank = { built: false, on: false, el: null, svg: null, barrel: null, bubble: null, target: null, box: null, s: 0, lap: 0, ang: 0, flip: 1,
+    jump: null, raf: 0, last: 0, footer: false, footerVisible: false, dir: 1, told: false, idle: 0, pos: { x: -100, y: -100 }, mouse: null, lastScroll: 0, shots: [] };
   const tankSVG = `<svg viewBox="0 0 46 28" aria-hidden="true">
-      <rect x="26" y="6" width="19" height="3.2" rx="1.6" fill="#2B2D2C"/>
+      <g class="tk-barrel"><rect x="21" y="5.4" width="21" height="3.2" rx="1.6" fill="#2B2D2C"/><rect x="38" y="4.6" width="5" height="4.8" rx="1.2" fill="#2B2D2C"/></g>
       <rect x="12" y="2" width="18" height="10" rx="4.5" class="tk-turret"/>
       <rect x="4" y="10" width="38" height="8" rx="3" class="tk-hull"/>
       <rect x="2" y="17" width="42" height="10" rx="5" fill="#2B2D2C"/>
       <path class="tk-tread" d="M7 22H39" stroke="#8C928E" stroke-width="5" stroke-dasharray="2 3"/>
       <circle cx="8" cy="22" r="2.6" fill="#C9D4CC"/><circle cx="16" cy="22" r="2.6" fill="#C9D4CC"/><circle cx="23" cy="22" r="2.6" fill="#C9D4CC"/><circle cx="30" cy="22" r="2.6" fill="#C9D4CC"/><circle cx="38" cy="22" r="2.6" fill="#C9D4CC"/>
     </svg>`;
+  const targetSVG = `<svg viewBox="0 0 36 52" aria-hidden="true"><path d="M18 30V52M10 52h16" stroke="#6B5640" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="18" cy="16" r="15" fill="#fff" stroke="#2B2D2C" stroke-width="1.5"/><circle cx="18" cy="16" r="11" fill="#D23B2F"/><circle cx="18" cy="16" r="7" fill="#fff"/><circle cx="18" cy="16" r="3.4" fill="#D23B2F"/></svg>`;
 
   function buildTank() {
     if (tank.built) return;
     tank.built = true;
-    layer.insertAdjacentHTML("beforeend", `<div class="tank" hidden>${tankSVG}</div>
+    layer.insertAdjacentHTML("beforeend", `<div class="tank is-gone">${tankSVG}</div>
+      <button type="button" class="tank-target" hidden aria-label="Target: click to fire the tank">${targetSVG}</button>
       <div class="tank-bubble" role="note" hidden><button type="button" class="tank-bubble-x" aria-label="Close">×</button><p>Psst! Try <strong>Under the sea mode</strong>. There's a sub down there that needs a pilot.</p><button type="button" class="tank-dive">Dive in</button></div>`);
-    tank.el = $(".tank", layer); tank.bubble = $(".tank-bubble", layer);
+    tank.el = $(".tank", layer); tank.svg = $("svg", tank.el); tank.barrel = $(".tk-barrel", tank.el);
+    tank.bubble = $(".tank-bubble", layer); tank.target = { el: $(".tank-target", layer), box: null, fx: 0.5, down: false, away: 0 };
     $(".tank-dive", layer).addEventListener("click", () => { hideBubble(); if (JD.setOcean) JD.setOcean(true); });
     $(".tank-bubble-x", layer).addEventListener("click", hideBubble);
+    tank.target.el.addEventListener("click", (e) => { e.preventDefault(); fire(); });
     const foot = $(".site-footer");
     if (foot) new IntersectionObserver(([e]) => { tank.footerVisible = e.isIntersecting; }, { rootMargin: "0px 0px -25% 0px" }).observe(foot);
+    addEventListener("pointermove", (e) => { tank.mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") tank.mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    addEventListener("scroll", () => { tank.lastScroll = performance.now(); }, { passive: true });
     document.addEventListener("visibilitychange", () => { tank.last = 0; });
   }
   function hideBubble() { tank.bubble.hidden = true; tank.told = true; }
@@ -314,7 +338,7 @@
     tank.on = true; tank.box = null; tank.jump = null; tank.idle = 0.6;
     if (!tank.raf) { tank.last = 0; tank.raf = requestAnimationFrame(frameTank); }
   }
-  function stopTank() { tank.on = false; if (tank.built) { tank.el.hidden = true; tank.bubble.hidden = true; } }
+  function stopTank() { tank.on = false; if (tank.built) { tank.el.classList.add("is-gone"); tank.bubble.hidden = true; tank.target.el.hidden = true; } }
 
   // Point on the outside of a box's perimeter, clockwise from the top-left corner (a = which way is "up" for the tank)
   function perim(r, s) {
@@ -325,6 +349,8 @@
     return { x: r.left, y: r.bottom - (s - 2 * w - h), a: 270 };
   }
   const onScreen = (p, pad = 10) => p.x > -pad && p.x < innerWidth + pad && p.y > navH() - pad && p.y < innerHeight + pad;
+  const scrolling = () => performance.now() - tank.lastScroll < 220;
+  const ease = (p) => p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
 
   function pickBox(fromY, not) {
     const top = navH();
@@ -337,8 +363,13 @@
   function jumpTo(el, footer = false) {
     const r = el.getBoundingClientRect();
     const s = footer ? Math.min(Math.max(tank.pos.x - r.left, 60), r.width - 60) : Math.max(10, Math.min(24 + Math.random() * r.width * 0.4, r.width - 30));
-    tank.jump = { from: { ...tank.pos }, el, s, t: 0, footer, fresh: tank.el.hidden };
-    tank.el.hidden = false;
+    // jump in from wherever the tank is, kept on screen so you can see it leave
+    const from = { x: Math.min(Math.max(tank.pos.x, 20), innerWidth - 20), y: Math.min(Math.max(tank.pos.y, navH() + 10), innerHeight - 10) };
+    const gone = tank.el.classList.contains("is-gone");
+    const to = footer ? { x: r.left + s, y: r.top } : perim(r, s);
+    const dist = gone ? 200 : Math.hypot(to.x - from.x, to.y - from.y);
+    tank.jump = { from: gone ? { x: to.x - 90, y: Math.max(navH() + 10, to.y - 140) } : from, el, s, t: 0, footer, dur: Math.min(1.1, Math.max(0.6, dist / 700)) };
+    tank.el.classList.remove("is-gone");
   }
 
   function frameTank(now) {
@@ -349,12 +380,12 @@
     const wantFooter = tank.footerVisible && foot && !tank.told;
 
     if (tank.jump) {
-      const j = tank.jump; j.t += dt / TANK.jumpTime;
-      const r = j.el.getBoundingClientRect(), to = j.footer ? { x: r.left + j.s, y: r.top } : perim(r, j.s), p = Math.min(1, j.t);
-      const from = j.fresh ? { x: to.x - 90, y: Math.max(navH(), to.y - 140) } : j.from;
-      const x = from.x + (to.x - from.x) * p, y = from.y + (to.y - from.y) * p - Math.sin(Math.PI * p) * 90;
-      tank.ang = 0;
-      draw(x, y, -18 * Math.sin(Math.PI * p) * (to.x < from.x ? -1 : 1), to.x < from.x ? -1 : 1);
+      const j = tank.jump; j.t += dt / j.dur;
+      const r = j.el.getBoundingClientRect(), to = j.footer ? { x: r.left + j.s, y: r.top } : perim(r, j.s), p = Math.min(1, j.t), e = ease(p);
+      const x = j.from.x + (to.x - j.from.x) * e, y = j.from.y + (to.y - j.from.y) * e - Math.sin(Math.PI * p) * 80;
+      const dir = to.x < j.from.x ? -1 : 1;
+      tank.ang += (0 - tank.ang) * Math.min(1, dt * 10);
+      draw(x, y, tank.ang - 14 * Math.sin(Math.PI * p) * dir, dir);
       if (p >= 1) { tank.box = j.el; tank.s = j.s; tank.lap = 0; tank.footer = j.footer; tank.dir = 1; tank.jump = null; }
     } else if (tank.box && tank.box.isConnected) {
       const r = tank.box.getBoundingClientRect();
@@ -364,18 +395,21 @@
         const p = { x: r.left + tank.s, y: r.top };
         draw(p.x, p.y, 0, tank.dir);
         if (tank.footerVisible && !tank.told) showBubble();
-        if (!onScreen(p, 40)) { tank.box = null; tank.footer = false; tank.bubble.hidden = true; }
+        if (!onScreen(p, 40) && !scrolling()) { tank.box = null; tank.footer = false; tank.bubble.hidden = true; }
       } else {
         tank.s += TANK.speed * dt; tank.lap += TANK.speed * dt;
         const p = perim(r, tank.s);
-        let d = p.a - tank.ang; d = ((d + 540) % 360) - 180; tank.ang += d * Math.min(1, dt * 12);
+        let d = p.a - tank.ang; d = ((d + 540) % 360) - 180; tank.ang += d * Math.min(1, dt * 10);
         draw(p.x, p.y, tank.ang, 1);
         const P = 2 * (r.width + r.height);
-        if (wantFooter) jumpTo(foot, true);
-        else if (!onScreen(p)) { const nb = pickBox(Math.min(Math.max(p.y, navH()), innerHeight), tank.box); if (nb) jumpTo(nb); else { tank.el.hidden = true; tank.box = null; } }
-        else if (tank.lap > P) { const nb = pickBox(r.top, tank.box); if (nb) jumpTo(nb); else tank.lap = 0; }
+        // while you're scrolling the tank just rides along with its card; it only jumps once the page settles
+        if (!scrolling()) {
+          if (wantFooter) jumpTo(foot, true);
+          else if (!onScreen(p)) { const nb = pickBox(Math.min(Math.max(p.y, navH()), innerHeight), tank.box); if (nb) jumpTo(nb); else { tank.el.classList.add("is-gone"); tank.box = null; } }
+          else if (tank.lap > P) { const nb = pickBox(r.top, tank.box); if (nb) jumpTo(nb); else tank.lap = 0; }
+        }
       }
-    } else {
+    } else if (!scrolling()) {
       tank.idle -= dt;
       if (tank.idle <= 0) {
         tank.idle = 0.5;
@@ -383,17 +417,92 @@
         else { const nb = pickBox(navH()); if (nb) jumpTo(nb); }
       }
     }
+    updateTarget(dt);
+    stepShots(dt);
     tank.raf = requestAnimationFrame(frameTank);
   }
+
+  // Where the turret pivot is on screen, given the tank's position, rotation and facing
+  function pivot() {
+    const a = tank.ang * Math.PI / 180, lx = (tank.flip === 1 ? 21 : 25) - TANK.w / 2, ly = 7 - TANK.h + 1;
+    return { x: tank.pos.x + lx * Math.cos(a) - ly * Math.sin(a), y: tank.pos.y + lx * Math.sin(a) + ly * Math.cos(a) };
+  }
+  function aimAngle() {   // screen angle (deg) from the turret to the cursor, or to the target if there's no cursor yet
+    const pv = pivot(), m = tank.mouse || targetCentre();
+    return m ? Math.atan2(m.y - pv.y, m.x - pv.x) * 180 / Math.PI : (tank.flip === 1 ? 0 : 180);
+  }
   function draw(x, y, ang, flip) {
-    tank.pos = { x, y };
-    tank.el.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg) translate(${-TANK.w / 2}px, ${-TANK.h + 1}px) scaleX(${flip})`;
+    tank.pos = { x, y }; tank.drawAng = ang; tank.flip = flip;
+    tank.el.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg) translate(${-TANK.w / 2}px, ${-TANK.h + 1}px)`;
+    tank.svg.style.transform = flip === -1 ? "scaleX(-1)" : "";
+    // the gun follows the cursor: convert the screen angle into the tank's own frame
+    let local = aimAngle() - ang;
+    if (flip === -1) local = 180 - local;
+    tank.barrel.setAttribute("transform", `rotate(${local.toFixed(1)} 21 7)`);
     if (!tank.bubble.hidden) tank.bubble.style.transform = `translate(${Math.min(Math.max(x - 40, 8), innerWidth - 268)}px, ${y - TANK.h - 10}px) translateY(-100%)`;
   }
   function showBubble() {
     if (!tank.bubble.hidden || tank.told) return;
     tank.bubble.hidden = false;
     clearTimeout(showBubble.t); showBubble.t = setTimeout(hideBubble, 14000);
+  }
+
+  // ---- target practice: a paper target stands on another card; click it and the tank fires
+  function targetCentre() {
+    const t = tank.target; if (!t || !t.box || t.el.hidden) return null;
+    const r = t.box.getBoundingClientRect();
+    return { x: r.left + r.width * t.fx, y: r.top - 36 };
+  }
+  function placeTarget() {
+    const t = tank.target, top = navH();
+    let vis = boxes((r, el) => el !== tank.box && r.top > top + 58 && r.top < innerHeight - 30 && r.width > 180);
+    // only one card on screen? share it with the tank, at the far end from it
+    if (!vis.length && tank.box && !tank.footer) { const r = tank.box.getBoundingClientRect(); if (r.top > top + 58 && r.top < innerHeight - 30 && r.width > 260) vis = [tank.box]; }
+    if (!vis.length) { t.el.hidden = true; t.box = null; return; }
+    t.box = vis[Math.floor(Math.random() * vis.length)];
+    if (t.box === tank.box) { const r = t.box.getBoundingClientRect(); t.fx = tank.pos.x - r.left < r.width / 2 ? 0.82 : 0.18; }
+    else t.fx = 0.2 + Math.random() * 0.6;
+    t.down = false; t.away = 0;
+    t.el.classList.remove("is-down"); t.el.hidden = false;
+    t.el.classList.remove("is-new"); void t.el.offsetWidth; t.el.classList.add("is-new");
+  }
+  function updateTarget(dt) {
+    const t = tank.target, visibleTank = !tank.el.classList.contains("is-gone");
+    if (!visibleTank || tank.footer) { if (!t.el.hidden && !t.down) t.el.hidden = true; return; }
+    if (!t.box || t.el.hidden) { if (!scrolling() && !t.down) placeTarget(); return; }
+    const c = targetCentre();
+    t.el.style.transform = `translate(${c.x - 18}px, ${c.y - 16}px)`;
+    const off = c.y < navH() || c.y > innerHeight || c.x < 0 || c.x > innerWidth;
+    t.away = off ? t.away + dt : 0;
+    if (t.away > 0.6 && !scrolling() && !t.down) placeTarget();
+  }
+  function fire() {
+    const t = tank.target, c = targetCentre(); if (!c || t.down || tank.el.classList.contains("is-gone")) return;
+    tank.mouse = { ...c };
+    const pv = pivot(), a = Math.atan2(c.y - pv.y, c.x - pv.x), mx = pv.x + Math.cos(a) * 22, my = pv.y + Math.sin(a) * 22;
+    const shell = document.createElement("span"); shell.className = "tank-shell"; layer.appendChild(shell);
+    const flash = document.createElement("span"); flash.className = "tank-flash"; flash.style.transform = `translate(${mx}px, ${my}px)`; layer.appendChild(flash); setTimeout(() => flash.remove(), 250);
+    tank.el.classList.remove("is-firing"); void tank.el.offsetWidth; tank.el.classList.add("is-firing");
+    tank.shots.push({ el: shell, x: mx, y: my, t: 0, dur: Math.max(0.12, Math.hypot(c.x - mx, c.y - my) / TANK.shotSpeed) , from: { x: mx, y: my } });
+  }
+  function stepShots(dt) {
+    tank.shots = tank.shots.filter(sh => {
+      sh.t += dt / sh.dur;
+      const c = targetCentre() || sh.from, p = Math.min(1, sh.t);
+      const x = sh.from.x + (c.x - sh.from.x) * p, y = sh.from.y + (c.y - sh.from.y) * p - Math.sin(Math.PI * p) * 18;
+      sh.el.style.transform = `translate(${x - 4}px, ${y - 4}px)`;
+      if (p < 1) return true;
+      sh.el.remove(); hit(c); return false;
+    });
+  }
+  function hit(c) {
+    const t = tank.target; if (t.down) return;
+    t.down = true; t.el.classList.add("is-down");
+    const hits = (parseInt(store.get(TANK.hitsKey) || "0", 10) || 0) + 1; store.set(TANK.hitsKey, String(hits));
+    const boom = document.createElement("span"); boom.className = "tank-boom"; boom.style.transform = `translate(${c.x}px, ${c.y}px)`;
+    boom.innerHTML = `<i></i><i></i><i></i><i></i><i></i><i></i><b>+1 · ${hits} ${hits === 1 ? "hit" : "hits"}</b>`;
+    layer.appendChild(boom); setTimeout(() => boom.remove(), 1100);
+    setTimeout(() => { t.el.hidden = true; t.down = false; t.box = null; }, 900);
   }
 
   /* ===================================================================

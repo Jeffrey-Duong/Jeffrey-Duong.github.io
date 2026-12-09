@@ -369,14 +369,35 @@ function initTheme() {
     oc.addEventListener("change", () => setOcean(oc.checked));
   }
 }
-// Switch Under the sea mode on or off from anywhere (the footer toggle, the tank's "Dive in" button, [data-dive] buttons)
+// Switch Under the sea mode on or off from anywhere (the footer toggle, the tank's "Dive in" button, [data-dive] buttons).
+// A wave of water sweeps across the screen and the mode changes while it covers the page.
+let oceanSwitching = false;
 function setOcean(on) {
   const root = document.documentElement;
-  root.dataset.ocean = on ? "on" : "off";
-  store.set("jd-ocean", on ? "on" : "off");
-  if (on) initOcean();
-  const oc = $("#ocean-toggle"); if (oc) oc.checked = on;
-  document.dispatchEvent(new CustomEvent("jd:ocean", { detail: { on } }));
+  const oc = $("#ocean-toggle");
+  const apply = () => {
+    root.dataset.ocean = on ? "on" : "off";
+    store.set("jd-ocean", on ? "on" : "off");
+    if (on) initOcean();
+    if (oc) oc.checked = on;
+    document.dispatchEvent(new CustomEvent("jd:ocean", { detail: { on } }));
+  };
+  if ((root.dataset.ocean === "on") === on || oceanSwitching) { if (oc) oc.checked = root.dataset.ocean === "on"; return; }
+  if (prefersReducedMotion() || !document.body.animate) { apply(); return; }
+  oceanSwitching = true;
+  const c = document.createElement("div");
+  c.className = "dive-curtain";
+  c.setAttribute("aria-hidden", "true");
+  const wave = `<svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 20 Q 75 0 150 20 T 300 20 T 450 20 T 600 20 T 750 20 T 900 20 T 1050 20 T 1200 20 V40 H0Z"/></svg>`;
+  c.innerHTML = `<div class="dc-wave dc-top">${wave}</div><div class="dc-wave dc-bottom">${wave}</div>` +
+    Array.from({ length: 14 }, () => { const s = 6 + Math.random() * 16; return `<span class="dc-bubble" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${s}px;height:${s}px"></span>`; }).join("");
+  document.body.appendChild(c);
+  // diving: water rises from below; surfacing: it drains away downward
+  const enter = on ? "translateY(110%)" : "translateY(-110%)", leave = on ? "translateY(-110%)" : "translateY(110%)";
+  c.animate([{ transform: enter }, { transform: "translateY(0)" }], { duration: 430, easing: "cubic-bezier(.55,0,.8,.3)", fill: "forwards" }).finished
+    .then(() => { apply(); return new Promise((r) => setTimeout(r, 120)); })
+    .then(() => c.animate([{ transform: "translateY(0)" }, { transform: leave }], { duration: 560, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).finished)
+    .finally(() => { c.remove(); oceanSwitching = false; });
 }
 
 /* =====================================================================

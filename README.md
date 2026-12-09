@@ -98,6 +98,9 @@ Easter eggs: click the logo gear several times quickly, or type the Konami code 
 There is no separate Playground page. `script.js` loads `playground.js` on every page:
 - **Under the sea mode on: Dropper mission.** The AUV follows your cursor (or the arrow keys, which scroll the page when you push against the top or bottom edge). A sonar ping marks a drop zone on one of the page's cards, and an arrow points to it when it's off screen. Dodge the sea creatures, get above the zone and press Space (or Drop). Best time is kept in the browser (`jd-sea-best`). "Park the sub" turns it off until you relaunch it.
 - **Under the sea mode off: the tank.** It drives around the outside of cards, jumps down to the next card when it leaves the screen, and near the footer pops a comic speech bubble suggesting Under the sea mode ("Dive in" switches it on).
+- The sub keeps its spot in the page when you scroll, then glides back to the cursor. Resting the cursor near the top or bottom edge scrolls the page.
+- The tank's gun tracks the cursor. A paper target stands on one of the cards: click it to fire (hits are counted in `jd-tank-hits`).
+- Switching modes plays a short wave of water across the screen (`setOcean` in `script.js`), skipped for reduced motion.
 - Tune it in the `SEA`, `TANK` and `BOX_SEL` constants at the top of `playground.js`. Switch either off with `CONFIG.features.seaMission` / `CONFIG.features.tank` in `script.js`. The tank is off for reduced motion.
 - Any button with `data-dive` switches Under the sea mode on (used on Home).
 
