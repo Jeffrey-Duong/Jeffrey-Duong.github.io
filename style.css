@@ -1478,3 +1478,11 @@ html[data-ocean="on"] .pp-bar { background: linear-gradient(#06243D 70%, transpa
 .pp-video { margin: 1.2rem 0 0; }
 .pp-video video { width: 100%; display: block; border-radius: var(--radius); background: #dfe2ee; }
 .pp-video figcaption { margin-top: .4rem; }
+
+/* grab the tank */
+.tank { pointer-events: auto; cursor: grab; touch-action: none; }
+.tank.is-gone { pointer-events: none; }
+.tank.is-held { cursor: grabbing; transition: none; }
+.tank.is-held svg:not(.tank-chute) { filter: drop-shadow(0 10px 8px rgba(0,0,0,.28)); }
+.tank-say { position: absolute; left: 0; top: 0; white-space: nowrap; padding: .3rem .6rem; background: #fff; color: #1B1E1C; border: 2.5px solid #1B1E1C; border-radius: 14px; font: 700 .82rem/1.2 var(--font-body); box-shadow: 3px 3px 0 #1B1E1C; pointer-events: none; animation: say-pop2 .25s cubic-bezier(.2,1.6,.4,1); }
+.tank-say::after { content: ""; position: absolute; top: 100%; left: calc(50% - 8px); border: 8px solid transparent; border-top-color: #1B1E1C; }

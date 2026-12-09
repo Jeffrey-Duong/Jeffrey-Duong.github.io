@@ -3,6 +3,11 @@
 ## Float plane and confirmations (December 9, 2026)
 - **Float plane project filled in** from the APSC 171 team video (2022, team of six, "Surrey Jack Airlines" passenger float jet). My part: the floats and landing gear (stepped float hull, retractable bow and main wheels, pivoting water rudder, scissor-style strut frame). New: a silent 40-second loop of my section of the video (`assets/videos/float-plane-floats.mp4`, cropped to the render, no audio or captions), the full-assembly still, a "My float / Full assembly" slider, and project panels can now show a looping video (`"video"` in `projects.json`).
 - **Kal Tire confirmed** the site-visit photos, clips and team names are OK to show publicly.
+- **Confirmed wording:** "extendable floats" stays, and the course is listed as "APSC 171 team project".
+
+## Tank: rounded corners and pick-up (December 9, 2026)
+- The tank now follows each card's corner radius, curving around corners instead of cutting across them.
+- You can grab the tank and drag it anywhere. It complains while held ("Ahh!", "Put me down!") and swings with your motion; let go and it opens its parachute ("Wheee!"), steers toward the nearest card below and lands on its flat top.
 
 ## Cleanup pass (December 9, 2026)
 
