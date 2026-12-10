@@ -4,7 +4,7 @@
     {
       "id": "auv",
       "title": "Marine Robotics AUV",
-      "short": "Frame, shell and thruster layout for a RoboSub competition sub.",
+      "short": "Thruster mounts, battery pod, frame and shell for a RoboSub competition sub.",
       "category": [
         "Robotics",
         "Design"
@@ -12,19 +12,22 @@
       "skills": [
         "SolidWorks",
         "CAD",
+        "FEA",
+        "3D printing",
         "Structural design"
       ],
       "org": "Okanagan Marine Robotics, UBC",
       "role": "Lead Mechanical Engineer",
       "date": "Sept 2024 – June 2025",
-      "badge": "3rd in Canada",
+      "badge": "2nd in Canada",
       "problem": "An autonomous underwater vehicle needs a frame that is light and stiff, a shell that protects the electronics, and thrusters placed so it can move and turn precisely.",
       "did": [
-        "Designed the structural frame and shell in SolidWorks.",
-        "Optimized thruster placement for manoeuvrability and structural strength."
+        "Designed the thruster mounts, the marker dropper and the battery pod in SolidWorks, checking strength with FEA before 3D printing and testing.",
+        "Designed the structural frame and shell, and optimized thruster placement for manoeuvrability and structural strength."
       ],
       "results": [
-        "Team placed 3rd in Canada and 15th internationally at RoboSub."
+        "Team placed 2nd in Canada and 11th of 58 teams worldwide at RoboSub 2025 (Irvine, California).",
+        "The team's technical design report ranked 4th of 58."
       ],
       "images": [
         {
@@ -103,7 +106,11 @@
       "skills": [
         "Creo",
         "Flow analysis",
-        "Fabrication"
+        "Fabrication",
+        "PI System",
+        "Power BI",
+        "SQL",
+        "Risk assessment"
       ],
       "org": "INVISTA (Koch), Kingston ON",
       "role": "Mechanical Process Engineering Intern",
