@@ -5,6 +5,13 @@
 - **Kal Tire confirmed** the site-visit photos, clips and team names are OK to show publicly.
 - **Confirmed wording:** "extendable floats" stays, and the course is listed as "APSC 171 team project".
 
+## LinkedIn sync and RoboSub result fix (December 10, 2026)
+- **RoboSub result corrected** from the official RoboSub 2025 score sheet: UBC Okanagan placed **2nd in Canada and 11th of 58 teams** (was "3rd in Canada, 15th internationally"). Updated on Home, the AUV project, the resume page and the resume PDF.
+- AUV project: now lists the thruster mounts, marker dropper and battery pod as Jeffrey's parts; skills add FEA and 3D printing; the technical design report ranked 4th of 58.
+- About page skills synced with LinkedIn: risk & hazard analysis, 3D printing, welding & fabrication, C++ / Raspberry Pi, HMI design, PID control, AVEVA PI System, SQL / SAP, plus a certifications line (AVEVA PI Vision Basics and Expert, DELF B2, lifesaving).
+- INVISTA project skills: PI System, Power BI, SQL, risk assessment (so the skill filters find it).
+- Resume PDF: new header line with the portfolio and LinkedIn, AUV bullets updated, AVEVA PI Vision: Basics & Expert added. Still one page, still no phone number.
+
 ## Coming soon cards (December 9, 2026)
 - Capstone placeholders that showed developer notes ("PLACEHOLDER · replace ...") are now clean "Coming soon" cards with expected dates: design evolution stages, sketch vs prototype, CAD turntable, FEA results and the test video.
 - The real markup for each is kept in an HTML comment right under its card, ready to switch back when the media exists.
