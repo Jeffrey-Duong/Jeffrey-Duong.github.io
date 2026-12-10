@@ -5,6 +5,12 @@
 - **Kal Tire confirmed** the site-visit photos, clips and team names are OK to show publicly.
 - **Confirmed wording:** "extendable floats" stays, and the course is listed as "APSC 171 team project".
 
+## Coming soon cards (December 9, 2026)
+- Capstone placeholders that showed developer notes ("PLACEHOLDER · replace ...") are now clean "Coming soon" cards with expected dates: design evolution stages, sketch vs prototype, CAD turntable, FEA results and the test video.
+- The real markup for each is kept in an HTML comment right under its card, ready to switch back when the media exists.
+- AUV project: "Pool-test video, coming soon" card (`soon` field in projects.json).
+- Removed the fake FEA, turntable and video-poster images.
+
 ## Music goes live (December 9, 2026)
 - Latest release (3AM), top track (TEXT2STAY, 17,124 streams), 73 followers, and a playlist visitors can add to.
 - The Spotify Worker is deployed and connected. It uses Spotify's renamed `/playlists/{id}/items` endpoints (February 2026 change).

@@ -129,6 +129,7 @@
         </dl>
         ${imgs.length ? `<div class="pp-gallery">${imgs.map((m, k) => `<figure class="${k ? "" : "pp-main"}"><img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy"><figcaption class="visually-hidden">${esc(m.alt)}</figcaption></figure>`).join("")}</div>` : ""}
         ${p.video ? `<figure class="pp-video"><video src="${esc(p.video.src)}" poster="${esc(p.video.poster || "")}" muted loop playsinline preload="metadata" ${(JD.prefersReducedMotion && JD.prefersReducedMotion()) ? "controls" : "autoplay"}></video>${p.video.caption ? `<figcaption class="small muted">${esc(p.video.caption)}</figcaption>` : ""}</figure>` : ""}
+        ${p.soon ? `<div class="soon-card"><span class="soon-pill">Coming soon</span><h3>${esc(p.soon.title)}</h3>${p.soon.text ? `<p>${esc(p.soon.text)}</p>` : ""}</div>` : ""}
         ${p.youtube ? `<div class="pp-yt">${p.youtube.map((y, k) => `<div class="yt-loop" data-yt="${esc(y)}" data-title="${esc(p.title)} loop ${k + 1}"></div>`).join("")}</div>` : ""}
         <div class="pp-pdr">
           <section><h3>Problem</h3><p>${esc(p.problem)}</p></section>
